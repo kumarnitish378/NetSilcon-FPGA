@@ -21,7 +21,11 @@ can run inside the NetSilcon engine, bit-exact, in real time.
 > vectors, all 42 logits), a full 14-question conversation generated on-chip identical to Python,
 > the UART board top identical to Python, mutation tests 8/8 caught, and open-source synthesis +
 > place & route for GW2AR-18 (the hardware did not change for v2, only the weights).
-> **Not done yet:** Gowin EDA build, running on the real board, power measurement.
+> **On the board (30 Nov 2026), model v2:** Gowin EDA build passes timing (Fmax **63.05 MHz**, needs 27;
+> logic 32 %, BSRAM 17/46, DSP 16/24), and `lm_chat.py --test` on the Tang Nano 20K gives
+> **14 / 14 answers identical to the Python int8 model**, about 15 ms per answer including the UART
+> (`results/logs/hw_chat_20261130_000901.log`). Identical is not the same as right: some answers in that
+> run are wrong for the question (the model's quality, not the hardware). **Not done yet:** power measurement.
 
 ## The model
 
@@ -79,7 +83,7 @@ the ones that were trained. Next-char accuracy, int8: 91.22 % on test text (floa
 | Mutation tests (rounding, ReLU, ties, embedding order, context order, base address, bias, output ReLU) | 8 / 8 caught | `results/logs/mutation_*.log` |
 | Latency per character | **510 clocks** (measured in simulation) | same |
 | Resources, yosys + nextpnr, GW2AR-18 (built with v1 weights; the RTL is the same for v2) | LUT4 7,046 (33 %), ALU 2,000 (12 %), DFF 4,640 (29 %), BSRAM 33 / 46, MULT9X9 64 / 96 | `results/logs/resources_opensource_*.txt` |
-| Timing, nextpnr | 140 MHz max, PASS at 27 MHz (Gowin EDA timing not checked yet) | same |
+| Timing, nextpnr | 140 MHz max, PASS at 27 MHz (Gowin EDA: 63.05 MHz, `docs/gowin_reports/`) | same |
 
 At 27 MHz, 510 clocks per character works out to about **52,900 characters per second** (computed
 from the measured clock count, not measured on the board). The UART at 115200 baud carries about 11,500
@@ -105,8 +109,8 @@ Re-quantize (and QAT) without training the float model again: `python3 python/mo
 ### On the board
 
 1. Program the Tang Nano 20K with the bitstream: Gowin EDA build (below), or the open-source
-   `fpga/build/nslm.fs` with `openFPGALoader -b tangnano20k fpga/build/nslm.fs` (the open-source
-   bitstream is built but has not been tried on the board).
+   `fpga/build/nslm.fs` with `openFPGALoader -b tangnano20k fpga/build/nslm.fs` (not tried: Gowin's own
+   programmer refuses the open-source bitstream; the board run used a Gowin EDA build, `docs/gowin_reports/`).
 2. Find the COM port of the board (Device Manager, the second "USB Serial Port").
 3. Run `python python/host/lm_chat.py --port COM5 --test`. Expected:
    `RESULT hardware chat: 14/14 answers identical to the Python int8 model`.
@@ -146,7 +150,7 @@ results/        train_report.md, logs/
 
 ## Next steps
 
-- **LM-0 on hardware:** Gowin build, `lm_chat.py --test`, and power measured with a USB meter.
+- **LM-0 power:** measure with a USB meter (the board run itself is done, 14/14 identical).
 - **Better generalisation:** the float model reaches 58.8 % on new wordings, so the 27k-parameter
   size is now the limit. More capacity (longer lanes, a 4th hidden layer) and real typed questions
   from people would help more than more templates.

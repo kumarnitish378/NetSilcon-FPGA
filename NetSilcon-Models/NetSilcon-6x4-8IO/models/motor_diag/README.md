@@ -51,4 +51,5 @@ The classes are cleanly separated by construction, so this score shows that trai
 
 Model file: `motor_diag.json`, CRC-16 **612F**, 576 golden vectors (512 test samples, all-0,
 all-127, 62 random). Verilog: 0 mismatches in simulation (`results/logs/sim_*.log`).
-Not run on the board yet. Full training log: `results/logs/train_motor_diag.log`.
+On the Tang Nano 20K (30 Nov 2026): 576 / 576 vectors bit-exact
+(`results/logs/hw_20261130/`). Full training log: `results/logs/train_motor_diag.log`.

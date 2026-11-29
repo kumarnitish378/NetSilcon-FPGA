@@ -12,7 +12,8 @@
 //   LED4  on        : class of the last vector is odd (just shows the class output moves)
 //   LED5  on        : test finished
 //   UART  115200 8N1 (BL616 USB serial):
-//         "NetSilcon-6x4-8IO: PASS err=0x0000 n=0x240"  (n = vectors checked, hex)
+//         "NetSilcon-6x4-8IO: PASS err=0x0000 n=0x240 i=... y=... e=... c=./."
+//         (n = vectors checked; i, y, e, c = first mismatch: index, outputs, expected, class/expected)
 // =============================================================================
 module tangnano20k_selftest (
     input  wire       clk,        // 27 MHz, pin 4
@@ -84,13 +85,19 @@ module tangnano20k_selftest (
     // ---------------------------------------------------------------- checker
     reg [63:0] exp_q = 0;
     reg [3:0]  exp_c = 0;
+    reg [9:0]  f_i = 0;                              // first mismatch, reported over UART
+    reg [63:0] f_y = 0, f_e = 0;
+    reg [2:0]  f_c = 0, f_ec = 0;
     always @(posedge clk) begin
         exp_q <= rom_out[got];
         exp_c <= rom_cls[got];
         if (start) begin
             got <= 0; errors <= 0;
         end else if (out_valid && got < NUM_VECTORS) begin
-            if (y_out !== exp_q || cls !== exp_c[2:0]) errors <= errors + 1'b1;
+            if (y_out !== exp_q || cls !== exp_c[2:0]) begin
+                errors <= errors + 1'b1;
+                if (errors == 0) begin f_i <= got; f_y <= y_out; f_e <= exp_q; f_c <= cls; f_ec <= exp_c[2:0]; end
+            end
             last_cls <= cls;
             got <= got + 1'b1;
         end
@@ -106,20 +113,20 @@ module tangnano20k_selftest (
     endfunction
 
     wire pass = (errors == 0) && (got == NUM_VECTORS);
-    reg [5:0] ci = 0;
+    reg [6:0] ci = 0;
     reg [7:0] ch;
     always @* begin
         case (ci)
-             0: ch="N";
-             1: ch="e";
-             2: ch="t";
-             3: ch="S";
-             4: ch="i";
-             5: ch="l";
-             6: ch="c";
-             7: ch="o";
-             8: ch="n";
-             9: ch="-";
+            0: ch="N";
+            1: ch="e";
+            2: ch="t";
+            3: ch="S";
+            4: ch="i";
+            5: ch="l";
+            6: ch="c";
+            7: ch="o";
+            8: ch="n";
+            9: ch="-";
             10: ch="6";
             11: ch="x";
             12: ch="4";
@@ -129,10 +136,10 @@ module tangnano20k_selftest (
             16: ch="O";
             17: ch=":";
             18: ch=" ";
-            19: ch= pass ? "P" : "F";
+            19: ch=pass ? "P" : "F";
             20: ch="A";
-            21: ch= pass ? "S" : "I";
-            22: ch= pass ? "S" : "L";
+            21: ch=pass ? "S" : "I";
+            22: ch=pass ? "S" : "L";
             23: ch=" ";
             24: ch="e";
             25: ch="r";
@@ -152,8 +159,60 @@ module tangnano20k_selftest (
             39: ch=hexc({2'b00, got[9:8]});
             40: ch=hexc(got[7:4]);
             41: ch=hexc(got[3:0]);
-            42: ch=8'h0D;
-            43: ch=8'h0A;
+            42: ch=" ";
+            43: ch="i";
+            44: ch="=";
+            45: ch="0";
+            46: ch="x";
+            47: ch=hexc({2'b00, f_i[9:8]});
+            48: ch=hexc(f_i[7:4]);
+            49: ch=hexc(f_i[3:0]);
+            50: ch=" ";
+            51: ch="y";
+            52: ch="=";
+            53: ch=hexc(f_y[63:60]);
+            54: ch=hexc(f_y[59:56]);
+            55: ch=hexc(f_y[55:52]);
+            56: ch=hexc(f_y[51:48]);
+            57: ch=hexc(f_y[47:44]);
+            58: ch=hexc(f_y[43:40]);
+            59: ch=hexc(f_y[39:36]);
+            60: ch=hexc(f_y[35:32]);
+            61: ch=hexc(f_y[31:28]);
+            62: ch=hexc(f_y[27:24]);
+            63: ch=hexc(f_y[23:20]);
+            64: ch=hexc(f_y[19:16]);
+            65: ch=hexc(f_y[15:12]);
+            66: ch=hexc(f_y[11:8]);
+            67: ch=hexc(f_y[7:4]);
+            68: ch=hexc(f_y[3:0]);
+            69: ch=" ";
+            70: ch="e";
+            71: ch="=";
+            72: ch=hexc(f_e[63:60]);
+            73: ch=hexc(f_e[59:56]);
+            74: ch=hexc(f_e[55:52]);
+            75: ch=hexc(f_e[51:48]);
+            76: ch=hexc(f_e[47:44]);
+            77: ch=hexc(f_e[43:40]);
+            78: ch=hexc(f_e[39:36]);
+            79: ch=hexc(f_e[35:32]);
+            80: ch=hexc(f_e[31:28]);
+            81: ch=hexc(f_e[27:24]);
+            82: ch=hexc(f_e[23:20]);
+            83: ch=hexc(f_e[19:16]);
+            84: ch=hexc(f_e[15:12]);
+            85: ch=hexc(f_e[11:8]);
+            86: ch=hexc(f_e[7:4]);
+            87: ch=hexc(f_e[3:0]);
+            88: ch=" ";
+            89: ch="c";
+            90: ch="=";
+            91: ch=hexc({1'b0, f_c});
+            92: ch="/";
+            93: ch=hexc({1'b0, f_ec});
+            94: ch=8'h0D;
+            95: ch=8'h0A;
             default: ch=8'h00;
         endcase
     end
@@ -164,12 +223,12 @@ module tangnano20k_selftest (
         tx_start <= 1'b0;
         if (msg_go) begin sending <= 1'b1; ci <= 0; end
         else if (sending && !tx_busy && !tx_start) begin
-            if (ci == 44) sending <= 1'b0;
+            if (ci == 96) sending <= 1'b0;
             else begin tx_start <= 1'b1; ci <= ci + 1'b1; end
         end
     end
     reg [7:0] tx_byte = 0;
-    always @(posedge clk) if (sending && !tx_busy && !tx_start && ci < 44) tx_byte <= ch;
+    always @(posedge clk) if (sending && !tx_busy && !tx_start && ci < 96) tx_byte <= ch;
 
     uart_tx #(.CLKS_PER_BIT(234)) u_tx (
         .clk(clk), .start(tx_start), .data(tx_byte), .tx(uart_tx), .busy(tx_busy));

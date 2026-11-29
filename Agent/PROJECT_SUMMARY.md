@@ -23,7 +23,7 @@ tools/sync_website.py         copies model files into website/, prints model fac
 website/                      git submodule: kumarnitish378/NetSilcon (Astro static site, GitHub Pages)
 NetSilcon-Models/
   NetSilcon-6x4/              4 -> 6x4 -> 2 engine
-  NetSilcon-6x4-8IO/          8 -> 6x4 -> 8 engine (6x4 with 8 inputs and 8 outputs; simulated, not on board yet)
+  NetSilcon-6x4-8IO/          8 -> 6x4 -> 8 engine (6x4 with 8 inputs and 8 outputs; runs on the board)
   NetSilcon-64x6/             16 -> 64x6 -> 16 engine
 ```
 
@@ -69,12 +69,13 @@ Regression (rover): value = y / 127 in -1..+1.
 | Top module | tangnano20k_uart | tangnano20k_ns64 |
 | Host tool | python/host/netsilcon_host.py | python/host/ns64_host.py |
 
-NetSilcon-6x4-8IO (simulation and open-source build only, no hardware run yet): 8 -> 6x4 -> 8,
+NetSilcon-6x4-8IO (board run 30 Nov 2026: both models 576/576 bit-exact, upload + CRC works): 8 -> 6x4 -> 8,
 236 parameters (204 w + 32 b) + 5 shifts, 273-byte image + CRC-16, registers, 64 multipliers
 (2 per neuron: L1 4 phases, L2..L5 3 phases), 21 clocks latency, decision = argmax of 8 outputs.
 Protocol: A5 x0..x7 -> 5A y0..y7 class latency; C3 + 273 + CRC; C5. Param addresses 0..203 w,
 204..235 b, 236..240 shifts. Host: python/host/netsilcon8_host.py (also EMU). Open-source build
-47 % LUT4, 64/96 MULT9X9; Gowin EDA timing not run yet.
+47 % LUT4, 64/96 MULT9X9; Gowin EDA 47 % logic, 24/24 DSP, Fmax 27.165 MHz (tight). Open issue: the
+self-test bitstream fails on the board (constant weights in that build), the UART design passes.
 
 Pins (both): clock pin 4, UART TX 69 / RX 70 (USB-C, BL616 bridge), LEDs 15-20.
 

@@ -14,7 +14,8 @@ at run time over USB serial. The chip also reports a decision: the **class** = i
 largest of the 8 outputs. An app can instead read the 8 outputs as 8 independent ON/OFF
 decisions (ON when the output > 0).
 
-Status: **simulated and built, not run on the board yet** (see [Status](#status)).
+Status: **runs on the Tang Nano 20K** (30 Nov 2026): both models bit-exact on the board, upload with
+CRC check works. The stand-alone self-test bitstream fails on the board (open issue, see [Status](#status)).
 
 ---
 
@@ -43,6 +44,28 @@ NetSilcon-6x4's 72, and costs 6 extra clocks of latency. All modes give bit-iden
 
 ## Results so far (all from `results/logs/`)
 
+**On the board** (Tang Nano 20K, Gowin EDA bitstream, 27 MHz, COM7 at 115200, 30 Nov 2026,
+`results/logs/hw_20261130/`):
+
+| Test | Result |
+|---|---|
+| Built-in `motor_diag`, 576 golden vectors over UART | **0 mismatches**, latency **21 clocks** on every vector (hardware counter), 16.9 ms round trip per inference (UART) |
+| Demo scenarios (one example per class, cooling failure, bearing wear) | every row bit-exact, classes as in Python |
+| Upload `greenhouse` with a wrong CRC | **refused** (status 1), built-in model kept |
+| Upload `greenhouse` | loaded in **38 ms** round trip, then 576 vectors **0 mismatches** |
+| Upload `motor_diag` again | loaded, 576 vectors **0 mismatches** |
+| Stand-alone self-test bitstream (`tangnano20k_selftest`) | **FAIL on the board** (`err=0x0240`, all 576), PASS in simulation; open issue below |
+
+**Gowin EDA** (V1.9.11.03, `docs/gowin_reports/`):
+
+| Design | Logic | Registers | BSRAM | DSP | Fmax (27 MHz needed) |
+|---|---|---|---|---|---|
+| UART + upload (`tangnano20k_uart`) | 9,676 / 20,736 (47 %) | 4,470 (29 %) | 1 / 46 | 24 / 24 | **27.165 MHz**, passes, 0.6 % margin |
+| Self-test (`tangnano20k_selftest`) | 4,006 (20 %) | 1,240 (8 %) | 9 / 46 | 24 / 24 | 32.514 MHz |
+
+The UART design meets 27 MHz with almost no margin (33 logic levels on the worst path). It works on
+the board, but any change to the datapath should add a pipeline register before it is trusted.
+
 **Simulation (Icarus Verilog 12.0)**, `bash fpga/scripts/run_all_tests.sh`:
 
 | Test | Result |
@@ -54,6 +77,8 @@ NetSilcon-6x4's 72, and costs 6 extra clocks of latency. All modes give bit-iden
 | Model upload over UART: wrong CRC refused, greenhouse loaded, interrupted upload refused (timeout), motor reloaded | all 5 steps pass, 16 vectors bit-exact after each |
 | Mutation test: 10 bugs put in on purpose (partial sum, latch, ReLU, rounding, register timing, weight slice, argmax tie, shift address, CRC check, bias byte order) | 10 / 10 caught |
 
+**Simulation and open-source build** (before the board run):
+
 **Open-source build** (yosys + nextpnr-himbaechel, `results/logs/build_opensource.log`):
 
 | Design | LUT4 | DFF | BSRAM | MULT9X9 |
@@ -62,10 +87,9 @@ NetSilcon-6x4's 72, and costs 6 extra clocks of latency. All modes give bit-iden
 | NetSilcon-6x4-8IO, self-test | 4,484 (21 %) | 1,691 (10 %) | 8 / 46 | 64 / 96 |
 | NetSilcon-6x4, UART + upload, same flow | 10,351 (49 %) | 3,346 (21 %) | 1 / 46 | 72 / 96 |
 
-Both fit, with room to spare. **Timing is not signed off:** nextpnr's numbers for this device miss
-the multiplier paths (it reports 92 MHz for NetSilcon-6x4, where Gowin EDA reported 29.1 MHz), so
-Gowin EDA must confirm 27 MHz. Each multiply-add step adds 2 products per clock here, against up to
-3 in NetSilcon-6x4, so the expectation is no worse, but this is not yet measured.
+nextpnr's timing numbers for this device miss the multiplier paths (it reports 92 MHz for
+NetSilcon-6x4, where Gowin EDA reported 29.1 MHz); the Gowin numbers above are the reference.
+The open-source bitstreams were refused by Gowin's programmer, so the board runs used Gowin builds.
 
 **Models** (synthetic data, int8 = the exact chip maths, 4,000 test samples never used in training):
 
@@ -115,6 +139,7 @@ python netsilcon8_host.py COM7 --values 10 24 3500 60 1.5 30 3 2
 python netsilcon8_host.py COM7 --load ../../models/greenhouse/greenhouse.json --corrupt   # must be REFUSED
 python netsilcon8_host.py COM7 --load ../../models/greenhouse/greenhouse.json
 ```
+On the board this ran exactly as written (COM7 was the second FTDI port, `USB Serial Port (COM7)`).
 Use `EMU` instead of `COM7` to run the same commands against a Python emulator of the chip
 (clearly marked in the output; useful to try the tool without a board). Logs go to `results/logs/host/`.
 
@@ -145,7 +170,13 @@ docs/architecture.md  docs/protocol.md
 
 ## Status
 
-- Done: Python model, Verilog, all simulation tests, open-source synthesis and place-and-route.
-- Not done yet: Gowin EDA build and timing report, running on the Tang Nano 20K, power estimate.
-  Nothing in this README is a hardware measurement.
+- Done: Python model, Verilog, all simulation tests, open-source build, Gowin EDA build (timing
+  passes at 27 MHz, tight), board run of the UART design: both models bit-exact, CRC-protected upload.
+- **Open issue: the self-test bitstream fails on the board.** It reports all 576 vectors wrong; the first
+  one gives `y=F1F80FFAE2FBF5FE` where Python (and the UART design, same network) gives
+  `0D9FEB28BFF2E318` (`results/logs/hw_20261130/selftest_diag.log`). In this build the weights are
+  constants (no upload port), so Gowin synthesis folds them into the logic; in the UART build they are
+  registers and the result is correct. The diagnostic line (first mismatch: index, outputs, expected,
+  class) was added to `tangnano20k_selftest.v` to find it. Not solved yet.
+- Not done yet: power measurement. Models are trained on synthetic rules, not on real sensor logs.
 - Models are trained on synthetic rules (written in `apps.py`), not on real sensor logs.

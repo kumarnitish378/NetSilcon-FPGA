@@ -1,0 +1,124 @@
+===== NetSilcon-6x4-8IO board test 30/11/2026  0:05:13.42 
+===== 1. self-test bitstream (UART line captured on COM7) 
+ Target Cable: Gowin USB Cable(FT2CH)/0/None/null@2.5MHz
+ Target Device: GW2AR-18C(0x0000081B)
+ Operation "SRAM Program" for device#1...
+Programming...: [#########################] 100%                 
+ User Code is: 0x00008DCC
+ Status Code is: 0x00006020
+ Finished.
+ Cost 5.86 second(s)
+  
+[COM7 listened 25 s, 44 bytes] NetSilcon-6x4-8IO: FAIL err=0x0240 n=0x240
+
+===== 2. UART bitstream 
+ Target Cable: Gowin USB Cable(FT2CH)/0/None/null@2.5MHz
+ Target Device: GW2AR-18C(0x0000081B)
+ Operation "SRAM Program" for device#1...
+Programming...: [#########################] 100%                 
+ User Code is: 0x00006C51
+ Status Code is: 0x00006020
+ Finished.
+ Cost 5.6 second(s)
+  
+----- info  
+NetSilcon-6x4-8IO host, info on COM7, 2026-11-30 00:05:53
+Running: built-in model (motor_diag), uploads since power-up: 0
+Log: results\logs\host\20261130_000553_info.log / .csv
+----- test built-in  
+NetSilcon-6x4-8IO host, test on COM7, 2026-11-30 00:05:53
+Running: built-in model (motor_diag), uploads since power-up: 0
+Golden vectors: 576, mismatches 0, latency 21..21 clocks, round trip median 16.91 ms
+RESULT: PASS - chip matches the Python int8 model bit for bit
+Log: results\logs\host\20261130_000553_test.log / .csv
+----- demo built-in  
+NetSilcon-6x4-8IO host, demo on COM7, 2026-11-30 00:06:04
+Running: built-in model (motor_diag), uploads since power-up: 0
+
+One example of every class (healthy, then the 7 faults in order)
+  inputs: current voltage speed winding_temp vibration ambient imbalance ripple
+  9.6 24.7 3859.6 61.4 2 23.7 4.7 3.7    -> y   16  -31  -13  -31  -30  -23  -94  -19 | class 0 | HEALTHY                      | 21 clk, bit-exact
+  8 25.5 2718.6 62.8 2.8 38.5 5.2 2.1    -> y    4   34  -42  -40  -25    1   11    4 | class 1 | BIND                         | 21 clk, bit-exact
+  8.8 19.3 3043.7 98.8 1.7 39.7 5.3 2.7  -> y    3 -113   26    0 -128    1  -97  -99 | class 2 | COOLING                      | 21 clk, bit-exact
+  8.9 15.2 2840.7 50.1 1.2 20.5 4 8.6    -> y   12  -48  -17   32 -128  -71 -128  -72 | class 3 | UNDERVOLT                    | 21 clk, bit-exact
+  10.6 28.9 4328.6 65.5 2.3 21.5 2.5 2.9 -> y   23  -40   -8  -72   46   -9  -87    8 | class 4 | OVERVOLT                     | 21 clk, bit-exact
+  14.4 23.1 2799.9 110.2 11.5 17.9 5.3 2.6 -> y    7  -48   -1  -50  -22   35  -14  -40 | class 5 | BEARING                      | 21 clk, bit-exact
+  4.1 25.9 5478.7 25 3.2 18.7 19.8 1.6   -> y  -11   -4  -19  -31  -53  -19   13    0 | class 6 | PHASE_LOSS                   | 21 clk, bit-exact
+  18.2 23.2 2305.5 130 1.5 30.1 5.9 1.5  -> y   -5   21  -40  -49  -27  -61  -23   43 | class 7 | OVERLOAD                     | 21 clk, bit-exact
+
+Cooling failing: 10 A, 24 V, 3500 rpm, winding temperature rising
+  inputs: current voltage speed winding_temp vibration ambient imbalance ripple
+  10 24 3500 60 1.5 30 3 2               -> y   16   -6  -27  -33  -23  -39  -93    1 | class 0 | HEALTHY                      | 21 clk, bit-exact
+  10 24 3500 70 1.5 30 3 2               -> y   19  -29  -15  -31  -26  -25 -101  -18 | class 0 | HEALTHY                      | 21 clk, bit-exact
+  10 24 3500 80 1.5 30 3 2               -> y   18  -59    1  -27  -37  -16 -111  -39 | class 0 | HEALTHY                      | 21 clk, bit-exact
+  10 24 3500 90 1.5 30 3 2               -> y   16  -89   17  -26  -48   -2 -113  -59 | class 2 | COOLING                      | 21 clk, bit-exact
+  10 24 3500 100 1.5 30 3 2              -> y   13 -111   29  -22  -62    3 -112  -73 | class 2 | COOLING                      | 21 clk, bit-exact
+  10 24 3500 110 1.5 30 3 2              -> y    9 -121   33  -21  -71   -4 -115  -73 | class 2 | COOLING                      | 21 clk, bit-exact
+
+Bearing wearing out: vibration rising at 8 A
+  inputs: current voltage speed winding_temp vibration ambient imbalance ripple
+  8 24 3900 58 1 30 3 2                  -> y   22  -55   -2  -23  -36  -24 -128  -37 | class 0 | HEALTHY                      | 21 clk, bit-exact
+  8 24 3900 58 3 30 3 2                  -> y   19  -45   -6  -34  -27    1  -88  -38 | class 0 | HEALTHY                      | 21 clk, bit-exact
+  8 24 3900 58 5 30 3 2                  -> y   15  -40   -6  -40  -24   22  -51  -41 | class 5 | BEARING                      | 21 clk, bit-exact
+  8 24 3900 58 7 30 3 2                  -> y   10  -37   -5  -46  -20   36  -17  -40 | class 5 | BEARING                      | 21 clk, bit-exact
+  8 24 3900 58 9 30 3 2                  -> y    6  -20  -10  -42  -18   34    4  -30 | class 5 | BEARING                      | 21 clk, bit-exact
+  8 24 3900 58 12 30 3 2                 -> y    6  -20  -10  -42  -18   34    4  -30 | class 5 | BEARING                      | 21 clk, bit-exact
+Log: results\logs\host\20261130_000604_demo.log / .csv
+----- corrupt upload  
+NetSilcon-6x4-8IO host, load_corrupt on COM7, 2026-11-30 00:06:05
+Upload greenhouse (273 bytes + CRC corrupted on purpose): REFUSED: CRC error, old model kept, CRC 57A7, loads 0, round trip 38 ms
+Running: built-in model (motor_diag), uploads since power-up: 0
+Log: results\logs\host\20261130_000605_load_corrupt.log / .csv
+----- upload greenhouse  
+NetSilcon-6x4-8IO host, load on COM7, 2026-11-30 00:06:05
+Upload greenhouse (273 bytes + CRC): LOADED, CRC 57A7, loads 1, round trip 38 ms
+Running: uploaded model greenhouse (CRC 57A7), uploads since power-up: 1
+Log: results\logs\host\20261130_000605_load.log / .csv
+----- test greenhouse  
+NetSilcon-6x4-8IO host, test on COM7, 2026-11-30 00:06:06
+Running: uploaded model greenhouse (CRC 57A7), uploads since power-up: 1
+Golden vectors: 576, mismatches 0, latency 21..21 clocks, round trip median 16.90 ms
+RESULT: PASS - chip matches the Python int8 model bit for bit
+Log: results\logs\host\20261130_000606_test.log / .csv
+----- demo greenhouse  
+NetSilcon-6x4-8IO host, demo on COM7, 2026-11-30 00:06:16
+Running: uploaded model greenhouse (CRC 57A7), uploads since power-up: 1
+
+A summer day: hour by hour (soil 50 %, tank 80 %, wind 5 m/s)
+  inputs: soil air_temp humidity light co2 hour tank wind
+  50 14 80 0 450 5 80 5                  -> y  -17   -1   -4  -60   -1   -1  -21   -3 | class 1 | (all OFF)                    | 21 clk, bit-exact
+  50 20 70 35 450 8 80 5                 -> y  -19   -5  -23  -43   -1   -1   -9   -3 | class 4 | (all OFF)                    | 21 clk, bit-exact
+  50 29 50 80 450 11 80 5                -> y  -19   -6  -46  -18   -1   -1    4   -3 | class 6 | VENT                         | 21 clk, bit-exact
+  50 36 35 95 450 14 80 5                -> y  -22   34  -71    9   -1   -1    5   -2 | class 1 | FAN MISTER VENT              | 21 clk, bit-exact
+  50 31 45 60 450 17 80 5                -> y  -21    7  -53   -5   -1   -1    4   -2 | class 1 | FAN VENT                     | 21 clk, bit-exact
+  50 22 65 10 450 20 80 5                -> y  -21   -6  -27  -38   -1   -1   -6   -3 | class 4 | (all OFF)                    | 21 clk, bit-exact
+  50 15 75 0 450 23 80 5                 -> y  -20   -3   -9  -49   -1   -1  -17   -3 | class 4 | (all OFF)                    | 21 clk, bit-exact
+
+Soil drying out, then the tank runs empty (25 C, noon)
+  inputs: soil air_temp humidity light co2 hour tank wind
+  60 25 60 70 700 12 70 4                -> y  -31   -8  -36  -29   -1   -1   -1   -3 | class 4 | (all OFF)                    | 21 clk, bit-exact
+  45 25 60 70 700 12 60 4                -> y  -11   -8  -37  -29   -1   -1    0   -3 | class 6 | (all OFF)                    | 21 clk, bit-exact
+  30 25 60 70 700 12 50 4                -> y    2   -7  -37  -32   -1   -1    0   -3 | class 0 | PUMP                         | 21 clk, bit-exact
+  20 25 60 70 700 12 30 4                -> y   17   -7  -37  -31   -1   -1   -1   -3 | class 0 | PUMP                         | 21 clk, bit-exact
+  15 25 60 70 700 12 8 4                 -> y   -3   -7  -37  -33   -1   -1   -3   -2 | class 4 | (all OFF)                    | 21 clk, bit-exact
+
+Storm: wind rising on a warm afternoon
+  inputs: soil air_temp humidity light co2 hour tank wind
+  50 30 60 50 700 15 80 2                -> y  -18    0  -49  -31   -1   -1    5   -3 | class 6 | VENT                         | 21 clk, bit-exact
+  50 30 60 50 700 15 80 8                -> y  -20    0  -49  -30   -1   -1    3   -2 | class 6 | VENT                         | 21 clk, bit-exact
+  50 30 60 50 700 15 80 14               -> y  -19    3  -48  -31   -1   -1   -2   -1 | class 1 | FAN                          | 21 clk, bit-exact
+  50 30 60 50 700 15 80 18               -> y  -17   -1  -48  -32   -1   -1   -4   -1 | class 1 | (all OFF)                    | 21 clk, bit-exact
+  50 30 60 50 700 15 80 22               -> y  -18    3  -48  -31   -1   -1   -6   -1 | class 1 | FAN                          | 21 clk, bit-exact
+Log: results\logs\host\20261130_000616_demo.log / .csv
+----- upload motor_diag again  
+NetSilcon-6x4-8IO host, load on COM7, 2026-11-30 00:06:17
+Upload motor_diag (273 bytes + CRC): LOADED, CRC 612F, loads 2, round trip 38 ms
+Running: uploaded model motor_diag (CRC 612F), uploads since power-up: 2
+Log: results\logs\host\20261130_000617_load.log / .csv
+----- test motor_diag uploaded  
+NetSilcon-6x4-8IO host, test on COM7, 2026-11-30 00:06:17
+Running: uploaded model motor_diag (CRC 612F), uploads since power-up: 2
+Golden vectors: 576, mismatches 0, latency 21..21 clocks, round trip median 16.91 ms
+RESULT: PASS - chip matches the Python int8 model bit for bit
+Log: results\logs\host\20261130_000617_test.log / .csv
+===== DONE 30/11/2026  0:06:27.51 

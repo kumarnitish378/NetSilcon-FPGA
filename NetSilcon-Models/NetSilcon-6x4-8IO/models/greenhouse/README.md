@@ -50,4 +50,5 @@ This app shows the limit of the shape: 8 independent decisions must pass through
 
 Model file: `greenhouse.json`, CRC-16 **57A7**, 576 golden vectors (512 test samples, all-0,
 all-127, 62 random). Verilog: 0 mismatches in simulation (`results/logs/sim_*.log`).
-Not run on the board yet. Full training log: `results/logs/train_greenhouse.log`.
+On the Tang Nano 20K (30 Nov 2026): 576 / 576 vectors bit-exact
+(`results/logs/hw_20261130/`). Full training log: `results/logs/train_greenhouse.log`.

@@ -15,8 +15,8 @@ Every trained model in this repository. Parameters = weights + biases (the layer
 
 | Application | File | CRC-16 | Golden vectors | Result |
 |---|---|---|---|---|
-| BLDC motor diagnosis, 8 classes, synthetic data (built into the bitstream) | `models/motor_diag/motor_diag.json` | 612F | 576 | 99.85 % int8 accuracy (float 99.90 %); Verilog 576 vectors bit-exact in 3 modes. Not run on hardware yet |
-| Greenhouse controller, 8 ON/OFF outputs, synthetic data | `models/greenhouse/greenhouse.json` | 57A7 | 576 | 90.96 % int8 per-output accuracy, all 8 right on 43.7 % (float 93.49 %); upload tested in simulation. Not run on hardware yet |
+| BLDC motor diagnosis, 8 classes, synthetic data (built into the bitstream) | `models/motor_diag/motor_diag.json` | 612F | 576 | 99.85 % int8 accuracy (float 99.90 %); Verilog 576 vectors bit-exact in 3 modes; **board 576/576 bit-exact** (30 Nov 2026) |
+| Greenhouse controller, 8 ON/OFF outputs, synthetic data | `models/greenhouse/greenhouse.json` | 57A7 | 576 | 90.96 % int8 per-output accuracy, all 8 right on 43.7 % (float 93.49 %); **board: uploaded with CRC check, 576/576 bit-exact** (30 Nov 2026) |
 
 ## NetSilcon-64x6 (16 inputs, 16 outputs, 22,928 parameters, 23,335-byte image, CRC-32)
 

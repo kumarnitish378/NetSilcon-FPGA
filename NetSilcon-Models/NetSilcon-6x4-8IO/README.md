@@ -15,7 +15,7 @@ largest of the 8 outputs. An app can instead read the 8 outputs as 8 independent
 decisions (ON when the output > 0).
 
 Status: **runs on the Tang Nano 20K** (30 Nov 2026): both models bit-exact on the board, upload with
-CRC check works. The stand-alone self-test bitstream fails on the board (open issue, see [Status](#status)).
+CRC check works, the stand-alone self-test passes, and Gowin timing has 20 % margin.
 
 ---
 
@@ -28,7 +28,7 @@ CRC check works. The stand-alone self-test bitstream fails on the board (open is
 | Model image | 201 bytes + CRC-16 | 273 bytes + CRC-16 |
 | Parameter port addresses | 0–143 w, 144–169 b, 170–174 shifts | 0–203 w, 204–235 b, 236–240 shifts |
 | Multipliers | 72 (`PHASES = 2` in every layer) | 64 (**2 per neuron** in every layer: `PHASES = 4` for the 8-input layer, `3` for the 6-input layers) |
-| Latency | 15 clocks = 0.56 µs at 27 MHz (measured on board) | 21 clocks = 0.78 µs at 27 MHz (simulation and UART testbench) |
+| Latency | 15 clocks = 0.56 µs at 27 MHz (measured on board) | 26 clocks = 0.96 µs at 27 MHz (measured on board) |
 | Throughput | 1 input every 2 clocks | 1 input every 4 clocks (6.75 M inferences/s at 27 MHz) |
 | Decision | `fault = y1 > y0` | `class` = argmax of 8 outputs (first wins a tie) |
 | Inference frame | `A5 x0..x3` → `5A y0 y1 flags latency` | `A5 x0..x7` → `5A y0..y7 class latency` |
@@ -37,49 +37,66 @@ CRC check works. The stand-alone self-test bitstream fails on the board (open is
 Why 64 multipliers and not 102: with `PHASES = 2` everywhere this shape needs 24 + 3·18 + 24 = 102
 multipliers, more than the 96 the GW2AR-18 has. `nn_layer.v` now accepts any number of phases
 (a divisor of the input count). Using 2 multipliers per neuron in every layer needs 64, fewer than
-NetSilcon-6x4's 72, and costs 6 extra clocks of latency. All modes give bit-identical results;
-`FAST = 1` builds the fully parallel version (204 multipliers, 10 clocks) for a bigger chip.
+NetSilcon-6x4's 72. Each layer also registers its selected inputs and weights before the multipliers
+(one extra clock per layer, for timing, see below). Together that costs 11 clocks of latency against
+NetSilcon-6x4. All modes give bit-identical results;
+`FAST = 1` builds the fully parallel version (204 multipliers, 15 clocks) for a bigger chip.
 
 ---
 
 ## Results so far (all from `results/logs/`)
 
-**On the board** (Tang Nano 20K, Gowin EDA bitstream, 27 MHz, COM7 at 115200, 30 Nov 2026,
-`results/logs/hw_20261130/`):
+**On the board** (Tang Nano 20K, Gowin EDA bitstreams, 27 MHz, COM7 at 115200, 30 Nov 2026,
+final design in `results/logs/hw_20261130_v2/`):
 
 | Test | Result |
 |---|---|
-| Built-in `motor_diag`, 576 golden vectors over UART | **0 mismatches**, latency **21 clocks** on every vector (hardware counter), 16.9 ms round trip per inference (UART) |
+| Built-in `motor_diag`, 576 golden vectors over UART | **0 mismatches**, latency **26 clocks** on every vector (hardware counter), 16.9 ms round trip per inference (UART) |
 | Demo scenarios (one example per class, cooling failure, bearing wear) | every row bit-exact, classes as in Python |
 | Upload `greenhouse` with a wrong CRC | **refused** (status 1), built-in model kept |
 | Upload `greenhouse` | loaded in **38 ms** round trip, then 576 vectors **0 mismatches** |
 | Upload `motor_diag` again | loaded, 576 vectors **0 mismatches** |
-| Stand-alone self-test bitstream (`tangnano20k_selftest`) | **FAIL on the board** (`err=0x0240`, all 576), PASS in simulation; open issue below |
+| Stand-alone self-test, all 576 vectors back to back at full rate (1 every 4 clocks) | **`NetSilcon-6x4-8IO: PASS err=0x0000 n=0x240`** |
 
 **Gowin EDA** (V1.9.11.03, `docs/gowin_reports/`):
 
 | Design | Logic | Registers | BSRAM | DSP | Fmax (27 MHz needed) |
 |---|---|---|---|---|---|
-| UART + upload (`tangnano20k_uart`) | 9,676 / 20,736 (47 %) | 4,470 (29 %) | 1 / 46 | 24 / 24 | **27.165 MHz**, passes, 0.6 % margin |
-| Self-test (`tangnano20k_selftest`) | 4,006 (20 %) | 1,240 (8 %) | 9 / 46 | 24 / 24 | 32.514 MHz |
+| UART + upload (`tangnano20k_uart`) | 9,791 / 20,736 (48 %) | 4,624 (30 %) | 1 / 46 | 24 / 24 | **32.321 MHz** (20 % margin) |
+| Self-test (`tangnano20k_selftest`) | 10,269 (50 %) | 4,385 (28 %) | 9 / 46 | 24 / 24 | 31.875 MHz |
 
-The UART design meets 27 MHz with almost no margin (33 logic levels on the worst path). It works on
-the board, but any change to the datapath should add a pipeline register before it is trusted.
+Two problems were found and fixed on the board (first run, same day, `results/logs/hw_20261130/`):
+
+1. **Timing was too tight.** The first Gowin build reached only 27.165 MHz (0.6 % margin). The worst
+   path started at layer 5's phase counter (fanout 1,221), went through the slice selector and a
+   multiplier that Gowin had to build from logic (all 24 DSP blocks are in use) into the adders. Now
+   every layer registers the selected slice of inputs and weights (`xs_r`, `ws_r` in `nn_layer.v`)
+   one clock before the multipliers: 32.321 MHz, latency 21 -> 26 clocks, same results.
+2. **The self-test failed with constant weights.** The first self-test build tied the parameter port
+   to 0, so the weights were constants and Gowin synthesis folded them into the multipliers. That
+   bitstream gave wrong answers on the board for every vector (first one `F1F80FFAE2FBF5FE` instead
+   of `0D9FEB28BFF2E318`), although the RTL passes in simulation. With the input held steady it still
+   failed; with the weights kept as real registers it passed
+   (`hw_20261130_v2/selftest_seq_register_weights.log`). The self-test now drives the parameter port
+   from signals synthesis cannot predict (button S1 during the first 39 ms only, so it never writes in
+   practice), exactly like the UART design keeps them. Whether the constant-folded netlist is a Gowin
+   bug or a sim/synthesis difference was not proven (a post-synthesis simulation would tell).
 
 **Simulation (Icarus Verilog 12.0)**, `bash fpga/scripts/run_all_tests.sh`:
 
 | Test | Result |
 |---|---|
-| Network vs Python, 576 golden vectors, all 8 outputs + class, in 3 modes (PHASES 4/3, 2/2, 1/1) | 0 mismatches in every mode; latency 21 / 15 / 10 clocks |
+| Network vs Python, 576 golden vectors, all 8 outputs + class, in 3 modes (PHASES 4/3, 2/2, 1/1) | 0 mismatches in every mode; latency 26 / 20 / 15 clocks |
 | Parameter port: bias write, 2-way tie (lowest index wins), output-shift write | all OK |
 | On-board self-test top (simulated) | `NetSilcon-6x4-8IO: PASS err=0x0000 n=0x240` |
-| Live UART: 24 frames, 11-byte replies, then junk + half frame + resync | 0 mismatches, class byte correct, latency byte 21 on every frame |
+| Live UART: 24 frames, 11-byte replies, then junk + half frame + resync | 0 mismatches, class byte correct, latency byte 26 on every frame |
 | Model upload over UART: wrong CRC refused, greenhouse loaded, interrupted upload refused (timeout), motor reloaded | all 5 steps pass, 16 vectors bit-exact after each |
-| Mutation test: 10 bugs put in on purpose (partial sum, latch, ReLU, rounding, register timing, weight slice, argmax tie, shift address, CRC check, bias byte order) | 10 / 10 caught |
+| Mutation test: 11 bugs put in on purpose (partial sum, latch, ReLU, rounding, register timing, operand register, weight slice, argmax tie, shift address, CRC check, bias byte order) | 11 / 11 caught |
 
 **Simulation and open-source build** (before the board run):
 
-**Open-source build** (yosys + nextpnr-himbaechel, `results/logs/build_opensource.log`):
+**Open-source build** (yosys + nextpnr-himbaechel, `results/logs/build_opensource.log`; first version,
+before the operand registers):
 
 | Design | LUT4 | DFF | BSRAM | MULT9X9 |
 |---|---|---|---|---|
@@ -170,13 +187,7 @@ docs/architecture.md  docs/protocol.md
 
 ## Status
 
-- Done: Python model, Verilog, all simulation tests, open-source build, Gowin EDA build (timing
-  passes at 27 MHz, tight), board run of the UART design: both models bit-exact, CRC-protected upload.
-- **Open issue: the self-test bitstream fails on the board.** It reports all 576 vectors wrong; the first
-  one gives `y=F1F80FFAE2FBF5FE` where Python (and the UART design, same network) gives
-  `0D9FEB28BFF2E318` (`results/logs/hw_20261130/selftest_diag.log`). In this build the weights are
-  constants (no upload port), so Gowin synthesis folds them into the logic; in the UART build they are
-  registers and the result is correct. The diagnostic line (first mismatch: index, outputs, expected,
-  class) was added to `tangnano20k_selftest.v` to find it. Not solved yet.
-- Not done yet: power measurement. Models are trained on synthetic rules, not on real sensor logs.
+- Done: Python model, Verilog, all simulation tests, open-source build, Gowin EDA build (32.3 MHz),
+  board runs: both models bit-exact, CRC-protected upload, self-test PASS at full rate.
+- Not done yet: power measurement.
 - Models are trained on synthetic rules (written in `apps.py`), not on real sensor logs.

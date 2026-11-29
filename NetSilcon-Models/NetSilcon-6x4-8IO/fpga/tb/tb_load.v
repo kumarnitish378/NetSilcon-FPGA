@@ -59,7 +59,7 @@ module tb_load;
             bad = 0;
             for (k = 0; k < NV; k = k + 1) begin
                 infer((which == 0) ? tin_m[k] : tin_g[k]);
-                if (ry(0) !== ((which == 0) ? tout_m[k] : tout_g[k]) || r[10] !== 8'd21) bad = bad + 1;
+                if (ry(0) !== ((which == 0) ? tout_m[k] : tout_g[k]) || r[10] !== 8'd26) bad = bad + 1;
             end
             $display("  %0d %0s vectors: %0d mismatches", NV, what, bad);
             if (bad) fails = fails + 1;

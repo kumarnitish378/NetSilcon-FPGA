@@ -10,7 +10,7 @@
 | Info | `C5` | `5C crc_lo crc_hi source loads` |
 
 - `y0..y7`: signed int8 outputs. `class`: index 0..7 of the largest output, the first one wins a tie.
-  `latency`: clocks from input to answer, counted in hardware (21 on this design).
+  `latency`: clocks from input to answer, counted in hardware (26 on this design).
 - Input scaling: `q = round(value / range * 127)`, clipped to 0..127 (ranges are in each model file).
 - Image: 204 weights (int8), 32 biases (int16, low byte first), 5 shifts (0..15).
   CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) over the 273 bytes, sent high byte first.

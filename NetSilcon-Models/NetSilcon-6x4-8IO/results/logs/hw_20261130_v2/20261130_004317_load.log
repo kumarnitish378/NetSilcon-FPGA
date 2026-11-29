@@ -1,0 +1,4 @@
+NetSilcon-6x4-8IO host, load on COM7, 2026-11-30 00:43:17
+Upload motor_diag (273 bytes + CRC): LOADED, CRC 612F, loads 2, round trip 38 ms
+Running: uploaded model motor_diag (CRC 612F), uploads since power-up: 2
+Log: results\logs\host\20261130_004317_load.log / .csv

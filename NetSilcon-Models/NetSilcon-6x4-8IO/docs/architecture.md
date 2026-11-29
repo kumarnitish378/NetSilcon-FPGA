@@ -21,12 +21,14 @@ y_out -> argmax (first largest wins) -> cls 3 bit
 Each neuron has `N_IN / P` multipliers. A small phase counter `ph` (0..P-1) selects which
 slice of the inputs and weights reaches them:
 
-| Clock | Operands | Register |
+| Clock | Selected into `xs_r`/`ws_r` | Multiply-add (from the registers) |
 |---|---|---|
-| 1 | slice 0 of the **live** input `x`, weights 0..NM-1 | `acc_r = bias + products`; input copied into latch `xr` |
-| 2..P-1 | slice k of the **latched** input `xr` | `acc_r = acc_r + products` |
-| P | last slice of `xr` | `acc_f = acc_r + products` |
-| P+1 | `acc_f` | ReLU (sign bit), + 2^(s-1), >>> s, clamp -> `y` |
+| 1 | slice 0 of the **live** input `x` (also copied into latch `xr`) | - |
+| 2..P | slice k of the **latched** input `xr` | slice k-1: `acc_r = (bias or acc_r) + products` |
+| P+1 | - | last slice: `acc_f = acc_r + products` |
+| P+2 | - | ReLU (sign bit), + 2^(s-1), >>> s, clamp -> `y` |
+
+The operand registers keep the selector out of the multiply-add path (Gowin Fmax 27.2 -> 32.3 MHz).
 
 The input only has to be valid in the `in_valid` clock (the testbench scrambles it afterwards, and
 the mutation test proves the latch is needed). A new input may arrive every P clocks. The control
@@ -34,9 +36,9 @@ flip-flops `ph`, `sv` (sum valid) and `out_valid` travel with the data.
 
 | Mode | Multipliers | Latency | New input every |
 |---|---|---|---|
-| L1 P=4, L2..L5 P=3 (board) | 64 | 5 + 4·4 = 21 clocks | 4 clocks |
-| all P=2 | 102 | 15 clocks | 2 clocks |
-| all P=1 (`FAST = 1`) | 204 | 10 clocks | 1 clock |
+| L1 P=4, L2..L5 P=3 (board) | 64 | 6 + 4·5 = 26 clocks | 4 clocks |
+| all P=2 | 102 | 20 clocks | 2 clocks |
+| all P=1 (`FAST = 1`) | 204 | 15 clocks | 1 clock |
 
 ## Loader (`fpga/board/ns_loader.v`)
 

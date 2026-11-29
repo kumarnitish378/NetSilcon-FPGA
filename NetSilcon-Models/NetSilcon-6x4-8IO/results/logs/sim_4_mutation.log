@@ -3,10 +3,11 @@
   3. caught     : ReLU removed
   4. caught     : rounding removed
   5. caught     : output register captures one clock late
-  6. caught     : output-layer weight slice off by one
-  7. caught     : argmax tie goes to the last output
-  8. caught     : output shift address wrong
-  9. caught     : CRC check skipped
-  10. caught     : bias bytes swapped
-Mutants caught: 10 / 10
+  6. caught     : operand register removed (timing stage skipped)
+  7. caught     : output-layer weight slice off by one
+  8. caught     : argmax tie goes to the last output
+  9. caught     : output shift address wrong
+  10. caught     : CRC check skipped
+  11. caught     : bias bytes swapped
+Mutants caught: 11 / 11
 RESULT: PASS - every mutant was caught

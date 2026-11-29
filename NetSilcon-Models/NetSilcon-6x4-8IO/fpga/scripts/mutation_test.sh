@@ -6,11 +6,12 @@ cd "$(dirname "$0")/.."
 mkdir -p sim/mut && cp gen/*.mem sim/mut/ && cd sim/mut
 python3 ../../scripts/make_tb_load.py > /dev/null
 M=(
- "rtl/nn_layer.v|((ph == 0) ? bias : acc_r) + psum|bias + psum|partial sum forgotten between phases"
+ "rtl/nn_layer.v|(d_first ? bias : acc_r) + psum|bias + psum|partial sum forgotten between phases"
  "rtl/nn_layer.v|(ph == 0) ? x : xr|x|later slices read the live input, not the latched one"
  "rtl/nn_layer.v|(RELU \&\& acc_f\[19\])|(1'b0)|ReLU removed"
  "rtl/nn_layer.v|(act + \$signed(halfu))|(act)|rounding removed"
  "rtl/nn_layer.v|if (sv) y|if (out_valid) y|output register captures one clock late"
+ "rtl/nn_layer.v|always @(posedge clk) xs_r <= src|always @* xs_r = src|operand register removed (timing stage skipped)"
  "rtl/netsilcon_top.v|W\[156\*8 +: 48\*8\]|W[155*8 +: 48*8]|output-layer weight slice off by one"
  "rtl/netsilcon_top.v|> best)|>= best)|argmax tie goes to the last output"
  "rtl/netsilcon_top.v|8'd240: sh5|8'd241: sh5|output shift address wrong"

@@ -1,7 +1,7 @@
 Frames checked      : 24
 Output mismatches   : 0 (8 outputs per frame)
 Class-byte errors   : 0
-Latency reported    : 21 clocks (wrong on 0 frames)
+Latency reported    : 26 clocks (wrong on 0 frames)
 LED2..4 (class bits): 101, last class 5
 Resync after junk   : OK
 RESULT: PASS - live UART inference matches the Python int8 model

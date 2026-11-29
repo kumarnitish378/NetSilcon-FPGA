@@ -47,6 +47,9 @@ module tangnano20k_selftest (
             start <= 1'b1;
     end
 
+    reg [24:0] hb = 0;                                // heartbeat counter (also the diagnostic write address)
+    always @(posedge clk) hb <= hb + 1'b1;
+
     // ---------------------------------------------------------------- feeder
     reg        running = 0, done = 0;
     reg [1:0]  phase = 0;
@@ -55,32 +58,48 @@ module tangnano20k_selftest (
     reg        in_valid = 0;
     reg [15:0] errors = 0;
     reg [2:0]  last_cls = 0;
+    reg [63:0] f_x = 0;                              // first input fed (diagnostic)
+    reg        f_x_set = 0;
+    wire [63:0] x_net;
 
     wire        out_valid;
     wire [63:0] y_out;
     wire [2:0]  cls;
 
+    // SEQ = 1: one vector at a time, input held steady until the answer is back (like the UART top)
+    // SEQ = 0: back-to-back at full rate, one vector every GAP clocks (needs the layer input latch)
+    localparam SEQ = 0;
+    reg [63:0] x_hold = 0;
+    reg        wait_out = 0;
     always @(posedge clk) begin
         vin_q    <= rom_in[idx];                      // block-RAM read, 1 clock latency
         in_valid <= 1'b0;
         if (start) begin
-            running <= 1'b1; done <= 1'b0; phase <= 0; idx <= 0;
-        end else if (running && idx < NUM_VECTORS) begin
+            running <= 1'b1; done <= 1'b0; phase <= 0; idx <= 0; wait_out <= 1'b0;
+        end else if (running && idx < NUM_VECTORS && !wait_out) begin
             phase <= phase + 1'b1;
-            if (phase == GAP - 1) begin               // one vector every GAP clocks
+            if (SEQ && phase == 2'd1) x_hold <= vin_q;   // rom_in[idx] has settled
+            if (phase == GAP - 1) begin
                 in_valid <= 1'b1;
                 idx      <= idx + 1'b1;
+                if (SEQ) wait_out <= 1'b1;
             end
         end
+        if (out_valid) wait_out <= 1'b0;
         if (running && got == NUM_VECTORS) begin
             running <= 1'b0; done <= 1'b1;
         end
+        if (start) f_x_set <= 1'b0;
+        else if (in_valid && !f_x_set) begin f_x <= x_net; f_x_set <= 1'b1; end
     end
+    assign x_net = SEQ ? x_hold : vin_q;
 
     netsilcon_top #(.FAST(0)) nn (
-        .clk(clk), .in_valid(in_valid), .x_in(vin_q),
+        .clk(clk), .in_valid(in_valid), .x_in(x_net),
         .out_valid(out_valid), .y_out(y_out), .cls(cls),
-        .param_we(1'b0), .param_addr(8'd0), .param_data(16'd0));
+        .param_we(btn_sync[2] & ~por[19]), .param_addr(hb[7:0]), .param_data(hb[23:8]));
+    // ^ never written in practice (S1 held during the first 39 ms after power-up), but synthesis
+    //   cannot prove it, so the weights stay registers as in the UART design (Gowin bug hunt)
 
     // ---------------------------------------------------------------- checker
     reg [63:0] exp_q = 0;
@@ -211,8 +230,27 @@ module tangnano20k_selftest (
             91: ch=hexc({1'b0, f_c});
             92: ch="/";
             93: ch=hexc({1'b0, f_ec});
-            94: ch=8'h0D;
-            95: ch=8'h0A;
+            94: ch=" ";
+            95: ch="x";
+            96: ch="=";
+            97: ch=hexc(f_x[63:60]);
+            98: ch=hexc(f_x[59:56]);
+            99: ch=hexc(f_x[55:52]);
+            100: ch=hexc(f_x[51:48]);
+            101: ch=hexc(f_x[47:44]);
+            102: ch=hexc(f_x[43:40]);
+            103: ch=hexc(f_x[39:36]);
+            104: ch=hexc(f_x[35:32]);
+            105: ch=hexc(f_x[31:28]);
+            106: ch=hexc(f_x[27:24]);
+            107: ch=hexc(f_x[23:20]);
+            108: ch=hexc(f_x[19:16]);
+            109: ch=hexc(f_x[15:12]);
+            110: ch=hexc(f_x[11:8]);
+            111: ch=hexc(f_x[7:4]);
+            112: ch=hexc(f_x[3:0]);
+            113: ch=8'h0D;
+            114: ch=8'h0A;
             default: ch=8'h00;
         endcase
     end
@@ -223,19 +261,17 @@ module tangnano20k_selftest (
         tx_start <= 1'b0;
         if (msg_go) begin sending <= 1'b1; ci <= 0; end
         else if (sending && !tx_busy && !tx_start) begin
-            if (ci == 96) sending <= 1'b0;
+            if (ci == 115) sending <= 1'b0;
             else begin tx_start <= 1'b1; ci <= ci + 1'b1; end
         end
     end
     reg [7:0] tx_byte = 0;
-    always @(posedge clk) if (sending && !tx_busy && !tx_start && ci < 96) tx_byte <= ch;
+    always @(posedge clk) if (sending && !tx_busy && !tx_start && ci < 115) tx_byte <= ch;
 
     uart_tx #(.CLKS_PER_BIT(234)) u_tx (
         .clk(clk), .start(tx_start), .data(tx_byte), .tx(uart_tx), .busy(tx_busy));
 
     // ---------------------------------------------------------------- LEDs (active low)
-    reg [24:0] hb = 0;
-    always @(posedge clk) hb <= hb + 1'b1;
     assign leds = ~{done, last_cls[0], done & ~pass, done & pass, running, hb[24]};
 endmodule
 

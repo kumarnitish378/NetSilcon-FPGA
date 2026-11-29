@@ -75,7 +75,7 @@ class Emulator:
         if data[0] == 0xA5:
             W, B = nn8.split(self.w, self.b)
             y = nn8.int_forward(W, B, self.sh, [list(data[1:9])])[0]
-            self.out += bytes([0x5A] + [v & 255 for v in y] + [int(np.argmax(y)), 21])
+            self.out += bytes([0x5A] + [v & 255 for v in y] + [int(np.argmax(y)), 26])
         elif data[0] == 0xC3:
             img, c = data[1:274], data[274] << 8 | data[275]
             ok = len(data) == 276 and nn8.crc16(img) == c

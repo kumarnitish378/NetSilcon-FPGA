@@ -71,11 +71,12 @@ Regression (rover): value = y / 127 in -1..+1.
 
 NetSilcon-6x4-8IO (board run 30 Nov 2026: both models 576/576 bit-exact, upload + CRC works): 8 -> 6x4 -> 8,
 236 parameters (204 w + 32 b) + 5 shifts, 273-byte image + CRC-16, registers, 64 multipliers
-(2 per neuron: L1 4 phases, L2..L5 3 phases), 21 clocks latency, decision = argmax of 8 outputs.
+(2 per neuron: L1 4 phases, L2..L5 3 phases), operand registers before the multipliers, 26 clocks
+latency, decision = argmax of 8 outputs.
 Protocol: A5 x0..x7 -> 5A y0..y7 class latency; C3 + 273 + CRC; C5. Param addresses 0..203 w,
 204..235 b, 236..240 shifts. Host: python/host/netsilcon8_host.py (also EMU). Open-source build
-47 % LUT4, 64/96 MULT9X9; Gowin EDA 47 % logic, 24/24 DSP, Fmax 27.165 MHz (tight). Open issue: the
-self-test bitstream fails on the board (constant weights in that build), the UART design passes.
+47 % LUT4, 64/96 MULT9X9; Gowin EDA 48 % logic, 24/24 DSP, Fmax 32.32 MHz. Self-test PASS on the board
+(weights must stay registers: a constant-weight Gowin build gave wrong answers on the board).
 
 Pins (both): clock pin 4, UART TX 69 / RX 70 (USB-C, BL616 bridge), LEDs 15-20.
 

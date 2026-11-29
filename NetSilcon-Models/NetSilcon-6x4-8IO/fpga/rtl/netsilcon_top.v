@@ -3,9 +3,9 @@
 //
 //   Same architecture as NetSilcon-6x4, with 8 inputs and 8 outputs.
 //   * FAST = 0 (default, Tang Nano 20K): 2 multipliers per neuron in every layer
-//       L1 PHASES=4, L2..L5 PHASES=3 -> 64 multipliers, result after 21 clocks,
+//       L1 PHASES=4, L2..L5 PHASES=3 -> 64 multipliers, result after 26 clocks,
 //       a new input every 4 clocks.
-//     FAST = 1 : fully parallel, 204 multipliers, result after 10 clocks, 1 input / clock
+//     FAST = 1 : fully parallel, 204 multipliers, result after 15 clocks, 1 input / clock
 //     (bigger FPGA or ASIC). Both modes give bit-identical results.
 //   * 204 int8 weights + 32 int16 biases + 5 shifts live in registers.
 //     - At power-up they come from gen/weights.mem, gen/biases.mem, gen/netsilcon_params.vh

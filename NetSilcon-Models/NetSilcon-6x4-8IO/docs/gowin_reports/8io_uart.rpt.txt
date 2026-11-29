@@ -12,27 +12,27 @@
   <Part Number>: GW2AR-LV18QN88C8/I7
   <Device>: GW2AR-18
   <Device Version>: C
-  <Created Time>:Mon Nov 30 00:00:36 2026
+  <Created Time>:Mon Nov 30 00:41:27 2026
 
 
 2. PnR Details
 
   Running placement:
     Placement Phase 0: CPU time = 0h 0m 3s, Elapsed time = 0h 0m 3s
-    Placement Phase 1: CPU time = 0h 0m 0.939s, Elapsed time = 0h 0m 0.94s
+    Placement Phase 1: CPU time = 0h 0m 0.92s, Elapsed time = 0h 0m 0.92s
     Placement Phase 2: CPU time = 0h 0m 8s, Elapsed time = 0h 0m 8s
-    Placement Phase 3: CPU time = 0h 0m 4s, Elapsed time = 0h 0m 4s
-    Total Placement: CPU time = 0h 0m 16s, Elapsed time = 0h 0m 16s
+    Placement Phase 3: CPU time = 0h 0m 3s, Elapsed time = 0h 0m 3s
+    Total Placement: CPU time = 0h 0m 15s, Elapsed time = 0h 0m 15s
  Running routing:
-    Routing Phase 0: CPU time = 0h 0m 0.005s, Elapsed time = 0h 0m 0.004s
-    Routing Phase 1: CPU time = 0h 0m 0.277s, Elapsed time = 0h 0m 0.277s
-    Routing Phase 2: CPU time = 0h 0m 8s, Elapsed time = 0h 0m 8s
+    Routing Phase 0: CPU time = 0h 0m 0.003s, Elapsed time = 0h 0m 0.003s
+    Routing Phase 1: CPU time = 0h 0m 0.234s, Elapsed time = 0h 0m 0.234s
+    Routing Phase 2: CPU time = 0h 0m 6s, Elapsed time = 0h 0m 6s
     Routing Phase 3: CPU time = 0h 0m 0s, Elapsed time = 0h 0m 0s
-    Total Routing: CPU time = 0h 0m 8s, Elapsed time = 0h 0m 8s
+    Total Routing: CPU time = 0h 0m 7s, Elapsed time = 0h 0m 7s
  Generate output files:
     CPU time = 0h 0m 2s, Elapsed time = 0h 0m 2s
 
- Total Time and Memory Usage: CPU time = 0h 0m 26s, Elapsed time = 0h 0m 26s, Peak memory usage = 565MB
+ Total Time and Memory Usage: CPU time = 0h 0m 23s, Elapsed time = 0h 0m 23s, Peak memory usage = 479MB
 
 
 3. Resource Usage Summary
@@ -40,15 +40,15 @@
   --------------------------------------------------------------------------------
   Resources                   | Usage                               | Utilization
   --------------------------------------------------------------------------------
-  Logic                       | 9676/20736                          |  47%
-    --LUT,ALU,ROM16           | 9676(6540 LUT, 3136 ALU, 0 ROM16)   | -
+  Logic                       | 9791/20736                          |  48%
+    --LUT,ALU,ROM16           | 9791(6655 LUT, 3136 ALU, 0 ROM16)   | -
     --SSRAM(RAM16)            | 0                                   | -
-  Register                    | 4470/15750                          |  29%
+  Register                    | 4624/15750                          |  30%
     --Logic Register as Latch | 0/15552                             |  0%
-    --Logic Register as FF    | 4468/15552                          |  29%
+    --Logic Register as FF    | 4622/15552                          |  30%
     --I/O Register as Latch   | 0/198                               |  0%
     --I/O Register as FF      | 2/198                               |  2%
-  CLS                         | 7468/10368                          |  73%
+  CLS                         | 7580/10368                          |  74%
   I/O Port                    | 10/66                               |  16%
   I/O Buf                     | 9                                   | -
     --Input Buf               | 2                                   | -
@@ -83,8 +83,8 @@
   ------------------------------------------
   Clock Resource| Usage         | Utilization 
   ------------------------------------------
-  PRIMARY       | 1/8           | 13%
-  LW            | 7/8           | 88%
+  PRIMARY       | 2/8           | 25%
+  LW            | 8/8           | 100%
   GCLK_PIN      | 0/5           | 0%
   ==========================================
 
@@ -95,13 +95,15 @@
   Signal         | Global Clock   | Location
   -------------------------------------------
   clk_d          | PRIMARY        |  TR TL BR BL
+  nn/L5/sv       | PRIMARY        |  TL BL
   left_0_32      | LW             |  -
-  nn/L1/n450_5   | LW             |  -
-  nn/L2/n401_5   | LW             |  -
-  nn/L3/n401_5   | LW             |  -
-  nn/L4/n401_5   | LW             |  -
-  nn/L5/n401_5   | LW             |  -
-  nn/L5/sv       | LW             |  -
+  out_valid_Z    | LW             |  -
+  nn/L1/d_fin    | LW             |  -
+  nn/L2/d_fin    | LW             |  -
+  nn/L3/d_fin    | LW             |  -
+  nn/L4/d_fin    | LW             |  -
+  nn/L4/sv       | LW             |  -
+  nn/L5/d_fin    | LW             |  -
   ===========================================
 
 

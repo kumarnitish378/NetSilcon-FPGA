@@ -1,0 +1,29 @@
+NetSilcon-6x4-8IO host, demo on COM7, 2026-11-30 00:43:16
+Running: uploaded model greenhouse (CRC 57A7), uploads since power-up: 1
+
+A summer day: hour by hour (soil 50 %, tank 80 %, wind 5 m/s)
+  inputs: soil air_temp humidity light co2 hour tank wind
+  50 14 80 0 450 5 80 5                  -> y  -17   -1   -4  -60   -1   -1  -21   -3 | class 1 | (all OFF)                    | 26 clk, bit-exact
+  50 20 70 35 450 8 80 5                 -> y  -19   -5  -23  -43   -1   -1   -9   -3 | class 4 | (all OFF)                    | 26 clk, bit-exact
+  50 29 50 80 450 11 80 5                -> y  -19   -6  -46  -18   -1   -1    4   -3 | class 6 | VENT                         | 26 clk, bit-exact
+  50 36 35 95 450 14 80 5                -> y  -22   34  -71    9   -1   -1    5   -2 | class 1 | FAN MISTER VENT              | 26 clk, bit-exact
+  50 31 45 60 450 17 80 5                -> y  -21    7  -53   -5   -1   -1    4   -2 | class 1 | FAN VENT                     | 26 clk, bit-exact
+  50 22 65 10 450 20 80 5                -> y  -21   -6  -27  -38   -1   -1   -6   -3 | class 4 | (all OFF)                    | 26 clk, bit-exact
+  50 15 75 0 450 23 80 5                 -> y  -20   -3   -9  -49   -1   -1  -17   -3 | class 4 | (all OFF)                    | 26 clk, bit-exact
+
+Soil drying out, then the tank runs empty (25 C, noon)
+  inputs: soil air_temp humidity light co2 hour tank wind
+  60 25 60 70 700 12 70 4                -> y  -31   -8  -36  -29   -1   -1   -1   -3 | class 4 | (all OFF)                    | 26 clk, bit-exact
+  45 25 60 70 700 12 60 4                -> y  -11   -8  -37  -29   -1   -1    0   -3 | class 6 | (all OFF)                    | 26 clk, bit-exact
+  30 25 60 70 700 12 50 4                -> y    2   -7  -37  -32   -1   -1    0   -3 | class 0 | PUMP                         | 26 clk, bit-exact
+  20 25 60 70 700 12 30 4                -> y   17   -7  -37  -31   -1   -1   -1   -3 | class 0 | PUMP                         | 26 clk, bit-exact
+  15 25 60 70 700 12 8 4                 -> y   -3   -7  -37  -33   -1   -1   -3   -2 | class 4 | (all OFF)                    | 26 clk, bit-exact
+
+Storm: wind rising on a warm afternoon
+  inputs: soil air_temp humidity light co2 hour tank wind
+  50 30 60 50 700 15 80 2                -> y  -18    0  -49  -31   -1   -1    5   -3 | class 6 | VENT                         | 26 clk, bit-exact
+  50 30 60 50 700 15 80 8                -> y  -20    0  -49  -30   -1   -1    3   -2 | class 6 | VENT                         | 26 clk, bit-exact
+  50 30 60 50 700 15 80 14               -> y  -19    3  -48  -31   -1   -1   -2   -1 | class 1 | FAN                          | 26 clk, bit-exact
+  50 30 60 50 700 15 80 18               -> y  -17   -1  -48  -32   -1   -1   -4   -1 | class 1 | (all OFF)                    | 26 clk, bit-exact
+  50 30 60 50 700 15 80 22               -> y  -18    3  -48  -31   -1   -1   -6   -1 | class 1 | FAN                          | 26 clk, bit-exact
+Log: results\logs\host\20261130_004316_demo.log / .csv

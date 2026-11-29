@@ -1,7 +1,7 @@
 // =============================================================================
 // Testbench for the live-UART top: acts like the PC.
 //  1. Sends golden vectors as 9-byte frames, decodes the 11-byte replies, checks all
-//     8 outputs bit-exact, the class byte and the hardware latency (21 clocks).
+//     8 outputs bit-exact, the class byte and the hardware latency (26 clocks).
 //  2. Sends a stray byte + a half frame, waits for the timeout, then checks the
 //     next frame still works (the receiver resynchronises).
 // =============================================================================
@@ -31,7 +31,7 @@ module tb_uart;
                 $display("MISMATCH vector %0d: header %h y=%h expected %h", k, r[0], ry(0), vout[k]);
             end
             if (r[9] !== {4'd0, vcls[k]}) cls_bad = cls_bad + 1;
-            if (r[10] != 8'd21) lat_bad = lat_bad + 1;
+            if (r[10] != 8'd26) lat_bad = lat_bad + 1;
         end
     endtask
 

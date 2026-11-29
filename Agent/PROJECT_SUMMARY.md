@@ -107,7 +107,8 @@ per block, 8 waves, recurrence via commit-at-wave-end; image 2,308 B + CRC-32, d
 8 networks bit-exact (3,088 vectors): motor_fault/irrigation/rover (also = their 6x4 golden vectors), deep8,
 wide32, skip, rnn, rnn3; corrupted upload refused; UART top 212/212; mutation 10/10. Routing through memory
 (per-block source RAM copies) and one shared requantizer brought LUT4 from 159 % to 67 %. BSRAM 32/46,
-MULT9X9 64/96, 85.8 MHz (nextpnr). 6x4 model latency 133 clocks (dedicated 6x4 engine: 15). Not on hardware yet.
+MULT9X9 64/96, 85.8 MHz (nextpnr). 6x4 model latency 133 clocks (dedicated 6x4 engine: 15). Board (30 Nov 2026): Gowin EDA build needed
+cfg/glob/S as registers (59 -> 32 BSRAM), Fmax 43.12 MHz; nf_host testall 8/8 networks bit-exact, 2,728 vectors.
 
 ## 7. How to verify (no board needed)
 

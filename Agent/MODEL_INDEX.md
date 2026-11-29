@@ -33,6 +33,7 @@ Every network is an uploaded image (wiring + weights) for the same bitstream.
 | deep8 / wide32 / skip (synthetic) | `models/<name>/<name>.json` | 8D402311 / 5CCD0C1A / CF6334DD | 200 each | bit-exact in simulation |
 | rnn / rnn3 (synthetic, recurrent) | `models/<name>/<name>.json` | C511D52F / 05CE862D | 200 / 100 (sequences) | bit-exact, also after a state clear |
 
-Not run on hardware yet.
+On the board (30 Nov 2026, Gowin EDA build): all 8 networks uploaded and bit-exact, 2,728 vectors, 0 mismatches
+(`results/logs/hw_testall_20261130_001026.log`).
 
 Each model folder's `README.md` has inputs, outputs, training method and full results.

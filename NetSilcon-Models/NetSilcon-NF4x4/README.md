@@ -19,7 +19,12 @@ One upload sets both the **architecture** (how the blocks are wired) and the **m
 > against Python (3,088 vectors, 0 mismatches). That includes your three trained NetSilcon-6x4
 > models, which match their own 576 golden vectors each. The upload path over the real UART top
 > matches too (212/212 checks), and mutation tests catch 10/10. Open-source synthesis: LUT4 67 %,
-> BSRAM 32/46, MULT9X9 64/96, timing passes at 27 MHz. **Not done yet:** Gowin EDA build, a run on the board.
+> BSRAM 32/46, MULT9X9 64/96, timing passes at 27 MHz.
+> **On the board (30 Nov 2026):** Gowin EDA build (logic 47 %, registers 40 %, BSRAM 32/46, DSP 16/24,
+> Fmax **43.12 MHz**, needs 27), and `nf_host.py testall` on the Tang Nano 20K: **8 / 8 networks
+> bit-exact on one bitstream**, 2,728 vectors, 0 mismatches, upload 214–215 ms each, latency 60–158
+> clocks (`results/logs/hw_testall_20261130_001026.log`). Gowin needed one fix first: see
+> `docs/gowin_reports/README.md` (59 → 32 BSRAM). **Not done yet:** power measurement.
 
 ## The idea
 
@@ -90,9 +95,9 @@ through one requantizer. That is the price of the flexibility.
 | BSRAM | 32 / 46 | 16 weight RAMs + 16 source-group copies |
 | RAM16SDP4 | 230 / 648 | configuration banks |
 | MULT9X9 | 64 / 96 | 64 MAC lanes |
-| Timing | 85.8 MHz max, PASS at 27 MHz | nextpnr estimate; Gowin EDA timing not checked yet |
+| Timing | 85.8 MHz max, PASS at 27 MHz | nextpnr estimate; Gowin EDA: 43.12 MHz (`docs/gowin_reports/`) |
 
-The open-source bitstream `fpga/build/nf44.fs` is built, but it hasn't been tried on the board.
+The open-source bitstream `fpga/build/nf44.fs` is refused by Gowin's programmer; the board run used a Gowin EDA build.
 
 ## Run it
 
@@ -158,7 +163,7 @@ results/logs/   simulation, mutation, resource logs
 ```
 
 ## Next steps
-- Board run with `nf_host.py testall`, and power measured with a USB meter.
+- Power measured with a USB meter (the board run is done: 8/8 networks bit-exact).
 - Mixed block types: logic-gate blocks (from NetSilcon-6x4-LGNs) next to MAC blocks.
 - Change-driven commits: write a block's output only when it changed, and skip blocks whose sources did not change.
 - A small "place and route" in the compiler that packs layers into fewer waves.

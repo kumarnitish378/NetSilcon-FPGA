@@ -1,0 +1,32 @@
+===== NetSilcon-NF4x4 board test 30/11/2026  0:10:18.13 
+ Target Cable: Gowin USB Cable(FT2CH)/0/None/null@2.5MHz
+ Target Device: GW2AR-18C(0x0000081B)
+ Operation "SRAM Program" for device#1...
+Programming...: [#########################] 100%                 
+ User Code is: 0x00004B9B
+ Status Code is: 0x00006020
+ Finished.
+ Cost 5.64 second(s)
+  
+NetSilcon-NF4x4 host, port COM7
+model running: CRC-32 C4F2D5C7, source built-in (motor_fault)
+NetSilcon-NF4x4 host, port COM7
+deep8: upload status 0 (ok), CRC-32 8D402311 (file 8D402311), 214 ms
+deep8: 200 vectors, 0 mismatches, latency 158..158 clocks (5.9..5.9 us at 27 MHz), 17.0 ms per inference incl. UART
+irrigation: upload status 0 (ok), CRC-32 2804EF04 (file 2804EF04), 215 ms
+irrigation: 576 vectors, 0 mismatches, latency 133..133 clocks (4.9..4.9 us at 27 MHz), 17.0 ms per inference incl. UART
+motor_fault: upload status 0 (ok), CRC-32 C4F2D5C7 (file C4F2D5C7), 215 ms
+motor_fault: 576 vectors, 0 mismatches, latency 133..133 clocks (4.9..4.9 us at 27 MHz), 17.0 ms per inference incl. UART
+rnn3: upload status 0 (ok), CRC-32 05CE862D (file 05CE862D), 215 ms
+rnn3: 200 vectors, 0 mismatches, latency 75..75 clocks (2.8..2.8 us at 27 MHz), 17.0 ms per inference incl. UART
+rnn: upload status 0 (ok), CRC-32 C511D52F (file C511D52F), 215 ms
+rnn: 200 vectors, 0 mismatches, latency 60..60 clocks (2.2..2.2 us at 27 MHz), 17.0 ms per inference incl. UART
+rover: upload status 0 (ok), CRC-32 68C06D64 (file 68C06D64), 215 ms
+rover: 576 vectors, 0 mismatches, latency 133..133 clocks (4.9..4.9 us at 27 MHz), 17.0 ms per inference incl. UART
+skip: upload status 0 (ok), CRC-32 CF6334DD (file CF6334DD), 215 ms
+skip: 200 vectors, 0 mismatches, latency 119..119 clocks (4.4..4.4 us at 27 MHz), 17.0 ms per inference incl. UART
+wide32: upload status 0 (ok), CRC-32 5CCD0C1A (file 5CCD0C1A), 214 ms
+wide32: 200 vectors, 0 mismatches, latency 147..147 clocks (5.4..5.4 us at 27 MHz), 17.0 ms per inference incl. UART
+model running: CRC-32 5CCD0C1A, source uploaded
+RESULT hardware: 8/8 networks bit-exact on one bitstream
+===== DONE 30/11/2026  0:11:15.48 

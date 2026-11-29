@@ -1,0 +1,8 @@
+Info: 	                 IOB:       9/    384     2%
+Info: 	                LUT4:   13950/  20736    67%
+Info: 	                 ALU:    2492/  15552    16%
+Info: 	                 DFF:    6437/  15552    41%
+Info: 	           RAM16SDP4:     230/    648    35%
+Info: 	               BSRAM:      32/     46    69%
+Info: 	             MULT9X9:      64/     96    66%
+Info: Max frequency for clock 'u_f.blk[0].u.clk': 85.84 MHz (PASS at 27.00 MHz)

@@ -37,8 +37,9 @@ module nf_fabric (
     output reg          bank = 1'b0
 );
     // ------------------------------------------------------------ configuration banks
-    reg [63:0] cfg  [0:31];               // {bank, k}
-    reg [31:0] glob [0:1];
+    // registers, not block RAM: 16 blocks read cfg at the same time (Gowin would copy a BSRAM per read port)
+    (* syn_ramstyle = "registers" *) reg [63:0] cfg  [0:31] /* synthesis syn_ramstyle = "registers" */;   // {bank, k}
+    (* syn_ramstyle = "registers" *) reg [31:0] glob [0:1] /* synthesis syn_ramstyle = "registers" */;
     integer ii, i0, i1;
     initial begin
         for (i0 = 0; i0 < 32; i0 = i0 + 1) cfg[i0] = 64'd0;
@@ -53,7 +54,7 @@ module nf_fabric (
     wire [2:0]  n_waves_m1 = g[22:20];
 
     // ------------------------------------------------------------ state + source-group RAM writes
-    reg  [31:0]  S [0:15];                // committed block outputs (also drive y_out)
+    (* syn_ramstyle = "registers" *) reg [31:0] S [0:15] /* synthesis syn_ramstyle = "registers" */;   // committed block outputs (also drive y_out)
     reg  [127:0] xg = 128'd0;
     initial for (i1 = 0; i1 < 16; i1 = i1 + 1) S[i1] = 32'd0;
     reg          aw_we = 1'b0;

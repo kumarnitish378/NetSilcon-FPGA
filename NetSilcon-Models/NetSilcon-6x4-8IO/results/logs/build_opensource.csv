@@ -1,0 +1,4 @@
+design,LUT4,DFF,BSRAM,MULT9X9,fmax_placement_MHz,fmax_routed_MHz
+NetSilcon-6x4-8IO uart,9863/20736,4501/15552,1/46,64/96,37.44,140.10
+NetSilcon-6x4-8IO selftest,4484/20736,1691/15552,8/46,64/96,35.36,31.88
+"NetSilcon-6x4 uart (same flow, for comparison)",10351/20736,3346/15552,1/46,72/96,90.33,92.36

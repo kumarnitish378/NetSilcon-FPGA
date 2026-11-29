@@ -1,0 +1,32 @@
+NetSilcon-6x4-8IO  BLDC motor diagnosis, 8 classes  (2026-11-29 17:21)
+--- training run, seed 42
+  epoch    0  train score  54.9%
+  epoch  100  train score  99.0%
+  epoch  200  train score  99.4%
+  epoch  299  train score  99.6%
+    validation score 99.25%
+--- training run, seed 7
+  epoch    0  train score  47.7%
+  epoch  100  train score  95.9%
+  epoch  200  train score  97.8%
+  epoch  299  train score  98.0%
+    validation score 97.88%
+--- training run, seed 123
+  epoch    0  train score  56.2%
+  epoch  100  train score  99.4%
+  epoch  200  train score  99.8%
+  epoch  299  train score  99.9%
+    validation score 99.88%
+Best seed 123.  Test set (4000 samples, never used in training):
+  float model : 99.90%
+  int8 chip   : 99.85%
+    HEALTHY      1188 /  1189   99.92%
+    BIND          384 /   387   99.22%
+    COOLING       391 /   392   99.74%
+    UNDERVOLT     397 /   397  100.00%
+    OVERVOLT      438 /   438  100.00%
+    BEARING       376 /   376  100.00%
+    PHASE_LOSS    404 /   405   99.75%
+    OVERLOAD      416 /   416  100.00%
+  shifts [7, 6, 7, 7, 6]   peak |acc| per layer [14297, 8810, 17888, 17625, 17130] (limit 524287)   CRC-16 612F
+Saved models/motor_diag/motor_diag.json  (273-byte image, 576 golden vectors)

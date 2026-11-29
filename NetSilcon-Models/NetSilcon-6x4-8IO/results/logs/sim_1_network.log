@@ -1,0 +1,39 @@
+===== L1 PHASES=4, L2..L5 PHASES=3
+NetSilcon-6x4-8IO testbench (L1 PHASES=4, L2..L5 PHASES=3): 576 golden vectors
+------------------------------------------------------------
+Vectors checked   : 576
+Mismatches        : 0 (all 8 outputs compared)
+Class errors      : 0
+Latency           : 21 clocks
+Throughput        : 1 inference every 4 clock(s)
+Update port, bias : y7 0d -> 7f, class 7 -> OK
+Tie y2 = y7 = 127 : class 2 -> OK
+Update port, shift: y = 0100000000010000 -> OK
+RESULT: PASS - hardware matches the Python int8 model bit for bit
+===== L1 PHASES=2, L2..L5 PHASES=2
+NetSilcon-6x4-8IO testbench (L1 PHASES=2, L2..L5 PHASES=2): 576 golden vectors
+------------------------------------------------------------
+Vectors checked   : 576
+Mismatches        : 0 (all 8 outputs compared)
+Class errors      : 0
+Latency           : 15 clocks
+Throughput        : 1 inference every 2 clock(s)
+Update port, bias : y7 0d -> 7f, class 7 -> OK
+Tie y2 = y7 = 127 : class 2 -> OK
+Update port, shift: y = 0100000000010000 -> OK
+RESULT: PASS - hardware matches the Python int8 model bit for bit
+===== L1 PHASES=1, L2..L5 PHASES=1
+NetSilcon-6x4-8IO testbench (L1 PHASES=1, L2..L5 PHASES=1): 576 golden vectors
+------------------------------------------------------------
+Vectors checked   : 576
+Mismatches        : 0 (all 8 outputs compared)
+Class errors      : 0
+Latency           : 10 clocks
+Throughput        : 1 inference every 1 clock(s)
+Update port, bias : y7 0d -> 7f, class 7 -> OK
+Tie y2 = y7 = 127 : class 2 -> OK
+Update port, shift: y = 0100000000010000 -> OK
+RESULT: PASS - hardware matches the Python int8 model bit for bit
+===== Board self-test (Tang Nano 20K top)
+NetSilcon-6x4-8IO: PASS err=0x0000 n=0x240
+LEDs (1 = on): done=1 class-bit0=1 FAIL=0 PASS=1 running=0

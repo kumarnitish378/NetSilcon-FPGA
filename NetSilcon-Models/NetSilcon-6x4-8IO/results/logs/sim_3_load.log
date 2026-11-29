@@ -1,0 +1,22 @@
+motor_diag CRC 612F
+greenhouse CRC 57A7
+1. Power-up
+  info: header 5c  crc 0000  source 0  loads 0   (built-in)
+  16 motor_diag vectors: 0 mismatches
+2. Upload greenhouse with a corrupted CRC
+  load reply: header 3c  status 1  crc 57a7  loads 0
+  info: header 5c  crc 0000  source 0  loads 0   (must still be built-in)
+  16 motor_diag vectors: 0 mismatches
+3. Upload greenhouse
+  load reply: header 3c  status 0  crc 57a7  loads 1
+  info: header 5c  crc 57a7  source 1  loads 1   (greenhouse)
+  LED5 (uploaded model) : on
+  16 greenhouse vectors: 0 mismatches
+4. Interrupted upload (130 of 275 bytes, then silence)
+  load reply: header 3c  status 2  crc 57a7  loads 1
+  16 greenhouse (kept) vectors: 0 mismatches
+5. Upload the motor model again
+  load reply: header 3c  status 0  crc 612f  loads 2
+  info: header 5c  crc 612f  source 1  loads 2   (motor_diag, uploaded)
+  16 motor_diag vectors: 0 mismatches
+RESULT: PASS - model update over UART works, bad uploads never touch the running model

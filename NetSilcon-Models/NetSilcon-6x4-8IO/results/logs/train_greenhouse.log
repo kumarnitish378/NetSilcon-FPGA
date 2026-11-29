@@ -1,0 +1,32 @@
+NetSilcon-6x4-8IO  Greenhouse controller, 8 ON/OFF outputs  (2026-11-29 16:42)
+--- training run, seed 42
+  epoch    0  train score  78.5%
+  epoch  100  train score  89.0%
+  epoch  200  train score  89.5%
+  epoch  299  train score  91.0%
+    validation score 91.06%
+--- training run, seed 7
+  epoch    0  train score  79.5%
+  epoch  100  train score  90.6%
+  epoch  200  train score  91.2%
+  epoch  299  train score  91.7%
+    validation score 91.64%
+--- training run, seed 123
+  epoch    0  train score  80.9%
+  epoch  100  train score  93.0%
+  epoch  200  train score  93.1%
+  epoch  299  train score  93.5%
+    validation score 93.47%
+Best seed 123.  Test set (4000 samples, never used in training):
+  float model : 93.49%
+  int8 chip   : 90.96%, all 8 outputs right on 43.70% of samples
+    PUMP         3920 /  4000   98.00%
+    FAN          3886 /  4000   97.15%
+    HEATER       3968 /  4000   99.20%
+    MISTER       3943 /  4000   98.58%
+    GROW_LIGHT   3312 /  4000   82.80%
+    CO2_VALVE    3405 /  4000   85.12%
+    VENT         3803 /  4000   95.07%
+    ALARM        2870 /  4000   71.75%
+  shifts [8, 7, 6, 7, 5]   peak |acc| per layer [30576, 9370, 9384, 12221, 4183] (limit 524287)   CRC-16 57A7
+Saved models/greenhouse/greenhouse.json  (273-byte image, 576 golden vectors)

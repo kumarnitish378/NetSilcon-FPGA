@@ -21,4 +21,18 @@ Every trained model in this repository. Parameters = weights + biases (the layer
 | Synthetic test model (built into the bitstream) | `models/synthetic/synthetic.json` | 6F4225BF | 1000 | 1,000 golden + 2,000 random vectors, 0 mismatches |
 | Stress test model (extreme weights and biases) | `models/stress/stress.json` | 732C18C9 | 200 | 200 vectors, 0 mismatches; proves the 24-bit accumulator |
 
+## NetSilcon-NF4x4 (rewirable neuron fabric: 16 inputs, 16 outputs, 16 blocks x 4 neurons; image 2,308 bytes, CRC-32)
+
+Every network is an uploaded image (wiring + weights) for the same bitstream.
+
+| Network | File | CRC-32 | Golden vectors | Result |
+|---|---|---|---|---|
+| motor_fault (6x4 model, built into the bitstream) | `models/motor_fault/motor_fault.json` | C4F2D5C7 | 576 | bit-exact in simulation, = NetSilcon-6x4 golden vectors |
+| irrigation (6x4 model) | `models/irrigation/irrigation.json` | 2804EF04 | 576 | same |
+| rover (6x4 model) | `models/rover/rover.json` | 68C06D64 | 576 | same |
+| deep8 / wide32 / skip (synthetic) | `models/<name>/<name>.json` | 8D402311 / 5CCD0C1A / CF6334DD | 200 each | bit-exact in simulation |
+| rnn / rnn3 (synthetic, recurrent) | `models/<name>/<name>.json` | C511D52F / 05CE862D | 200 / 100 (sequences) | bit-exact, also after a state clear |
+
+Not run on hardware yet.
+
 Each model folder's `README.md` has inputs, outputs, training method and full results.

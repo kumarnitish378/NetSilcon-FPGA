@@ -73,6 +73,15 @@ op-amp, which becomes an amplifier, a filter or a comparator depending on a few 
 | Applications run | motor fault, irrigation, rover (incl. hardware-in-the-loop) | rover controller (trained, 16 LiDAR sectors, incl. hardware-in-the-loop), pump-health example (synthetic data, simulation only), synthetic and stress test models |
 | Details | [README](NetSilcon-Models/NetSilcon-6x4/README.md), [benchmarks](NetSilcon-Models/NetSilcon-6x4/docs/benchmarks.md) | [README](NetSilcon-Models/NetSilcon-64x6/README.md), [test report](NetSilcon-Models/NetSilcon-64x6/docs/test_report.md) |
 
+### NetSilcon-NF4x4: a rewirable neuron fabric
+
+[NetSilcon-NF4x4](NetSilcon-Models/NetSilcon-NF4x4/) is like an FPGA whose blocks are neurons: 16 neuron blocks
+(4 int8 neurons each) with programmable routing. One uploaded image (2,312 bytes) sets the **wiring and the
+weights** at run time. Measured in simulation: one Verilog build ran 8 different networks bit-exact (3,088 vectors).
+They include the three trained NetSilcon-6x4 models, which match their own golden vectors, plus networks with
+8 layers, 32-input neurons, skip connections, two heads and recurrence. Mutation tests 10/10. yosys + nextpnr on
+GW2AR-18: LUT4 67 %, BSRAM 32/46, MULT9X9 64/96, timing passes at 27 MHz. Not run on the board yet.
+
 ### Shared by all models
 
 - **Neuron math:** `acc = bias + Σ x·w` (int8 × int8), ReLU on hidden layers,
@@ -126,6 +135,7 @@ website/                   the NetSilcon website (git submodule, kumarnitish378/
 NetSilcon-Models/
   NetSilcon-6x4/           4 → 6×4 → 2 engine
   NetSilcon-64x6/          16 → 64×6 → 16 engine
+  NetSilcon-NF4x4/         rewirable neuron fabric: 16 neuron blocks, architecture + model uploaded at run time
 ```
 
 Every model folder is grouped the same way:

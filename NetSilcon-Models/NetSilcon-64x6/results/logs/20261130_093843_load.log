@@ -1,0 +1,8 @@
+NetSilcon-64x6 host  2026-11-30T09:38:43  port COM7  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: ns64_host.py COM7 --load ..\..\models\maze\maze.json
+chip runs: synthetic  CRC-32 6F4225BF  source=built-in  uploads since power-up=0   raw 5cbf25426f0000
+model maze: 23335 image bytes, CRC-32 CA0156C9, frame 23340 bytes
+chip reply: LOADED  chip CRC-32 CA0156C9  loads=1  time 2039 ms   raw 3c00c95601ca01
+RESULT: PASS
+chip runs: maze  CRC-32 CA0156C9  source=uploaded  uploads since power-up=1   raw 5cc95601ca0101
+log files: C:\fpga\NetSilcon-FPGA\NetSilcon-Models\NetSilcon-64x6\python\host\..\..\results\logs\20261130_093843_load.log

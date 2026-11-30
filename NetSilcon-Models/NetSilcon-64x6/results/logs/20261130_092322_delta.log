@@ -1,0 +1,18 @@
+NetSilcon-64x6 change-driven (delta) inference study 20261130_092322  (simulation)
+cost model: full layer = N_in + 4 clocks (448 per inference); delta layer = changed inputs + 4, + 2 clocks compare per layer; an unchanged layer ends the pass
+
+Part A, exact delta: 20 test mazes (4x4 and 6x6), 42009 decisions of the maze model, 20 Hz
+  steps where any input changed: 97.2 %   inputs changed per step: 6.23 of 16
+  exactness: 42009 delta answers vs full recomputation: 0 different
+  clocks: 95.8 per decision vs 448 full (21.4 %), MACs 14.5 % of full
+  changed inputs per layer per step: L1 6.2/16  L2 16.0/64  L3 8.8/64  L4 7.9/64  L5 5.3/64  L6 5.0/64  L7 6.5/64
+
+Part B, thresholded delta (approximate): input changes of at most T are ignored; the maze model drives
+    T   clocks/decision   vs full   solved  crashes  avg time
+    0              95.8     21.4%   19/20         0     78.9s
+    1              91.1     20.3%   20/20         0     83.4s
+    2              87.2     19.5%   20/20         0     83.6s
+    4              76.8     17.1%   20/20         0     87.4s
+    8              61.3     13.7%   20/20         0     91.9s
+
+wall time 137 s

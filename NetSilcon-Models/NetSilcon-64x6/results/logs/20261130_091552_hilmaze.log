@@ -1,0 +1,15 @@
+NetSilcon-64x6 maze hardware-in-the-loop test 20261130_091552
+chip model Maze driver (right-hand rule, 16 LiDAR sectors -> speed, steering)  CRC-32 CA0156C9  port COM7
+test mazes: seeds 1000+ (never used in training); the Python int8 model drives the same mazes for comparison
+set 0: maze 4x4 cells, 1.6 m corridors, limit 300 s
+  maze seed 1000: FPGA solved    46.8 s   Python solved    46.8 s   identical   chip decisions 937   mismatches so far 0   (16 s wall)
+  maze seed 1001: FPGA solved    29.7 s   Python solved    29.7 s   identical   chip decisions 594   mismatches so far 0   (10 s wall)
+  maze seed 1002: FPGA solved    28.1 s   Python solved    28.1 s   identical   chip decisions 563   mismatches so far 0   (10 s wall)
+  maze seed 1003: FPGA solved    94.8 s   Python solved    94.8 s   identical   chip decisions 1897   mismatches so far 0   (33 s wall)
+  maze seed 1004: FPGA solved    67.5 s   Python solved    67.5 s   identical   chip decisions 1351   mismatches so far 0   (24 s wall)
+  maze seed 1005: FPGA solved    66.2 s   Python solved    66.2 s   identical   chip decisions 1326   mismatches so far 0   (23 s wall)
+  maze seed 1006: FPGA solved    59.0 s   Python solved    59.0 s   identical   chip decisions 1181   mismatches so far 0   (21 s wall)
+  maze seed 1007: FPGA solved    81.2 s   Python solved    81.2 s   identical   chip decisions 1625   mismatches so far 0   (28 s wall)
+  maze seed 1008: FPGA solved    24.5 s   Python solved    24.5 s   identical   chip decisions 490   mismatches so far 0   (9 s wall)
+  maze seed 1009: FPGA solved    19.6 s   Python solved    19.6 s   identical   chip decisions 392   mismatches so far 0   (7 s wall)
+set 1: maze 6x6 cells, 1.6 m corridors, limit 600 s

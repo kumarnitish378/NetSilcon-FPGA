@@ -16,7 +16,7 @@ It is the second model for the same network shape and the same inputs as the
 | Golden test vectors | 1000 (3 edge cases + 997 held-out scans) |
 | Verilog check | `fpga/scripts/run_sim_model.sh models/maze/maze.json`: 1,200 vectors, 0 mismatches, 448 clocks |
 | int8 error vs teacher (held-out scans) | speed 0.011, steering 0.012 (mean absolute, on −1…+1) |
-| **Hardware** | **not run on the board yet** |
+| **Hardware (30 Nov 2026)** | Tang Nano 20K: uploaded in 2.04 s, **1,000 golden vectors, 0 mismatches**. Hardware in the loop: the FPGA drove **30 unseen mazes, 27 solved, 0 crashes, 80,539 decisions, 0 mismatches**, every run identical to the Python model (`python/maze_sim/hil_maze.py`, log `results/logs/20261130_093943_hilmaze.log`) |
 
 ## Inputs and outputs
 

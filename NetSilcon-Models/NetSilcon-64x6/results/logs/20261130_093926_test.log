@@ -1,0 +1,18 @@
+NetSilcon-64x6 host  2026-11-30T09:39:26  port COM7  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: ns64_host.py COM7 --test
+chip runs: pump_health  CRC-32 6579E12F  source=uploaded  uploads since power-up=2   raw 5c2fe179650102
+  ... 100/1000 done, 0 mismatches
+  ... 200/1000 done, 0 mismatches
+  ... 300/1000 done, 0 mismatches
+  ... 400/1000 done, 0 mismatches
+  ... 500/1000 done, 0 mismatches
+  ... 600/1000 done, 0 mismatches
+  ... 700/1000 done, 0 mismatches
+  ... 800/1000 done, 0 mismatches
+  ... 900/1000 done, 0 mismatches
+  ... 1000/1000 done, 0 mismatches
+pump_health golden: 1000 inferences, 0 mismatches
+link errors (replies damaged between FPGA and PC, asked again): 0
+chip latency 448..448 clocks = 16.59 us at 27 MHz;  USB round trip avg 16.9 ms, max 18.3 ms
+RESULT: PASS
+log files: C:\fpga\NetSilcon-FPGA\NetSilcon-Models\NetSilcon-64x6\python\host\..\..\results\logs\20261130_093926_test.log and C:\fpga\NetSilcon-FPGA\NetSilcon-Models\NetSilcon-64x6\python\host\..\..\results\logs\20261130_093926_test.csv

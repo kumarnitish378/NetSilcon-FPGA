@@ -1,0 +1,9 @@
+NetSilcon-64x6 host  2026-11-30T09:39:23  port COM7  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: ns64_host.py COM7 --load ..\..\models\pump_health\pump_health.json --corrupt
+chip runs: pump_health  CRC-32 6579E12F  source=uploaded  uploads since power-up=2   raw 5c2fe179650102
+model pump_health: 23335 image bytes, CRC-32 6579E12F, frame 23340 bytes
+  --corrupt: flipped bit 4 of byte 12345 (a layer-2 weight). The chip must refuse it.
+chip reply: REFUSED - CRC error  chip CRC-32 4A4E4D74  loads=2  time 2039 ms   raw 3c01744d4e4a02
+RESULT: PASS (refused as expected)
+chip runs: pump_health  CRC-32 6579E12F  source=uploaded  uploads since power-up=2   raw 5c2fe179650102
+log files: C:\fpga\NetSilcon-FPGA\NetSilcon-Models\NetSilcon-64x6\python\host\..\..\results\logs\20261130_093923_load_corrupt.log

@@ -1,0 +1,41 @@
+NetSilcon-64x6 maze hardware-in-the-loop test 20261130_093943
+chip model Maze driver (right-hand rule, 16 LiDAR sectors -> speed, steering)  CRC-32 CA0156C9  port COM7
+test mazes: seeds 1000+ (never used in training); the Python int8 model drives the same mazes for comparison
+set 0: maze 4x4 cells, 1.6 m corridors, limit 300 s
+  maze seed 1000: FPGA solved    46.8 s   Python solved    46.8 s   identical   chip decisions 937   mismatches so far 0   (16 s wall)
+  maze seed 1001: FPGA solved    29.7 s   Python solved    29.7 s   identical   chip decisions 594   mismatches so far 0   (10 s wall)
+  maze seed 1002: FPGA solved    28.1 s   Python solved    28.1 s   identical   chip decisions 563   mismatches so far 0   (10 s wall)
+  maze seed 1003: FPGA solved    94.8 s   Python solved    94.8 s   identical   chip decisions 1897   mismatches so far 0   (33 s wall)
+  maze seed 1004: FPGA solved    67.5 s   Python solved    67.5 s   identical   chip decisions 1351   mismatches so far 0   (23 s wall)
+  maze seed 1005: FPGA solved    66.2 s   Python solved    66.2 s   identical   chip decisions 1326   mismatches so far 0   (23 s wall)
+  maze seed 1006: FPGA solved    59.0 s   Python solved    59.0 s   identical   chip decisions 1181   mismatches so far 0   (21 s wall)
+  maze seed 1007: FPGA solved    81.2 s   Python solved    81.2 s   identical   chip decisions 1625   mismatches so far 0   (28 s wall)
+  maze seed 1008: FPGA solved    24.5 s   Python solved    24.5 s   identical   chip decisions 490   mismatches so far 0   (9 s wall)
+  maze seed 1009: FPGA solved    19.6 s   Python solved    19.6 s   identical   chip decisions 392   mismatches so far 0   (7 s wall)
+set 1: maze 6x6 cells, 1.6 m corridors, limit 600 s
+  maze seed 1000: FPGA solved    84.7 s   Python solved    84.7 s   identical   chip decisions 1695   mismatches so far 0   (30 s wall)
+  maze seed 1001: FPGA solved    46.1 s   Python solved    46.1 s   identical   chip decisions 923   mismatches so far 0   (16 s wall)
+  maze seed 1002: FPGA solved   124.3 s   Python solved   124.3 s   identical   chip decisions 2487   mismatches so far 0   (43 s wall)
+  maze seed 1003: FPGA solved   138.8 s   Python solved   138.8 s   identical   chip decisions 2778   mismatches so far 0   (48 s wall)
+  maze seed 1004: FPGA solved   160.4 s   Python solved   160.4 s   identical   chip decisions 3208   mismatches so far 0   (56 s wall)
+  maze seed 1005: FPGA solved   149.1 s   Python solved   149.1 s   identical   chip decisions 2983   mismatches so far 0   (52 s wall)
+  maze seed 1006: FPGA timeout  600.0 s   Python timeout  600.0 s   identical   chip decisions 12000   mismatches so far 0   (209 s wall)
+  maze seed 1007: FPGA solved   129.3 s   Python solved   129.3 s   identical   chip decisions 2587   mismatches so far 0   (45 s wall)
+  maze seed 1008: FPGA solved   116.8 s   Python solved   116.8 s   identical   chip decisions 2337   mismatches so far 0   (41 s wall)
+  maze seed 1009: FPGA solved    32.7 s   Python solved    32.7 s   identical   chip decisions 655   mismatches so far 0   (11 s wall)
+set 3: maze 6x6 cells, 1.2 m corridors, limit 600 s
+  maze seed 1000: FPGA solved    72.7 s   Python solved    72.7 s   identical   chip decisions 1454   mismatches so far 0   (25 s wall)
+  maze seed 1001: FPGA solved    36.8 s   Python solved    36.8 s   identical   chip decisions 736   mismatches so far 0   (13 s wall)
+  maze seed 1002: FPGA timeout  600.0 s   Python timeout  600.0 s   identical   chip decisions 12000   mismatches so far 0   (209 s wall)
+  maze seed 1003: FPGA solved   139.7 s   Python solved   139.7 s   identical   chip decisions 2794   mismatches so far 0   (49 s wall)
+  maze seed 1004: FPGA timeout  600.0 s   Python timeout  600.0 s   identical   chip decisions 12000   mismatches so far 0   (209 s wall)
+  maze seed 1005: FPGA solved   127.2 s   Python solved   127.2 s   identical   chip decisions 2545   mismatches so far 0   (44 s wall)
+  maze seed 1006: FPGA solved   154.7 s   Python solved   154.7 s   identical   chip decisions 3095   mismatches so far 0   (54 s wall)
+  maze seed 1007: FPGA solved    88.2 s   Python solved    88.2 s   identical   chip decisions 1764   mismatches so far 0   (31 s wall)
+  maze seed 1008: FPGA solved    83.8 s   Python solved    83.8 s   identical   chip decisions 1677   mismatches so far 0   (29 s wall)
+  maze seed 1009: FPGA solved    23.2 s   Python solved    23.2 s   identical   chip decisions 465   mismatches so far 0   (8 s wall)
+
+mazes: 30   solved by the FPGA: 27   by the Python model: 27   identical runs: 30/30   crashes: 0
+HIL chip answers: 80539   mismatches vs Python model: 0   link errors: 0   USB round trip avg 16.0 ms, max 20.3 ms
+wall time 1404 s
+RESULT: PASS

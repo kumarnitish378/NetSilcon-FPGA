@@ -306,3 +306,26 @@ python ns64_host.py COM7 --test
 | **125811** | `--linksweep2 200`, link-only build, **fixed host** | **0 / 5,400** |
 | **130223 – 131039** | final runs, real design, fixed host | **all PASS** (section 7) |
 | **150751 – 152042** | rover model: load, golden test, HIL | **all PASS** (section 7.1) |
+
+## Board run 30 Nov 2026: maze and pump_health models (Gowin EDA batch build)
+
+Bitstream built with `gw_sh` (Gowin EDA V1.9.11.03 Education): 35 % logic (5,452 LUT, 1,695 ALU),
+5,399 registers, 32/46 BSRAM, 16/24 DSP, Fmax 58.17 MHz (27 MHz needed). Reports:
+`docs/gowin_reports/gw_sh_20261130/`. Programmed into SRAM with `programmer_cli`.
+
+| Test | Result | Log |
+|---|---|---|
+| maze.json upload | LOADED, CRC-32 CA0156C9, 2.04 s | `20261130_093843_load.log` |
+| maze golden vectors | 1,000, **0 mismatches**, 448 clocks | `20261130_093845_test.log` |
+| pump_health.json upload | LOADED, CRC-32 6579E12F, 2.04 s | `20261130_093903_load.log` |
+| pump_health golden vectors | 1,000, **0 mismatches** | `20261130_093906_test.log` |
+| damaged pump upload (1 bit flipped) | **REFUSED**, model kept | `20261130_093923_load_corrupt.log` |
+| pump_health after the refused upload | 1,000, **0 mismatches** | `20261130_093926_test.log` |
+| maze, FPGA in the loop (`hil_maze.py`) | 30 unseen mazes (4x4, 6x6, 6x6 narrow): **27 solved, 0 crashes, 30/30 runs identical to Python, 80,539 decisions, 0 mismatches, 0 link errors** | `20261130_093943_hilmaze.log/.csv` |
+
+The three unsolved mazes time out the same way in Python: a limit of the model, not of the
+hardware. USB round trip per decision 16.0 ms on average (the PC side; the engine needs 16.6 µs).
+
+An earlier attempt the same morning (`20261130_0915*` to `0919*`) passed the first 10 mazes and
+the maze golden vectors, then stopped because a second script reprogrammed the board with
+another bitstream in the middle of the run (a test-harness mistake, not a chip failure).

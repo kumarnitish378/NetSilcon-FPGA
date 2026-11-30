@@ -28,3 +28,7 @@ confusion (rows = true class, columns = int8 prediction):
 unused outputs y4..y15: max |y| = 0
 golden vectors: 1000  (independent slow model agrees on the first 50: yes)
 ```
+
+## On the board (30 Nov 2026)
+
+Tang Nano 20K, NetSilcon-64x6 bitstream (Gowin EDA build): uploaded in 2.04 s (CRC-32 6579E12F), **1,000 golden vectors, 0 mismatches**. A damaged upload (one flipped bit) was refused and the pump model kept running: 1,000 vectors, 0 mismatches again. Logs: `results/logs/20261130_093903_load.log`, `20261130_093906_test.log`, `20261130_093923_load_corrupt.log`, `20261130_093926_test.log`.

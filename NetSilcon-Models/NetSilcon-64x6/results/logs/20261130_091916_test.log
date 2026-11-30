@@ -1,0 +1,19 @@
+NetSilcon-64x6 host  2026-11-30T09:19:16  port COM7  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: ns64_host.py COM7 --test
+  WARNING: info attempt 1/3 failed (expected 7 reply bytes, got 0: ); flushing and asking again
+  WARNING: info attempt 2/3 failed (expected 7 reply bytes, got 0: ); flushing and asking again
+  WARNING: info attempt 3/3 failed (expected 7 reply bytes, got 0: ); flushing and asking again
+ERROR: expected 7 reply bytes, got 0: 
+Traceback (most recent call last):
+  File "C:\fpga\NetSilcon-FPGA\NetSilcon-Models\NetSilcon-64x6\python\host\ns64_host.py", line 399, in main
+    crc = show_info(chip, models, log)
+  File "C:\fpga\NetSilcon-FPGA\NetSilcon-Models\NetSilcon-64x6\python\host\ns64_host.py", line 186, in show_info
+    crc, src, loads, raw = chip.info(log)
+                           ~~~~~~~~~^^^^^
+  File "C:\fpga\NetSilcon-FPGA\NetSilcon-Models\NetSilcon-64x6\python\host\ns64_host.py", line 137, in info
+    r = self._read(7, 1.0)
+  File "C:\fpga\NetSilcon-FPGA\NetSilcon-Models\NetSilcon-64x6\python\host\ns64_host.py", line 129, in _read
+    raise IOError(f"expected {n} reply bytes, got {len(r)}: {r.hex()}")
+OSError: expected 7 reply bytes, got 0: 
+
+log files: C:\fpga\NetSilcon-FPGA\NetSilcon-Models\NetSilcon-64x6\python\host\..\..\results\logs\20261130_091916_test.log

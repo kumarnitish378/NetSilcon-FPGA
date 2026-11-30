@@ -1,0 +1,21 @@
+===== LGN board test 2 30/11/2026 10:08:50.28 
+ Finished.
+----- diagnosis 
+info 5a ff 04
+batch  1:   3 of 3 bytes in 17 ms: 5a 00 02
+batch  1:   3 of 3 bytes in 17 ms: 5a 00 02
+batch  2:   6 of 6 bytes in 17 ms: 5a 00 02 5a 00 02
+batch  4:  12 of 12 bytes in 17 ms: 5a 00 02 5a 00 02 5a 00 02 5a 00 02
+batch  8:  24 of 24 bytes in 17 ms: 5a 00 02 5a 00 02 5a 00 02 5a 00 02 5a 00 01 5a 00 01 5a 00 01 5a 00 01
+batch 16:  48 of 48 bytes in 17 ms: 5a 00 02 5a 00 02 5a 00 02 5a 00 02 5a 00 01 5a 00 01 5a 00 01 5a 00 01 5a 00 00 5a 00 00 5a 00 00 5a 00 00 5a 00 00 5a 00 00 5a 00 00 5a 00 00
+paced 16: 48 of 48 bytes: 5a 00 02 5a 00 02 5a 00 02 5a 00 02 5a 00 01 5a 00 01 5a 00 01 5a 00 01 5a 00 00 5a 00 00 5a 00 00 5a 00 00 5a 00 00 5a 00 00 5a 00 00 5a 00 00
+----- golden vectors, one request at a time 
+NetSilcon-6x4-LGNs board test 20261130_100856  port COM7  Python 3.14.4  Windows-11-10.0.26300-SP0
+info reply: 5a ff 04  (4 circuits)
+exp01_w180: 4096 golden vectors, 0 mismatches  (69.6 s)
+exp01_w360: 4096 golden vectors, 0 mismatches  (69.6 s)
+exp01_w720: 4096 golden vectors, 0 mismatches  (69.6 s)
+exp01_w1440: 4096 golden vectors, 0 mismatches  (69.6 s)
+all circuits: 16384 vectors, 0 mismatches
+RESULT: PASS
+===== DONE 30/11/2026 10:13:35.79 

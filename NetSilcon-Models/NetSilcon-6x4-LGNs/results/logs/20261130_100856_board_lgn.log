@@ -1,0 +1,8 @@
+NetSilcon-6x4-LGNs board test 20261130_100856  port COM7  Python 3.14.4  Windows-11-10.0.26300-SP0
+info reply: 5a ff 04  (4 circuits)
+exp01_w180: 4096 golden vectors, 0 mismatches  (69.6 s)
+exp01_w360: 4096 golden vectors, 0 mismatches  (69.6 s)
+exp01_w720: 4096 golden vectors, 0 mismatches  (69.6 s)
+exp01_w1440: 4096 golden vectors, 0 mismatches  (69.6 s)
+all circuits: 16384 vectors, 0 mismatches
+RESULT: PASS

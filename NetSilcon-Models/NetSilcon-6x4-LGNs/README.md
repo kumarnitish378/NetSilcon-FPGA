@@ -54,15 +54,38 @@ How to read the table:
   That wrapper adds a 32-bit input shift register and a 5-bit output register (37 DFF)
   **only so the tools can time reg → core → reg**. The core itself has 0 FF.
 - Accuracy is the hard (deployed) gate network on the test set, not the soft training model.
-- These are open-source flow numbers (yosys/nextpnr). Gowin EDA numbers should be checked
-  separately on Windows.
+- These are open-source flow numbers (yosys/nextpnr). The Gowin EDA build of all four
+  circuits together is below.
+
+### On the board (30 Nov 2026)
+
+All four circuits sit side by side on **one** Tang Nano 20K bitstream behind a UART
+(`fpga/board/tangnano20k_lgn.v`, protocol in the file header). The host sends the four sensor
+bytes and picks a circuit; the FPGA loads them into input registers, lets the combinational
+circuit settle for 15 clocks (555 ns, a deliberate multicycle margin) and replies with speed
+and steer.
+
+| | Result |
+|---|---|
+| Golden vectors on the board | **16,384 / 16,384 bit-exact** (4,096 per circuit, all four circuits), `python/lgn_host.py` |
+| Gowin EDA V1.9.11.03, all 4 circuits + UART | 8,769 / 20,736 logic (43 %: 4,783 LUT + 3,986 ALU), **191 registers (all in the UART wrapper), 0 BSRAM, 0 DSP** |
+| Timing | Fmax 27.004 MHz single-cycle (constraint 27 MHz); the design also gives the circuits 15 clocks |
+| Simulation of the board top | `fpga/board/run_sim_uart.sh`: 1,200 requests on 4 circuits + info, 0 mismatches; 3 deliberate bugs (stale output, wrong circuit, swapped sensors) all caught |
+
+Gowin maps the four circuits into about 8,800 logic cells, much fewer than yosys
+(14,159 LUTs for the four cores alone): it turns the thermometer comparators into carry
+chains (ALU). Reports: `docs/gowin_reports/`. Logs: `results/logs/20261130_100856_board_lgn.log/.csv`.
+
+USB note: requests sent in batches of up to 16 came back complete; batches of 32 (192 bytes
+in one write) lost about half the replies (`20261130_092127_board_lgn.log`). The final run uses
+one request at a time. Where the bytes are lost (USB bridge or host) was not investigated.
 
 ### What Exp-01 shows (honestly)
 
 1. **The idea works end to end.** A circuit trained on the host became Verilog that matches
    Python bit-for-bit (0 mismatches on 4096 vectors in all 4 sizes), with **zero registers,
    zero BSRAM and zero DSP** in the core.
-   **Not tested yet:** Gowin EDA build, programming the board, real sensors.
+   **Board (30 Nov 2026):** Gowin EDA build of all 4 circuits on one bitstream, 16,384 / 16,384 golden vectors bit-exact on the Tang Nano 20K. **Not tested yet:** real sensors.
 2. **It doesn't beat the weights version yet.** The best LGN gets 83.0% both-correct vs
    87.2% for the int8 MLP. Speed is similar (~91%). **Steering is the weak part** (~90.7%
    vs 97.0%).
@@ -82,8 +105,7 @@ How to read the table:
   not random). The aim is to close the steering gap.
 - **Exp-03:** give the circuit a pair-wise comparator front-end (FL>FR+k bits). These are still pure
   combinational, and the test is whether "hint" features beat raw width.
-- **Exp-04:** UART top for hardware-in-the-loop on the Tang Nano 20K, same as the NetSilcon-6x4
-  host-script flow, logging to logs/.
+- **Exp-04:** done for the golden vectors (UART top, see *On the board*); closed-loop rover test still to do.
 - **Exp-05:** the same LGN flow on the existing NetSilcon-6x4 apps for a direct comparison.
 
 ## Run it (WSL Ubuntu)
@@ -112,9 +134,10 @@ Measured: 5/5 mutants caught for each of the 4 models.
 
 ## Layout
 ```
-python/   dataset.py  lgn.py  train.py  baseline_mlp.py  export_verilog.py  collect_results.py
+python/   dataset.py  lgn.py  train.py  baseline_mlp.py  export_verilog.py  collect_results.py  lgn_host.py (board test)  lgn_diag.py
 models/   exp01_w*/netlist.npz  result.json            (frozen circuits)
 fpga/     exp01_w*/  core .v, testbench, golden.hex, timing_wrapper.v, .cst, core_stat.txt, pnr.log
+          board/     tangnano20k_lgn.v (4 circuits + UART), ns_uart.v, .cst, .sdc, tb_lgn_uart.v, run_sim_uart.sh, gowin_lgn.tcl
 results/  summary.md  summary.csv  baseline_mlp.json
 results/logs/  train_*.log/.csv  fpga_*.log  mutation_*.log
 ```

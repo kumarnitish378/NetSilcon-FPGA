@@ -24,6 +24,7 @@ website/                      git submodule: kumarnitish378/NetSilcon (Astro sta
 NetSilcon-Models/
   NetSilcon-6x4/              4 -> 6x4 -> 2 engine
   NetSilcon-64x6/             16 -> 64x6 -> 16 engine
+  NetSilcon-OpNet/            experiment series: operator networks (a learned equation is the model, no weights)
 ```
 
 Every model folder has the same grouping (run all commands from inside the model folder):
@@ -100,6 +101,13 @@ the PC. Details: `NetSilcon-64x6/docs/test_report.md`.
 Trained maze driver (same 16 inputs, right-hand rule; CRC-32 CA0156C9): simulation 72/80 unseen
 mazes solved, 0 crashes (rover model 38/80); Verilog 1,200 vectors bit-exact; not run on hardware yet.
 Details: `NetSilcon-64x6/models/maze/README.md`.
+
+**NetSilcon-OpNet (experiment series, 3 Dec 2026):** every node learns its maths operation (add, mul, min,
+max), its two sources and 4 constants; outputs are short pruned sums. Waypoint driving: a 22-node equation
+finished all 220 unseen test missions, cross-track 0.516 m vs expert 0.462 m and the 22,928-parameter 64x6
+network 0.463 m. LiDAR rover task: 39-node equation, 33.4 % agreement, 6/80 crashes (64x6: 89.8 %, 0/80).
+Both: Icarus 21,000 vectors bit-exact, mutation tests caught; board top over UART simulated. No Gowin build,
+no hardware run yet. Details: `NetSilcon-OpNet/README.md`.
 
 ## 7. How to verify (no board needed)
 

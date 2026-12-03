@@ -1,0 +1,175 @@
+[round 0] training on 135000 scans, testing on 15000; layers [48, 48, 32, 16], 6 restarts, epochs soft/hard/tune/final [30, 15, 8, 12], output terms [24, 12]
+  restart seed 6403 (random wiring): agreement  35.2 %  speed MAE 0.097  steering MAE 0.342  live nodes 46  drive score 15.7
+  restart seed 6402 (learned wiring): agreement  37.7 %  speed MAE 0.085  steering MAE 0.335  live nodes 34  drive score 15.6
+  restart seed 6404 (learned wiring): agreement  33.2 %  speed MAE 0.098  steering MAE 0.376  live nodes 34  drive score 15.1
+  restart seed 6405 (random wiring): agreement  33.6 %  speed MAE 0.071  steering MAE 0.360  live nodes 49  drive score 15.1
+  restart seed 6400 (learned wiring): agreement  30.4 %  speed MAE 0.087  steering MAE 0.372  live nodes 35  drive score 14.5
+  restart seed 6401 (random wiring): agreement  38.4 %  speed MAE 0.096  steering MAE 0.336  live nodes 45  drive score 13.1
+best: seed 6403, 46 live nodes {'add': 7, 'mul': 8, 'min': 12, 'max': 19} (756 s)
+  float equation vs teacher: agreement 35.2 %  speed MAE 0.097  steering MAE 0.342
+  integer (hardware) equation vs teacher: agreement 35.1 %  speed MAE 0.097  steering MAE 0.342
+  integer vs float equation: agreement 99.7 %, steering MAE 0.0030
+saved models/rover/rover_opnet.json (1000 golden vectors)
+program:
+n19 = min(1.780*S00 - 0.041, 1.038*S12 + 0.196)
+n24 = (1.367*S09 - 0.143) + (-0.121*S01 + 0.034)
+n25 = min(-1.472*S08 + 0.085, 2.393*S01 - 0.383)
+n26 = max(-0.180*S12 - 0.465, 1.814*S15 - 0.280)
+n28 = max(-2.867*S01 + 0.223, 1.784*S07 - 0.264)
+n30 = max(1.189*S04 + 0.019, 0.189*S13 + 0.092)
+n32 = max(-0.017*S15 - 0.389, -4.762*S09 + 0.463)
+n34 = (1.214*S10 - 0.079) + (3.452*S08 + 0.049)
+n35 = (-1.935*S11 + 0.106) + (0.474*S15 + 0.037)
+n36 = (-1.024*S11 + 0.264) * (-0.115*S01 + 0.710)
+n37 = max(1.531*S06 + 0.222, -0.065)
+n42 = (-2.869*S07 + 0.424) + (0.074*S04 - 0.142)
+n44 = (-1.398*S04 + 0.426) * (-1.332*S11 - 0.139)
+n47 = max(-0.973, 1.384*S07 - 0.019)
+n49 = min(1.578*S15 - 0.209, -1.331*S06 + 0.093)
+n50 = min(-0.261*S13 + 0.405, -1.823*S07 + 0.447)
+n51 = (0.775*S12 - 0.126) * (-0.345)
+n52 = (1.440*S05 - 0.161) * (-1.531*S15 - 0.248)
+n53 = min(0.938*S05 - 0.229, 1.851*S10 + 0.009)
+n55 = min(-1.918*S07 - 0.444, 1.535*S09 + 0.272)
+n57 = (-4.498*S06 + 0.693) + (-0.254)
+n65 = max(-1.287*n42 - 0.135, 1.547*n52 + 0.042)
+n71 = (-0.596*n30 + 0.357) + (1.062*n24 + 0.206)
+n72 = max(-1.777*n53 - 0.101, 0.794*n51 - 0.404)
+n73 = min(2.031*n32 - 0.019, -2.487*n42 - 0.300)
+n74 = max(-0.152*S01 - 0.076, -2.208*n25 + 0.073)
+n76 = (0.868*n36 + 0.916) * (-2.048*n28 + 0.205)
+n84 = max(1.166*S11 - 0.592, -3.922*n32 + 0.117)
+n93 = min(-1.659*n25 - 0.007, 1.347*S07 + 0.193)
+n98 = (-0.327*n44 + 0.140) + (-2.161*n36 - 0.097)
+n100 = (0.029*S01 + 0.706) * (1.697*n42 + 0.396)
+n101 = (-2.123*n35 - 0.058) * (-0.473*S13 - 0.410)
+n102 = min(1.015*n26 + 0.106, -1.096*n47 - 0.315)
+n104 = max(-2.229*n50 + 0.275, 0.469*n37 - 0.136)
+n106 = (-2.146*S10 - 0.044) * (1.327*n57 + 0.604)
+n115 = max(-2.361*n84 + 0.193, 1.456*n72 - 0.115)
+n116 = min(-2.096*n106 - 0.573, -1.765*n51 + 0.785)
+n119 = max(+0.350, 2.357*S06 + 0.039)
+n123 = max(0.991*n28 - 0.323, -1.242*n37 - 0.065)
+n126 = max(1.144*n101 - 0.024, -1.483*n76 - 0.155)
+n130 = min(-3.863*n57 + 0.151, 0.973*n100 + 0.025)
+n132 = max(-1.543*n98 + 0.472, -0.597*S12 + 0.030)
+n138 = max(2.252*n57 + 0.018, 1.658*S07 + 0.061)
+n139 = max(0.773*n71 + 0.134, 3.052*n100 - 0.226)
+n151 = max(3.642*n57 + 0.172, 0.706*n132 - 0.086)
+n154 = min(1.088*n19 + 0.172, -1.145*n123 - 0.025)
+speed = clip(- 1.051*n49 + 0.048*n55 - 1.098*n57 - 0.424*n73 + 0.399*n93 - 0.366*n100 + 0.079*n102 - 0.800*n104 - 0.085*n116 - 2.679*n119 - 0.249*n130 - 0.567*n154 + 0.832, -1, 1)
+steering = clip(- 0.268*n34 + 1.141*n49 - 0.423*n57 + 2.253*n65 + 0.246*n74 + 1.325*n100 - 0.748*n115 - 0.339*n126 - 0.338*n130 - 1.957*n138 - 0.569*n139 + 1.083*n151 + 0.419, -1, 1)
+=== DAgger round 1
+DAgger: drove 40 random training worlds, 48000 new situations (total 48000)
+plus 48000 situations the equation met while driving (DAgger)
+[round 1] training on 178200 scans, testing on 19800; layers [48, 48, 32, 16], 6 restarts, epochs soft/hard/tune/final [30, 15, 8, 12], output terms [24, 12]
+  restart seed 6403 (random wiring): agreement  34.6 %  speed MAE 0.083  steering MAE 0.352  live nodes 39  drive score 15.8
+  restart seed 6405 (random wiring): agreement  34.7 %  speed MAE 0.081  steering MAE 0.369  live nodes 43  drive score 15.6
+  restart seed 6404 (learned wiring): agreement  38.9 %  speed MAE 0.109  steering MAE 0.328  live nodes 34  drive score 15.4
+  restart seed 6400 (learned wiring): agreement  32.0 %  speed MAE 0.107  steering MAE 0.377  live nodes 30  drive score 15.0
+  restart seed 6401 (random wiring): agreement  33.1 %  speed MAE 0.099  steering MAE 0.364  live nodes 37  drive score 14.6
+  restart seed 6402 (learned wiring): agreement  33.6 %  speed MAE 0.103  steering MAE 0.354  live nodes 32  drive score 13.8
+best: seed 6403, 39 live nodes {'add': 9, 'mul': 3, 'min': 15, 'max': 12} (772 s)
+  float equation vs teacher: agreement 34.6 %  speed MAE 0.083  steering MAE 0.352
+  integer (hardware) equation vs teacher: agreement 34.6 %  speed MAE 0.083  steering MAE 0.352
+  integer vs float equation: agreement 99.6 %, steering MAE 0.0031
+saved models/rover/rover_opnet.json (1000 golden vectors)
+program:
+n23 = min(-3.798*S00 + 0.479, -0.234*S02 + 1.210)
+n24 = min(1.500*S09 - 0.495, 0.022*S01 + 0.018)
+n25 = min(-1.874*S08 + 0.116, 0.543*S01 - 0.146)
+n26 = min(0.244*S12 - 0.096, 1.563*S15 - 0.519)
+n30 = max(1.710*S04 + 0.050, 0.185*S13 - 0.154)
+n32 = max(-0.033*S15 - 0.460, -5.288*S09 + 0.466)
+n34 = (0.455*S10 - 0.042) + (3.496*S08 - 0.127)
+n36 = (-1.234*S11 + 0.189) * (-0.008*S01 + 0.494)
+n37 = (2.583*S06 + 0.361) + (-0.735)
+n38 = (-0.015*S03 + 0.002) + (1.111*S10 - 0.029)
+n39 = min(3.522*S06 - 0.544, 0.313*S12 + 0.566)
+n42 = max(-4.138*S07 + 0.171, -0.064*S04 - 0.344)
+n45 = max(0.203*S02 + 0.003, 1.331*S04 + 0.208)
+n49 = min(1.557*S15 - 0.268, -1.348*S06 + 0.073)
+n50 = min(0.090*S13 + 0.866, -1.466*S07 + 0.437)
+n55 = (-0.973*S07 - 0.348) + (2.682*S09 + 0.204)
+n56 = min(2.593*S05 - 0.319, -0.348*S07 + 0.030)
+n57 = (-5.850*S06 + 0.608) + (-0.137)
+n59 = (+1.548) * (-2.025*S01 + 0.169)
+n63 = (-0.877*S01 - 0.299) + (+0.604)
+n71 = (-1.368*n30 + 0.182) + (1.546*n24 + 0.127)
+n73 = min(2.720*n32 + 0.006, -1.867*n42 - 0.198)
+n74 = max(0.028*S01 + 0.136, -1.876*n25 - 0.121)
+n82 = (0.480*n36 + 0.464) + (2.390*n32 + 0.079)
+n85 = max(1.014*n45 - 0.700, 1.269*n26 + 0.148)
+n88 = (1.484*n45 - 0.213) + (2.122*n56 - 0.122)
+n93 = min(-2.203*n25 - 0.305, 0.524*S07 + 0.344)
+n100 = min(-0.076*S01 - 0.028, 2.299*n42 + 0.475)
+n104 = min(-1.055*n50 + 0.099, 1.761*n37 + 0.023)
+n118 = min(-4.018*n57 - 0.032, 0.828*n38 - 0.076)
+n119 = max(+0.321, 2.342*S06 + 0.131)
+n121 = min(-2.854*n59 + 0.134, -1.555*n37 + 0.134)
+n124 = max(-1.467*n39 + 0.156, -2.280*n55 + 0.154)
+n130 = min(-5.781*n57 - 0.079, 2.372*n100 - 0.046)
+n134 = max(-0.341*n63 - 0.220, -2.653*n82 + 0.151)
+n139 = max(1.025*n71 + 0.065, 3.252*n100 - 0.005)
+n143 = (-0.728*S14 + 0.054) * (-0.951*n85 + 0.203)
+n155 = max(-0.902*n23 - 0.003, -2.205*n38 + 0.036)
+n157 = max(0.214*n143 - 0.143, -1.631*n49 + 0.097)
+speed = clip(0.008*n23 - 0.168*n34 + 2.665*n37 - 0.253*n73 + 0.155*n74 + 0.336*n93 + 0.430*n104 - 3.687*n119 - 0.299*n124 - 0.329*n130 - 0.090*n134 + 0.761*n157 + 1.380, -1, 1)
+steering = clip(1.287*n23 + 2.053*n34 - 0.328*n57 - 1.383*n73 - 2.117*n74 - 0.298*n88 - 1.679*n118 + 0.230*n121 + 1.001*n130 - 0.644*n134 - 0.945*n139 + 1.423*n155 - 0.642, -1, 1)
+=== DAgger round 2
+DAgger: drove 40 random training worlds, 48000 new situations (total 96000)
+plus 96000 situations the equation met while driving (DAgger)
+[round 2] training on 221400 scans, testing on 24600; layers [48, 48, 32, 16], 6 restarts, epochs soft/hard/tune/final [30, 15, 8, 12], output terms [24, 12]
+  restart seed 6404 (learned wiring): agreement  33.2 %  speed MAE 0.083  steering MAE 0.353  live nodes 39  drive score 16.1
+  restart seed 6400 (learned wiring): agreement  39.0 %  speed MAE 0.087  steering MAE 0.323  live nodes 34  drive score 15.3
+  restart seed 6405 (random wiring): agreement  32.1 %  speed MAE 0.080  steering MAE 0.379  live nodes 42  drive score 15.1
+  restart seed 6402 (learned wiring): agreement  34.6 %  speed MAE 0.085  steering MAE 0.372  live nodes 43  drive score 14.9
+  restart seed 6403 (random wiring): agreement  39.7 %  speed MAE 0.094  steering MAE 0.308  live nodes 48  drive score 14.9
+  restart seed 6401 (random wiring): agreement  39.8 %  speed MAE 0.059  steering MAE 0.335  live nodes 38  drive score 14.0
+best: seed 6404, 39 live nodes {'add': 5, 'mul': 15, 'min': 10, 'max': 9} (949 s)
+  float equation vs teacher: agreement 33.2 %  speed MAE 0.083  steering MAE 0.353
+  integer (hardware) equation vs teacher: agreement 33.4 %  speed MAE 0.083  steering MAE 0.353
+  integer vs float equation: agreement 99.7 %, steering MAE 0.0097
+saved models/rover/rover_opnet.json (1000 golden vectors)
+program:
+n20 = min(-1.417*S04 + 1.063, -1.657*S04 + 0.740)
+n25 = max(-4.632*S06 + 0.429, 0.042*S10 - 0.012)
+n28 = (-2.845*S08 + 0.395) + (-2.509*S08 + 0.658)
+n34 = min(-1.747*S11 + 0.807, 0.558*S05 - 0.073)
+n35 = (-1.229*S04 - 0.247) + (2.269*S10 + 0.409)
+n38 = (-4.819*S05 - 0.405) + (-4.684*S05 - 0.014)
+n42 = (-2.894*S00 + 0.497) + (-0.143*S12 + 0.299)
+n43 = (-1.405*S05 + 0.214) + (1.163*S11 + 0.069)
+n44 = min(2.559*S09 - 0.485, 1.039*S07 - 0.213)
+n45 = (1.149*S09 - 0.191) * (-1.402*S06 + 0.204)
+n52 = min(-0.399*S09 + 0.309, 2.867*S15 + 0.016)
+n53 = min(-0.004*S09 + 0.091, 2.608*S09 - 0.168)
+n59 = (-1.486*S06 + 1.346) * (-2.237*S06 + 0.753)
+n62 = min(4.953*S09 - 0.456, -0.097*S10 + 0.081)
+n67 = min(0.919*n43 + 0.637, -2.868*n20 - 0.466)
+n69 = max(-2.250*n62 + 0.056, 3.498*n28 - 0.150)
+n72 = max(+1.025, -1.665*n44 + 0.522)
+n76 = max(0.430*n43 + 0.161, -3.988*n52 - 0.181)
+n78 = max(1.183*n62 + 0.624, -1.430*n25 - 0.058)
+n79 = (-2.412*n62 - 0.098) * (-2.968*n38 + 0.533)
+n88 = (-0.404*S04 - 1.123) * (1.716*n25 + 0.127)
+n89 = min(2.880*S08 - 0.566, -2.576*n42 + 0.273)
+n90 = max(-0.853*n43 - 0.278, 3.386*n35 - 0.291)
+n93 = (2.262*n59 - 0.247) * (2.612*n59 + 0.500)
+n104 = (0.549*n28 + 0.132) * (-1.238*n59 - 0.059)
+n107 = (-2.769*n25 + 0.039) * (-2.814*n25 + 0.029)
+n110 = min(2.872*n25 - 0.379, -0.722*n53 + 0.008)
+n114 = (1.344*n110 - 0.288) * (-1.090*n90 + 0.070)
+n120 = min(-0.579*n110 + 0.585, 0.267*n93 - 0.569)
+n122 = (0.771*n69 + 0.098) * (0.438*n69 + 0.306)
+n127 = max(0.535*n67 + 0.365, -0.773*n72 - 0.847)
+n135 = (-0.760*n79 + 0.160) * (-1.398)
+n140 = max(-1.806*n28 + 0.903, -0.277*n62 + 1.007)
+n143 = (1.486*n69 + 0.281) * (0.897*n69 + 0.049)
+n146 = (-0.015*n34 + 0.681) * (-0.703*n140 + 0.027)
+n148 = (-1.208*n140 + 0.946) * (-0.388*n78 - 0.784)
+n153 = (-0.825*n120 + 0.228) * (1.075*n122 - 0.439)
+n155 = (-1.206*n69 - 0.060) * (-0.771*n89 + 0.102)
+n159 = max(1.253*n76 + 0.469, 2.839*n28 - 0.243)
+speed = clip(- 0.121*S07 + 0.625*n44 - 0.258*n45 + 0.207*n88 - 0.116*n93 - 0.169*n104 + 0.014*n107 - 0.648*n140 - 0.109*n143 + 0.563*n148 - 0.165*n153 - 0.163*n155 + 0.947, -1, 1)
+steering = clip(- 0.126*n67 + 3.254*n79 + 0.594*n90 + 0.733*n110 - 0.927*n114 + 0.684*n122 + 0.154*n127 - 3.241*n135 - 5.956*n140 - 0.175*n143 - 12.311*n146 - 1.252*n159 + 0.660, -1, 1)

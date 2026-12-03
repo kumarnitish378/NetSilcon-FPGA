@@ -21,4 +21,17 @@ Every trained model in this repository. Parameters = weights + biases (the layer
 | Synthetic test model (built into the bitstream) | `models/synthetic/synthetic.json` | 6F4225BF | 1000 | 1,000 golden + 2,000 random vectors, 0 mismatches |
 | Stress test model (extreme weights and biases) | `models/stress/stress.json` | 732C18C9 | 200 | 200 vectors, 0 mismatches; proves the 24-bit accumulator |
 
+## NetSilcon-OpNet (experiment series: operator networks, a learned equation instead of weights)
+
+Each model is a frozen equation (`models/<app>/<name>.json`: program, constants, 1,000 golden vectors)
+turned into a fixed Verilog datapath by `python/gen_verilog.py`; no weight memory, no model upload.
+
+| Application | File | Nodes | Golden vectors | Result |
+|---|---|---|---|---|
+| Waypoint driving (6 inputs -> steer, throttle), ArduPilot-Rover-style expert | `models/drive/drive_opnet.json` | 22 (+16 output terms) | 1000 | 220 unseen test missions: finished all (64x6 network 219/220); cross-track 0.516 m vs expert 0.462 m, 64x6 0.463 m (50 random); Icarus 21,000 vectors bit-exact; mutation 6/6 |
+| Waypoint driving, comparison network (64x6 shape, inputs split +/-) | `models/drive/drive_64x6.json` | 22,928 params | 1000 | see above; CRC-32 73A73FF5 |
+| LiDAR obstacle avoidance (the 64x6 rover task) | `models/rover/rover_opnet.json` | 39 (+24 output terms) | 1000 | 33.4 % action agreement (64x6: 89.8 %); 6/80 crashes, 33.0 m (64x6: 0/80, 46.9 m); 40 unseen worlds 0 crashes 31.3 m (64x6 37.9 m); Icarus 21,000 vectors bit-exact |
+
+Simulation only: no Gowin EDA build and no board run yet.
+
 Each model folder's `README.md` has inputs, outputs, training method and full results.

@@ -73,6 +73,14 @@ op-amp, which becomes an amplifier, a filter or a comparator depending on a few 
 | Applications run | motor fault, irrigation, rover (incl. hardware-in-the-loop) | rover controller (trained, 16 LiDAR sectors, incl. hardware-in-the-loop), pump-health example (synthetic data, simulation only), synthetic and stress test models |
 | Details | [README](NetSilcon-Models/NetSilcon-6x4/README.md), [benchmarks](NetSilcon-Models/NetSilcon-6x4/docs/benchmarks.md) | [README](NetSilcon-Models/NetSilcon-64x6/README.md), [test report](NetSilcon-Models/NetSilcon-64x6/docs/test_report.md) |
 
+### Experimental series: NetSilcon-OpNet
+
+[NetSilcon-OpNet](NetSilcon-Models/NetSilcon-OpNet/) learns an **equation** instead of a weight matrix: every
+node learns which maths operation it is (add, multiply, min, max), which two signals feed it and four
+constants. A 22-node equation drives a simulated rover through waypoints about as well as an
+ArduPilot-Rover-style controller and a 22,928-parameter network; on LiDAR obstacle avoidance a short equation
+is clearly worse than the network. Simulation and Verilog (bit-exact in Icarus) only so far.
+
 ### Shared by all models
 
 - **Neuron math:** `acc = bias + Σ x·w` (int8 × int8), ReLU on hidden layers,
@@ -126,6 +134,7 @@ website/                   the NetSilcon website (git submodule, kumarnitish378/
 NetSilcon-Models/
   NetSilcon-6x4/           4 → 6×4 → 2 engine
   NetSilcon-64x6/          16 → 64×6 → 16 engine
+  NetSilcon-OpNet/         experiment series: learned equations (operator networks)
 ```
 
 Every model folder is grouped the same way:

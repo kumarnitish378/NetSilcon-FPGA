@@ -15,3 +15,5 @@ results/logs/hil/
 __pycache__/
 *.pyc
 .venv/
+# NetSilcon-OpNet training data (regenerate with python/rover_data.py, train_drive.py)
+NetSilcon-Models/NetSilcon-OpNet/python/data/

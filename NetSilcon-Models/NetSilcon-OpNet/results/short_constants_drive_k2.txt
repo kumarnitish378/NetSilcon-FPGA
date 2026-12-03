@@ -1,0 +1,15 @@
+drive: constants -> at most 2 powers of two each
+  MAE vs teacher on 20,000 samples: original [0.0158 0.0145], rounded before tuning [0.0241 0.0911], after tuning [0.0758 0.0159]
+  saved models/drive/drive_opnet_k2.json
+  closed-loop tests (same seeds as before):
+  50 random missions       done  50/50  cross-track 0.181 m  max 2.97  speed err 0.445
+  50 random, 300 kg        done  50/50  cross-track 0.164 m  max 2.79  speed err 0.540
+  50 random, slopes 12 %   done  50/50  cross-track 0.159 m  max 3.07  speed err 0.412
+  50 random, 3x noise      done  50/50  cross-track 0.202 m  max 2.92  speed err 0.437
+  square                   done  10/10  cross-track 0.228 m  max 1.55  speed err 0.267
+  zigzag                   done  10/10  cross-track 0.277 m  max 1.48  speed err 0.385
+
+steering activity, 20 random missions (seeds 900000..900019, noise 1x), measured after tuning:
+  expert  cross-track 0.475  |dsteer|/step 0.0372  steer saturated 0.1%  |dthr|/step 0.0795
+  eq v1   cross-track 0.545  |dsteer|/step 0.0362  steer saturated 0.1%  |dthr|/step 0.0799
+  eq k2   cross-track 0.179  |dsteer|/step 0.0583  steer saturated 0.2%  |dthr|/step 0.0829

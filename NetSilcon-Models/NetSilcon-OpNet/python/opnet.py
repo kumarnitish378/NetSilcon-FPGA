@@ -34,6 +34,19 @@ G = 14               # fractional bits of scale constants  (s * 16384)
 INIT_STD = 0.1       # spread of the initial choice logits (larger: each node starts with a few clear sources)
 
 
+def csd(v, k):
+    """nearest integer to v made of at most k signed powers of two (shift-and-add constant)"""
+    v = int(round(v)); out = 0; r = v
+    for _ in range(k):
+        if r == 0:
+            break
+        a = abs(r); lo = 1 << (a.bit_length() - 1); hi = lo << 1
+        p = lo if a - lo <= hi - a else hi
+        out += p if r > 0 else -p
+        r = v - out
+    return out
+
+
 def _softmax(z, axis):
     z = z - z.max(axis=axis, keepdims=True)
     e = np.exp(z)
@@ -115,7 +128,9 @@ class OpNet:
             pg = _softmax((d["gamma"] + gn(d["gamma"].shape)) / tau, 1)
             SA, SB, W = (_onehot_like(pa, 0), _onehot_like(pb, 0), _onehot_like(pg, 1)) if hard else (pa, pb, pg)
             A, Bv = Pm @ SA, Pm @ SB
-            u, v = d["s1"] * A + d["c1"], d["s2"] * Bv + d["c2"]
+            s1, c1, s2, c2 = self._qc(d["s1"], SA), self._qq(d["c1"]), self._qc(d["s2"], SB), self._qq(d["c2"])
+            d["_s1"], d["_s2"] = s1, s2
+            u, v = s1 * A + c1, s2 * Bv + c2
             ops = np.stack([u + v, u * v, np.minimum(u, v), np.maximum(u, v)], 2)    # (B, N, K)
             O_raw = (ops * W[None]).sum(2)
             O = np.clip(O_raw, -CLAMP, CLAMP)
@@ -123,7 +138,8 @@ class OpNet:
             Pm = np.concatenate([Pm, O], 1)
         if self.head_kind == "sum":
             self._cache = (cache, Pm, None, None, None, tau)
-            return Pm @ (self.head["Wh"] * self.mask) + self.head["bh"]
+            Wq = self._qhead()
+            return Pm @ (Wq * self.mask) + self._qq(self.head["bh"])
         ph = _softmax((self.head["sel"] + gn(self.head["sel"].shape)) / tau, 0)
         H = _onehot_like(ph, 0) if hard else ph
         Z = Pm @ H
@@ -135,7 +151,7 @@ class OpNet:
         cache, Pm, ph, H, Z, tau = self._cache
         g = {}
         if self.head_kind == "sum":
-            Wm = self.head["Wh"] * self.mask
+            Wm = self._qhead() * self.mask
             g["H.Wh"] = (Pm.T @ gY + self.l1 * np.sign(Wm)) * self.mask
             g["H.bh"] = gY.sum(0)
             gPm = gY @ Wm.T
@@ -157,7 +173,7 @@ class OpNet:
             gv = gO * (W[:, 0] + W[:, 1] * u + W[:, 2] * ~le + W[:, 3] * le)
             g[f"L{l}.s1"], g[f"L{l}.c1"] = (gu * A).sum(0), gu.sum(0)
             g[f"L{l}.s2"], g[f"L{l}.c2"] = (gv * Bv).sum(0), gv.sum(0)
-            ga, gb = gu * d["s1"], gv * d["s2"]
+            ga, gb = gu * d["_s1"], gv * d["_s2"]
             g[f"L{l}.alpha"] = _softmax_back(pa, Pl.T @ ga, tau, 0)
             g[f"L{l}.beta"] = _softmax_back(pb, Pl.T @ gb, tau, 0)
             gPm += ga @ SA.T + gb @ SB.T
@@ -191,6 +207,70 @@ class OpNet:
                     d[k] -= lr_ep * (m / (1 - 0.9 ** t)) / (np.sqrt(v / (1 - 0.999 ** t)) + 1e-8)
             if ep % 10 == 0 or ep == epochs - 1:
                 log(f"  {tag} epoch {ep:3d}  tau {tau:.3f}  loss {tot / n:.5f}")
+
+    # ------------------------------------------------------------------ short constants (straight-through)
+    csd_k = 0          # 0: full 14-bit constants; k: every scale is at most k signed powers of two
+
+    def _scale_of(self, src):
+        return 2 ** (F + G) / 127 if src < self.n_in else 2 ** G
+
+    def _qc(self, svec, S):
+        if not self.csd_k:
+            return svec
+        src = S.argmax(0)
+        return np.array([s if k == self.n_in else csd(s * self._scale_of(k), self.csd_k) / self._scale_of(k)
+                         for s, k in zip(svec, src)])
+
+    def _qq(self, c):
+        return np.round(c * 2 ** F) / 2 ** F if self.csd_k else c
+
+    def _qhead(self):
+        W = self.head["Wh"]
+        if not self.csd_k:
+            return W
+        Q = np.zeros_like(W)
+        for i, o in zip(*np.nonzero(self.mask)):
+            if i == self.n_in:
+                continue
+            Q[i, o] = csd(W[i, o] * self._scale_of(i), self.csd_k) / self._scale_of(i)
+        return Q
+
+    def finalize_constants(self):
+        """write the quantized constants back, so structure() exports exactly what was trained"""
+        if not self.csd_k:
+            return
+        for l, d in enumerate(self.L):
+            pa = _onehot_like(_softmax(d["alpha"] / 0.05, 0), 0); pb = _onehot_like(_softmax(d["beta"] / 0.05, 0), 0)
+            d["s1"], d["s2"] = self._qc(d["s1"], pa), self._qc(d["s2"], pb)
+            d["c1"], d["c2"] = self._qq(d["c1"]), self._qq(d["c2"])
+        self.head["Wh"] = self._qhead() * self.mask
+        self.head["bh"] = self._qq(self.head["bh"])
+
+    @staticmethod
+    def from_equation(eq, layers, rng):
+        """rebuild a frozen, hard OpNet from a trained Equation (to tune its constants again)"""
+        n_in, n_out = eq.n_in, len(eq.outs)
+        net = OpNet(n_in, layers, n_out, rng, eq.st["in_names"], eq.st["out_names"], head="sum")
+        for d in net.L:
+            d["alpha"][:] = -50; d["beta"][:] = -50; d["gamma"][:] = -50
+            d["s1"][:] = 0; d["s2"][:] = 0; d["c1"][:] = 0; d["c2"][:] = 0
+            d["alpha"][0, :] = 50; d["beta"][0, :] = 50; d["gamma"][:, 0] = 50
+        starts = np.cumsum([0] + layers)
+        for nd in eq.nodes:
+            g = nd["id"] - (n_in + 1)
+            l = int(np.searchsorted(starts, g, side="right") - 1); j = g - starts[l]
+            d = net.L[l]
+            d["alpha"][:, j] = -50; d["alpha"][nd["a"], j] = 50
+            d["beta"][:, j] = -50; d["beta"][nd["b"], j] = 50
+            d["gamma"][j, :] = -50; d["gamma"][j, OPS.index(nd["op"])] = 50
+            d["s1"][j], d["c1"][j], d["s2"][j], d["c2"][j] = nd["s1"], nd["c1"], nd["s2"], nd["c2"]
+        net.head["Wh"][:] = 0; net.mask[:] = 0
+        for o, out in enumerate(eq.outs):
+            for t in out["terms"]:
+                net.head["Wh"][t["src"], o] = t["s"]; net.mask[t["src"], o] = 1
+            net.head["bh"][o] = out["c"]
+        net.frozen = True
+        return net
 
     # ------------------------------------------------------------------ pruning (sum head)
     def prune(self, X, Y, k_terms, wout=None):

@@ -1,0 +1,18 @@
+NetSilcon-OpNet host  2026-12-03T21:23:06  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 all
+equation 0: drive_opnet  inputs 6  outputs 2  nodes 22  matches the model file
+equation 1: rover_opnet  inputs 16  outputs 2  nodes 39  matches the model file
+RESULT: PASS
+drive_opnet: 3000 vectors (1000 golden + 2000 random), 0 mismatches, round trip avg 17.0 ms
+rover_opnet: 3000 vectors (1000 golden + 2000 random), 0 mismatches, round trip avg 17.0 ms
+link retries: 0
+RESULT: PASS
+mission 0 (square): board done in 30.4 s, cross-track mean 0.231 m, max 1.43 m | Python identical: yes
+mission 1 (zigzag): board done in 25.3 s, cross-track mean 0.281 m, max 1.46 m | Python identical: yes
+mission 2 (random): board done in 58.4 s, cross-track mean 0.156 m, max 1.88 m | Python identical: yes
+mission 3 (random): board done in 30.8 s, cross-track mean 0.079 m, max 0.57 m | Python identical: yes
+mission 4 (random): board done in 37.0 s, cross-track mean 0.138 m, max 1.34 m | Python identical: yes
+mission 5 (random): board done in 32.2 s, cross-track mean 0.106 m, max 1.14 m | Python identical: yes
+board answers: 4282, mismatches vs Python: 0, link retries: 0
+RESULT: PASS
+ALL: PASS

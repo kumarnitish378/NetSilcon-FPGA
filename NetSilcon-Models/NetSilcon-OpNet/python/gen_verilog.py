@@ -64,6 +64,19 @@ def applicable(d, m):
     return True
 
 
+def pow2_terms(S):
+    """exact signed-power-of-two (non-adjacent form) digits of the integer S: [(sign, shift), ...]"""
+    out, v, p = [], int(S), 0
+    while v:
+        if v & 1:
+            d = 2 - (v & 3)          # +1 or -1
+            out.append((d, p))
+            v -= d
+        v >>= 1
+        p += 1
+    return out
+
+
 def bits(bound):
     """signed width that holds -bound..+bound"""
     return int(bound).bit_length() + 1
@@ -103,7 +116,14 @@ def generate(d, mutate=0):
         wp = bits(abs(S) * maxabs[k] + rnd)
         bound = ((abs(S) * maxabs[k] + rnd) >> G) + abs(C) + 1
         w = bits(bound)
-        L.append(f"  wire signed [{wp - 1}:0] {tag}_p = {lit(S, wp)} * {src(k)} + {lit(rnd, wp)};")
+        terms = pow2_terms(S)
+        if len(terms) <= 3:          # shift-and-add constant: no multiplier
+            L.append(f"  wire signed [{wp - 1}:0] {tag}_x = {src(k)};")
+            expr = " ".join(f"{'+' if sg > 0 else '-'} ({tag}_x <<< {p2})" for sg, p2 in terms)
+            L.append(f"  wire signed [{wp - 1}:0] {tag}_p = {expr} + {lit(rnd, wp)};")
+            cost["shift_const"] = cost.get("shift_const", 0) + 1
+        else:
+            L.append(f"  wire signed [{wp - 1}:0] {tag}_p = {lit(S, wp)} * {src(k)} + {lit(rnd, wp)};")
         L.append(f"  wire signed [{w - 1}:0] {tag} = ({tag}_p >>> {G}) + {lit(C, w)};")
         cost["cmul"] += 1
         cost["add"] += 1 + (C != 0)
@@ -233,5 +253,5 @@ if __name__ == "__main__":
     open(os.path.join(a.out, "tb", f"{name}_vectors.hex"), "w").write(hexv)
     mw = sorted(cost["mul"], key=lambda t: -t[0] * t[1])
     print(f"datapath: {len(cost['mul'])} multipliers (widths {', '.join(f'{a}x{b}' for a, b in mw)}), "
-          f"{cost['cmul']} constant multiplies, {cost['add']} adders, {cost['cmp']} comparators")
+          f"{cost['cmul']} constant multiplies ({cost.get('shift_const', 0)} as shift-and-add), {cost['add']} adders, {cost['cmp']} comparators")
     print(f"wrote gen/{name}.v ({len(eq.nodes)} nodes) and tb/tb_{name}.v ({len(d['test_vectors'])} golden + 20000 random vectors)")

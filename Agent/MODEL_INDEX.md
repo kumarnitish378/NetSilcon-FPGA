@@ -32,6 +32,9 @@ turned into a fixed Verilog datapath by `python/gen_verilog.py`; no weight memor
 | Waypoint driving, comparison network (64x6 shape, inputs split +/-) | `models/drive/drive_64x6.json` | 22,928 params | 1000 | see above; CRC-32 73A73FF5 |
 | LiDAR obstacle avoidance (the 64x6 rover task) | `models/rover/rover_opnet.json` | 39 (+24 output terms) | 1000 | 33.4 % action agreement (64x6: 89.8 %); 6/80 crashes, 33.0 m (64x6: 0/80, 46.9 m); 40 unseen worlds 0 crashes 31.3 m (64x6 37.9 m); Icarus 21,000 vectors bit-exact |
 
-The drive equation runs on the Tang Nano 20K; the LiDAR equation does not fit beside it (36,100 logic cells for both, 174 %) and is Icarus-only.
+| Waypoint driving, short constants (≤ 2 powers of two each) | `models/drive/drive_opnet_k2.json` | 22 (+16) | 1000 | 220/220 test missions, cross-track 0.181 m (stiffer: 57 % more steering activity than the expert); board 3,000 vectors + 4,282 driving decisions, 0 mismatches |
+| LiDAR obstacle avoidance, short constants | `models/rover/rover_opnet_k2.json` | 39 (+24) | 1000 | 0/80 crashes, 33.0 m; 40 unseen 0 crashes 30.5 m; board 3,000 vectors + 4,800 driving decisions, 0 mismatches |
+
+With full constants both equations needed 174 % of the logic; the short-constant pair fits together on the Tang Nano 20K: 37 % logic, 14.5/24 DSP, no BSRAM, 13.6 MHz single pass (3 Dec 2026).
 
 Each model folder's `README.md` has inputs, outputs, training method and full results.

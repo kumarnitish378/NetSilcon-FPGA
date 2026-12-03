@@ -24,8 +24,9 @@ ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, HERE)
 import opnet as O  # noqa: E402
 
-MODELS = [os.path.join(ROOT, "models", "drive", "drive_opnet.json"),
-          os.path.join(ROOT, "models", "rover", "rover_opnet.json")]
+# the board build holds the short-constant (k2) equations: every scale is at most 2 powers of two
+MODELS = [os.path.join(ROOT, "models", "drive", "drive_opnet_k2.json"),
+          os.path.join(ROOT, "models", "rover", "rover_opnet_k2.json")]
 LOGS = os.path.join(ROOT, "results", "logs")
 
 
@@ -165,10 +166,42 @@ def cmd_drive(chip, log, models, missions):
     return ok
 
 
+def cmd_lidar(chip, log, models, runs=1, seconds=60):
+    """the board drives the LiDAR rover (64x6 simulator, supervisor + safety stop on the PC)"""
+    import rover_data as RD
+    from train_rover_opnet import EqChip
+    r6 = RD.r6
+    k = next(i for i, (d, _) in enumerate(models) if d["name"] == "rover_opnet")
+    eq = models[k][1]
+    st = dict(n=0, bad=0)
+
+    class BoardChip:
+        name, crc = "rover equation on the board", 0
+
+        def run(self, q):
+            y, _ = chip.run(k, q)
+            st["n"] += 1
+            st["bad"] += y != list(eq.forward_int(np.array([q]))[0])
+            return [int(y[0]), int(y[1])] + [0] * 14
+    ok = True
+    for w in r6.rs.WORLDS:
+        for s0 in range(runs):
+            a = r6.drive(BoardChip(), w, seconds, seed=s0, unstick=True)
+            b = r6.drive(EqChip(eq), w, seconds, seed=s0, unstick=True)
+            same = a == b
+            ok &= same and not a["crashed"]
+            log(f"{w} start {s0}: board crashed {a['crashed']}, stuck {a['stuck']}, {a['metres']:.1f} m in {a['seconds']:.0f} s | "
+                f"Python identical: {'yes' if same else 'NO'}")
+    log(f"board answers: {st['n']}, mismatches vs Python: {st['bad']}, link retries: {chip.link_errors}")
+    ok &= st["bad"] == 0
+    log(f"RESULT: {'PASS' if ok else 'FAIL'}")
+    return ok
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("port")
-    ap.add_argument("cmd", choices=["info", "test", "drive", "all"])
+    ap.add_argument("cmd", choices=["info", "test", "drive", "lidar", "all"])
     ap.add_argument("--missions", type=int, default=6)
     a = ap.parse_args()
     log = Log(a.cmd)
@@ -182,5 +215,7 @@ if __name__ == "__main__":
         ok &= cmd_test(chip, log, models)
     if a.cmd in ("drive", "all"):
         ok &= cmd_drive(chip, log, models, a.missions)
+    if a.cmd in ("lidar", "all") and any(d["name"] == "rover_opnet" for d, _ in models):
+        ok &= cmd_lidar(chip, log, models)
     log(f"ALL: {'PASS' if ok else 'FAIL'}")
     sys.exit(0 if ok else 1)

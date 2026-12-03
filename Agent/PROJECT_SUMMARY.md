@@ -108,7 +108,9 @@ finished all 220 unseen test missions, cross-track 0.516 m vs expert 0.462 m and
 network 0.463 m. LiDAR rover task: 39-node equation, 33.4 % agreement, 6/80 crashes (64x6: 89.8 %, 0/80).
 Both: Icarus 21,000 vectors bit-exact, mutation tests caught. Board (drive equation only): 3,000 vectors and
 4,319 hardware-in-the-loop driving decisions, 0 mismatches; Gowin 33 % logic, 24/24 DSP, Fmax 6.48 MHz single
-pass (the top waits 16 clocks). Both equations together need 174 % of the logic. Details: `NetSilcon-OpNet/README.md`.
+pass (the top waits 16 clocks). With full constants both equations need 174 % of the logic; with constants of at most 2 powers of two
+(short_constants.py) both fit: 37 % logic, 14.5/24 DSP, and both ran on the board (6,000 vectors, 9,082 driving
+decisions, 0 mismatches). Details: `NetSilcon-OpNet/README.md`.
 
 ## 7. How to verify (no board needed)
 

@@ -14,9 +14,9 @@ After training the network is frozen into a short program: one line per node, re
 person. In hardware it is a fixed datapath with the constants baked in: adders, multipliers and
 comparators, **no weight memory**.
 
-Status, 3 Dec 2026: the **drive equation runs on the Tang Nano 20K**, bit-exact with Python, and drove
-the simulated rover from the board (6 missions, 4,319 decisions, 0 mismatches). The LiDAR equation
-is verified in Icarus only: both equations together do not fit the GW2AR-18 (see below).
+Status, 3 Dec 2026: **both equations run together on the Tang Nano 20K**, bit-exact with Python, after
+their constants were shortened to shift-and-add form (37 % logic, 14.5 of 24 DSP, no block RAM). From the
+board they drove the simulated rovers: 6 waypoint missions and 4 LiDAR drives, 9,082 decisions, 0 mismatches.
 
 ## Two experiments, same tasks as existing NetSilcon models
 
@@ -80,6 +80,38 @@ rediscovered the teacher's "clearance ahead = min(S07, S08)" by itself.
 **Conclusion:** a learned equation can replace a 22,928-parameter network when the behaviour
 behind it is a compact control law, as in waypoint driving. It is the wrong tool for a decision
 over many alternatives (pick the best gap out of 8), where the weight network stays far better.
+
+## Short constants: both equations on one chip (`python/short_constants.py`)
+
+With full 14-bit constants the two equations needed 174 % of the FPGA's logic, because every constant
+multiply was built from logic. Now every scale constant is a sum of **at most 2 signed powers of two**,
+so a constant multiply is one shift and one add. Offsets snap to the 10-bit grid. Then the
+constants were tuned again with the structure frozen (straight-through rounding). The generator
+writes these constants as shifts in the Verilog.
+
+| | Full constants (`*_opnet.json`) | Short constants (`*_opnet_k2.json`) |
+|---|---|---|
+| Gowin, both equations + UART | 36,100 logic cells, 174 %: does not fit | **7,643 / 20,736 (37 %)**, 321 registers, 14.5 / 24 DSP, no block RAM |
+| Timing, one pass | (drive alone: 155 logic levels, 6.48 MHz) | 80 logic levels, **13.6 MHz** (the top waits 16 clocks at 27 MHz) |
+| Drive, 50 random missions: cross-track mean | 0.516 m (expert 0.462 m) | **0.181 m**, 50/50 finished |
+| Drive, all 220 test missions finished | 220 / 220 | 220 / 220 |
+| LiDAR, 4 worlds × 20 starts | 6 crashes, 33.0 m | **0 crashes**, 33.0 m |
+| LiDAR, 40 unseen worlds | 0 crashes, 31.3 m | 0 crashes, 30.5 m |
+
+Read the drive row with care. After rounding and re-tuning, the drive equation no longer copies the
+expert closely (steering MAE vs expert 0.076, was 0.016). It became a **stiffer controller**: it tracks
+the line 2.6× tighter than the expert, but moves the steering about 57 % more per step (0.058 vs 0.037;
+`results/short_constants_drive_k2.txt`). Saturated steering stayed rare (0.2 % of steps). On a real rover
+that extra steering activity would need checking against the actuator's limits.
+
+### On the Tang Nano 20K, both equations (`results/logs/20261203_212306_board_both_k2.log`, `..._212654_board_lidar_k2.log`)
+
+| Check | Result |
+|---|---|
+| Info block | drive 6 → 2, 22 nodes; LiDAR 16 → 2, 39 nodes; both match their model files |
+| Vectors over USB | drive 3,000 / 3,000, LiDAR 3,000 / 3,000 bit-exact, 0 link retries |
+| Board drives the waypoint rover | 6 missions, all finished, 4,282 decisions, 0 mismatches, identical to Python |
+| Board drives the LiDAR rover | 4 worlds × 60 s, 0 crashes, 4,800 decisions, 0 mismatches, identical to Python (supervisor and safety stop on the PC) |
 
 ## How it was trained (`python/opnet.py`, `fit_equation`)
 

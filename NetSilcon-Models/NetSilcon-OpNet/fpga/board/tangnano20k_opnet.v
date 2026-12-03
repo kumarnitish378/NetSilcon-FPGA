@@ -24,9 +24,11 @@ module tangnano20k_opnet #(parameter CLKS_PER_BIT = 234) (
   reg signed [7:0] x15 = 0;
   wire signed [7:0] y0_0, y0_1;
   drive_opnet eq0 (clk, x0, x1, x2, x3, x4, x5, y0_0, y0_1);
-  localparam N_INFO = 6;
-  reg [7:0] info [0:5];
-  initial begin info[0] = 8'd1; info[1] = 8'd6; info[2] = 8'd2; info[3] = 8'd22; info[4] = 8'd0; info[5] = 8'd31; end
+  wire signed [7:0] y1_0, y1_1;
+  rover_opnet eq1 (clk, x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, y1_0, y1_1);
+  localparam N_INFO = 10;
+  reg [7:0] info [0:9];
+  initial begin info[0] = 8'd2; info[1] = 8'd6; info[2] = 8'd2; info[3] = 8'd22; info[4] = 8'd0; info[5] = 8'd16; info[6] = 8'd2; info[7] = 8'd39; info[8] = 8'd0; info[9] = 8'd89; end
   // receive state: 0 idle, 1 sel, 2 inputs, 3 chk, 4 settle, 5 send reply, 6 send info, 7 send error
   reg [2:0] st = 0; reg [7:0] sel = 0, sum = 0; reg [4:0] idx = 0; reg [5:0] wait_cnt = 0;
   reg [7:0] out [0:4]; reg [3:0] n_out = 0, k = 0;
@@ -37,6 +39,7 @@ module tangnano20k_opnet #(parameter CLKS_PER_BIT = 234) (
   always @* begin
     case (sel)
       8'd0: begin r0 = y0_0; r1 = y0_1; end
+      8'd1: begin r0 = y1_0; r1 = y1_1; end
       default: begin r0 = 0; r1 = 0; end
     endcase
   end
@@ -68,7 +71,7 @@ module tangnano20k_opnet #(parameter CLKS_PER_BIT = 234) (
              4'd15: x15 <= rx_d;
            endcase
            sum <= sum + rx_d; idx <= idx + 1'b1; if (idx == 15) st <= 3; end
-      3: if (rx_v) begin if (rx_d == sum && sel < 1) begin st <= 4; wait_cnt <= 0; end else st <= 7; end
+      3: if (rx_v) begin if (rx_d == sum && sel < 2) begin st <= 4; wait_cnt <= 0; end else st <= 7; end
       4: begin wait_cnt <= wait_cnt + 1'b1; if (wait_cnt == 16) begin
            out[0] <= 8'hE2; out[1] <= sel; out[2] <= r0; out[3] <= r1; out[4] <= sel + r0 + r1;
            n_out <= 5; k <= 0; st <= 5; runs <= runs + 1'b1; end end

@@ -106,8 +106,9 @@ Details: `NetSilcon-64x6/models/maze/README.md`.
 max), its two sources and 4 constants; outputs are short pruned sums. Waypoint driving: a 22-node equation
 finished all 220 unseen test missions, cross-track 0.516 m vs expert 0.462 m and the 22,928-parameter 64x6
 network 0.463 m. LiDAR rover task: 39-node equation, 33.4 % agreement, 6/80 crashes (64x6: 89.8 %, 0/80).
-Both: Icarus 21,000 vectors bit-exact, mutation tests caught; board top over UART simulated. No Gowin build,
-no hardware run yet. Details: `NetSilcon-OpNet/README.md`.
+Both: Icarus 21,000 vectors bit-exact, mutation tests caught. Board (drive equation only): 3,000 vectors and
+4,319 hardware-in-the-loop driving decisions, 0 mismatches; Gowin 33 % logic, 24/24 DSP, Fmax 6.48 MHz single
+pass (the top waits 16 clocks). Both equations together need 174 % of the logic. Details: `NetSilcon-OpNet/README.md`.
 
 ## 7. How to verify (no board needed)
 

@@ -91,7 +91,7 @@ def generate(d, mutate=0):
     width = {k: 8 for k in range(n_in)}
 
     def src(k):
-        return f"x{k}" if k < n_in else f"n{k}"
+        return f"x{k}" if k < n_in else f"node{k}"
 
     def operand(tag, kind, S, C, k):
         """returns (bound, width)"""
@@ -142,11 +142,11 @@ def generate(d, mutate=0):
             cost["cmp"] += 1
         wl = max(wr, NW)
         if mutate == 4 and i == 0:
-            L.append(f"  wire signed [{NW - 1}:0] n{j} = r{j};")
+            L.append(f"  wire signed [{NW - 1}:0] node{j} = r{j};")
         elif br <= lim:
-            L.append(f"  wire signed [{NW - 1}:0] n{j} = r{j};          // never reaches the clamp")
+            L.append(f"  wire signed [{NW - 1}:0] node{j} = r{j};          // never reaches the clamp")
         else:
-            L.append(f"  wire signed [{NW - 1}:0] n{j} = (r{j} > {lit(lim, wl)}) ? {lit(lim, NW)} : "
+            L.append(f"  wire signed [{NW - 1}:0] node{j} = (r{j} > {lit(lim, wl)}) ? {lit(lim, NW)} : "
                      f"(r{j} < {lit(-lim, wl)}) ? {lit(-lim, NW)} : r{j};")
             cost["cmp"] += 2
         maxabs[j] = min(br, lim)

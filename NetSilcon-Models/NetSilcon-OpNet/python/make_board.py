@@ -35,12 +35,11 @@ def top(models):
          "  ns_uart_rx #(.CLKS_PER_BIT(CLKS_PER_BIT)) urx (.clk(clk), .rx(uart_rx), .valid(rx_v), .data(rx_d));",
          "  reg tx_go = 0; reg [7:0] tx_d = 0; wire tx_busy;",
          "  ns_uart_tx #(.CLKS_PER_BIT(CLKS_PER_BIT)) utx (.clk(clk), .start(tx_go), .data(tx_d), .tx(uart_tx), .busy(tx_busy));",
-         "  reg signed [7:0] x [0:15];",
-         "  integer i;",
-         "  initial for (i = 0; i < 16; i = i + 1) x[i] = 0;"]
+         "  // 16 separate input registers (Gowin does not accept memory words on instance ports)"] + \
+        [f"  reg signed [7:0] x{i} = 0;" for i in range(16)]
     for k, (d, eq) in enumerate(models):
         L.append(f"  wire signed [7:0] y{k}_0, y{k}_1;")
-        conn = ", ".join(["clk"] + [f"x[{i}]" for i in range(eq.n_in)] + [f"y{k}_0", f"y{k}_1"])
+        conn = ", ".join(["clk"] + [f"x{i}" for i in range(eq.n_in)] + [f"y{k}_0", f"y{k}_1"])
         L.append(f"  {d['name']} eq{k} ({conn});")
     info = [n]
     for d, eq in models:
@@ -54,7 +53,7 @@ def top(models):
           "  reg [7:0] out [0:4]; reg [3:0] n_out = 0, k = 0;",
           "  reg [24:0] hb = 0; reg [3:0] runs = 0;",
           "  always @(posedge clk) hb <= hb + 1'b1;",
-          "  assign leds = ~{2'b00, runs, hb[24]} ;",
+          "  assign leds = ~{1'b0, runs, hb[24]};",
           "  reg signed [7:0] r0, r1;",
           "  always @* begin",
           "    case (sel)"]
@@ -69,7 +68,10 @@ def top(models):
           "           else if (rx_d == 8'hE5) begin st <= 6; k <= 0; end",
           "         end",
           "      1: if (rx_v) begin sel <= rx_d; sum <= rx_d; idx <= 0; st <= 2; end",
-          "      2: if (rx_v) begin x[idx[3:0]] <= rx_d; sum <= sum + rx_d; idx <= idx + 1'b1; if (idx == 15) st <= 3; end",
+          "      2: if (rx_v) begin",
+          "           case (idx[3:0])"] + [f"             4'd{i}: x{i} <= rx_d;" for i in range(16)] + [
+          "           endcase",
+          "           sum <= sum + rx_d; idx <= idx + 1'b1; if (idx == 15) st <= 3; end",
           f"      3: if (rx_v) begin if (rx_d == sum && sel < {n}) begin st <= 4; wait_cnt <= 0; end else st <= 7; end",
           f"      4: begin wait_cnt <= wait_cnt + 1'b1; if (wait_cnt == {SETTLE}) begin",
           "           out[0] <= 8'hE2; out[1] <= sel; out[2] <= r0; out[3] <= r1; out[4] <= sel + r0 + r1;",

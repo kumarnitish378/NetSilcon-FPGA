@@ -1,8 +1,7 @@
 # Gowin EDA batch build:  gw_sh gowin_opnet.tcl   (set S to this fpga/ folder on your machine)
 set_device -name GW2AR-18C -device_version C GW2AR-LV18QN88C8/I7
-set S C:/fpga/NetSilcon-FPGA/NetSilcon-Models/NetSilcon-OpNet/fpga
+set S C:/Users/nitis/Downloads/NetSilcon-6x4/boardtest/opnet/NetSilcon-Models/NetSilcon-OpNet/fpga
 add_file $S/gen/drive_opnet.v
-add_file $S/gen/rover_opnet.v
 add_file $S/board/ns_uart.v
 add_file $S/board/tangnano20k_opnet.v
 add_file $S/board/tangnano20k_opnet.cst

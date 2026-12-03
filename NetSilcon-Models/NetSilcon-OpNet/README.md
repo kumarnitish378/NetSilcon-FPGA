@@ -14,8 +14,9 @@ After training the network is frozen into a short program: one line per node, re
 person. In hardware it is a fixed datapath with the constants baked in: adders, multipliers and
 comparators, **no weight memory**.
 
-Status, 3 Dec 2026: Python, Verilog and Icarus simulation are done. Not yet built with
-Gowin EDA and not yet run on the Tang Nano 20K.
+Status, 3 Dec 2026: the **drive equation runs on the Tang Nano 20K**, bit-exact with Python, and drove
+the simulated rover from the board (6 missions, 4,319 decisions, 0 mismatches). The LiDAR equation
+is verified in Icarus only: both equations together do not fit the GW2AR-18 (see below).
 
 ## Two experiments, same tasks as existing NetSilcon models
 
@@ -118,17 +119,34 @@ proven value bound.
 |---|---|---|
 | Icarus, 1,000 golden + 20,000 random vectors | 21,000 / 21,000, 0 mismatches | 21,000 / 21,000, 0 mismatches |
 | Mutation test (`fpga/scripts/mutation_test.sh`) | 6/6 caught | 5/5 caught (clamp never reached: n/a) |
+| On the board | 3,000 vectors + 4,319 driving decisions, 0 mismatches | not built (does not fit together with drive) |
 | Datapath (from the generator, before synthesis) | 11 multipliers (≤ 14×15 bit), 59 constant multiplies, 124 adders, 43 comparators | 15 multipliers (≤ 15×15 bit), 100 constant multiplies, 205 adders, 75 comparators |
 | Weight memory | none | none |
 
-The board top (`fpga/board/tangnano20k_opnet.v`) puts both equations behind the USB UART:
-- `E1 sel x0..x15 chk` returns `E2 sel y0 y1 chk`;
-- `E5` returns the info block.
+The board top (`fpga/board/tangnano20k_opnet.v`) puts the equation behind the USB UART:
+`E1 sel x0..x15 chk` → `E2 sel y0 y1 chk`, `E5` → info. Icarus checked it at UART level (300 frames,
+the info block and a bad-checksum frame: 0 errors).
 
-Icarus checked it at UART level: 600 frames, the info block and a bad-checksum frame, 0 errors.
+### On the Tang Nano 20K (3 Dec 2026, `results/logs/20261203_205357_board_drive.log`)
 
-**Not done yet:** the Gowin EDA build (`fpga/board/gowin_opnet.tcl`, needed for resources and
-timing) and the board run (`python/opnet_host.py COM7 all`).
+| Check | Result |
+|---|---|
+| Gowin EDA, drive equation + UART (`docs/gowin_reports/opnet_drive.rpt.txt`) | logic 6,788 / 20,736 (33 %: 4,888 LUT, 1,900 ALU), 241 registers, **DSP 24 / 24**, no block RAM |
+| Timing (`docs/gowin_reports/opnet_drive_fmax.txt`) | one pass through the equation: 155 logic levels, **Fmax 6.48 MHz** (about 154 ns). The top holds the inputs for 16 clocks at 27 MHz (593 ns) before it takes the answer, so the single-clock timing report fails by design |
+| Info block | 6 inputs, 2 outputs, 22 nodes, matches the model file |
+| Vectors over USB | **3,000 / 3,000 bit-exact** (1,000 golden + 2,000 random), 0 link retries |
+| Board drives the simulated rover | 6 missions (square, zigzag, 4 random), all finished, **4,319 decisions, 0 mismatches**, every run identical to the Python run |
+| USB round trip | 17.0 ms average |
+
+**Both equations together do not fit:** Gowin synthesis needed 36,100 logic cells (19,288 LUT +
+16,812 ALU), 174 % of the device (`RP0006`), so the LiDAR equation was not built. The cost is the
+constant multiplies (100 in the LiDAR equation) with 14-bit constants, built from logic once the
+24 DSP blocks are used. Ways to shrink it: shorter constants (trained for them), or one shared
+multiplier stepping through the nodes.
+
+Two Gowin lessons from this build: wires named `n<number>` clash with Gowin's own net names
+(658 × `SP00018 error bus name set`; fixed by naming nodes `node<number>`), and memory words
+(`x[i]`) on instance ports were replaced by plain registers.
 
 ## Files
 
@@ -155,11 +173,14 @@ cd ..
 bash fpga/scripts/run_sim.sh models/drive/drive_opnet.json        # 21,000 vectors bit-exact
 bash fpga/scripts/mutation_test.sh models/drive/drive_opnet.json
 bash fpga/scripts/run_sim_top.sh                                  # board top over the UART
+# board (Windows): gw_sh fpga/board/gowin_opnet.tcl, program impl/pnr/opnet.fs, then
+python python/opnet_host.py COM7 all                              # info, 3,000 vectors, 6 rover missions
 ```
 
 ## Limits
 
-- Simulation only: no Gowin build yet, no board run, no real rover.
+- The board run is hardware-in-the-loop with a simulated rover; no real rover yet. The LiDAR
+  equation has not run on the board.
 - The drive equation is readable line by line, but it is **not the expert's formula**. Training
   found its own approximation: 11 products of shifted inputs instead of L1 geometry and a PI law.
 - Both equations need the rover's control loop around them. The integral of the speed error

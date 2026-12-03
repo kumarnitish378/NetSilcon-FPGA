@@ -79,7 +79,8 @@ op-amp, which becomes an amplifier, a filter or a comparator depending on a few 
 node learns which maths operation it is (add, multiply, min, max), which two signals feed it and four
 constants. A 22-node equation drives a simulated rover through waypoints about as well as an
 ArduPilot-Rover-style controller and a 22,928-parameter network; on LiDAR obstacle avoidance a short equation
-is clearly worse than the network. Simulation and Verilog (bit-exact in Icarus) only so far.
+is clearly worse than the network. The drive equation runs on the Tang Nano 20K, bit-exact (3,000 vectors and
+4,319 hardware-in-the-loop driving decisions, 0 mismatches).
 
 ### Shared by all models
 

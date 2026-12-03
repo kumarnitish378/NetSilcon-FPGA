@@ -174,6 +174,7 @@ if __name__ == "__main__":
     log = Log(a.cmd)
     chip = Chip(a.port)
     models = load_models()
+    models = models[:len(chip.info())]          # a bitstream may hold only the first equations (drive first)
     ok = True
     if a.cmd in ("info", "all"):
         ok &= cmd_info(chip, log, models)

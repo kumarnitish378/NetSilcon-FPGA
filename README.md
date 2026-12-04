@@ -80,7 +80,7 @@ a logic gate network (each node learns which 2-input gate it is) with the 6x4 in
 4 logic layers), exported as pure combinational Verilog. Exp-01 (rover obstacle avoidance, synthetic labels):
 Python vs Verilog bit-exact on 4,096 vectors, core uses **0 registers, 0 BSRAM, 0 DSP** (yosys synth_gowin);
 best accuracy 83.0 % both outputs correct vs 87.2 % for the int8 weights MLP of the same shape on the same data.
-Simulation and open-source synthesis only; not run on the board or in Gowin EDA yet.
+On the board (30 Nov 2026): all 4 circuits in one Gowin EDA bitstream, 16,384 / 16,384 golden vectors bit-exact.
 
 ### NetSilcon-NF4x4: a rewirable neuron fabric
 
@@ -89,7 +89,8 @@ Simulation and open-source synthesis only; not run on the board or in Gowin EDA 
 weights** at run time. Measured in simulation: one Verilog build ran 8 different networks bit-exact (3,088 vectors).
 They include the three trained NetSilcon-6x4 models, which match their own golden vectors, plus networks with
 8 layers, 32-input neurons, skip connections, two heads and recurrence. Mutation tests 10/10. yosys + nextpnr on
-GW2AR-18: LUT4 67 %, BSRAM 32/46, MULT9X9 64/96, timing passes at 27 MHz. Not run on the board yet.
+GW2AR-18: LUT4 67 %, BSRAM 32/46, MULT9X9 64/96, timing passes at 27 MHz. On the board (30 Nov 2026): Gowin EDA logic 47 %, Fmax 43.12 MHz;
+8 / 8 networks bit-exact on one bitstream, 2,728 vectors, 0 mismatches.
 
 ### NetSilcon-LM-0: a language model on the FPGA
 
@@ -99,7 +100,8 @@ The FPGA generates whole answers by itself over UART (`q: is the pump running?` 
 Model v2 (2.9M chars of synthetic dialogue, quantization-aware training) answers 96.2 % of graded questions
 correctly, and 53.1 % when the wording was never seen in training. Measured in simulation: Verilog vs Python int8
 bit-exact on 802 vectors, a 392-character conversation identical, mutation tests 8/8, 510 clocks per character. Open-source P&R for GW2AR-18: BSRAM 33/46, MULT9X9 64/96, LUT4 33 %.
-Training data is synthetic pump dialogues. Not run on the board or built in Gowin EDA yet.
+Training data is synthetic pump dialogues. On the board (30 Nov 2026): Gowin EDA Fmax 63.05 MHz, logic 32 %;
+14 / 14 answers identical to the Python int8 model, about 15 ms per answer including the UART.
 
 ### Experimental series: NetSilcon-OpNet
 

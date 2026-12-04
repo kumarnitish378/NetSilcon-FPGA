@@ -112,13 +112,15 @@ agreement): simulation 0/80 crashes, 46.9 m avg; 40 unseen worlds 0 crashes, 37.
 HIL 19,200 decisions, 0 mismatches, 8 drives 0 crashes 0 stuck. Supervisor and safety stop run on
 the PC. Details: `NetSilcon-64x6/docs/test_report.md`.
 Trained maze driver (same 16 inputs, right-hand rule; CRC-32 CA0156C9): simulation 72/80 unseen
-mazes solved, 0 crashes (rover model 38/80); Verilog 1,200 vectors bit-exact; not run on hardware yet.
+mazes solved, 0 crashes (rover model 38/80); Verilog 1,200 vectors bit-exact. Board 30 Nov 2026: 1,000 golden
+vectors 0 mismatches; FPGA in the loop 27/30 unseen mazes solved, 0 crashes, 80,539 decisions 0 mismatches.
 Details: `NetSilcon-64x6/models/maze/README.md`.
 
 **NetSilcon-6x4-LGNs (experiment series):** Exp-01 rover obstacle avoidance (synthetic teacher, 4 sensors ->
 speed 4 classes + steer 5 classes), logic gate networks of width 180/360/720/1440 x 4 layers. Icarus 4,096
 vectors 0 mismatches for all; mutation test 5/5 per model caught; yosys synth_gowin core 0 FF, 0 BSRAM, 0 DSP;
-best 83.0 % both-correct (w1440), int8 MLP 4-6-6-6-6-9 baseline 87.2 %. No Gowin EDA build, no hardware run yet.
+best 83.0 % both-correct (w1440), int8 MLP 4-6-6-6-6-9 baseline 87.2 %. Board 30 Nov 2026: all 4 circuits on one
+Gowin EDA bitstream, 16,384 / 16,384 golden vectors bit-exact on the Tang Nano 20K.
 Details: `NetSilcon-6x4-LGNs/README.md`.
 
 **NetSilcon-NF4x4 (neuron fabric):** 16 neuron blocks x 4 int8 neurons, up to 8 source groups (32 inputs)

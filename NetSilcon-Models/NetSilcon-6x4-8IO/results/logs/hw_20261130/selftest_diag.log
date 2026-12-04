@@ -1,0 +1,14 @@
+===== diag self-test 30/11/2026  0:12:41.77 
+gw_sh exitcode 0 
+ Target Cable: Gowin USB Cable(FT2CH)/0/None/null@2.5MHz
+ Target Device: GW2AR-18C(0x0000081B)
+ Operation "SRAM Program" for device#1...
+Programming...: [#########################] 100%                 
+ User Code is: 0x00004D36
+ Status Code is: 0x00006020
+ Finished.
+ Cost 5.84 second(s)
+  
+[COM7 listened 25 s, 96 bytes] NetSilcon-6x4-8IO: FAIL err=0x0240 n=0x240 i=0x000 y=F1F80FFAE2FBF5FE e=0D9FEB28BFF2E318 c=5/4
+
+===== DONE 30/11/2026  0:13:31.17 

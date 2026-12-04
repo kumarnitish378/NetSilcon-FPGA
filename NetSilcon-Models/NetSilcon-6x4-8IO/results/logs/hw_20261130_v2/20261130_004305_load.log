@@ -1,0 +1,4 @@
+NetSilcon-6x4-8IO host, load on COM7, 2026-11-30 00:43:05
+Upload greenhouse (273 bytes + CRC): LOADED, CRC 57A7, loads 1, round trip 38 ms
+Running: uploaded model greenhouse (CRC 57A7), uploads since power-up: 1
+Log: results\logs\host\20261130_004305_load.log / .csv

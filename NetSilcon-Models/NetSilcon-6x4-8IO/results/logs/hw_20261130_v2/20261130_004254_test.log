@@ -1,0 +1,5 @@
+NetSilcon-6x4-8IO host, test on COM7, 2026-11-30 00:42:54
+Running: built-in model (motor_diag), uploads since power-up: 0
+Golden vectors: 576, mismatches 0, latency 26..26 clocks, round trip median 16.90 ms
+RESULT: PASS - chip matches the Python int8 model bit for bit
+Log: results\logs\host\20261130_004254_test.log / .csv

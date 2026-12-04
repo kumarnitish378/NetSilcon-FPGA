@@ -1,0 +1,17 @@
+Open-source build, GW2AR-LV18QN88C8/I7 (Tang Nano 20K), 2026-11-29
+yowasp-yosys 0.71.0.0.post1285 synth_gowin, yowasp-nextpnr-himbaechel-gowin 0.11.1.0.post826 --freq 27, apycula 0.32
+
+NetSilcon-6x4-8IO uart
+  LUT4 9863/20736  DFF 4501/15552  BSRAM 1/46  MULT9X9 64/96
+  nextpnr fmax: after placement 37.44 MHz, after routing 140.10 MHz (constraint 27 MHz)
+NetSilcon-6x4-8IO selftest
+  LUT4 4484/20736  DFF 1691/15552  BSRAM 8/46  MULT9X9 64/96
+  nextpnr fmax: after placement 35.36 MHz, after routing 31.88 MHz (constraint 27 MHz)
+NetSilcon-6x4 uart (same flow, for comparison)
+  LUT4 10351/20736  DFF 3346/15552  BSRAM 1/46  MULT9X9 72/96
+  nextpnr fmax: after placement 90.33 MHz, after routing 92.36 MHz (constraint 27 MHz)
+
+Note on timing: these nextpnr numbers are NOT a timing sign-off. The routed critical path of the
+8IO uart build is the loader address decode (7.1 ns) and contains no multiplier path, and the same
+flow reports 92 MHz for NetSilcon-6x4, where Gowin EDA reported 29.1 MHz. Gowin EDA is the reference
+for timing (not run yet for NetSilcon-6x4-8IO).

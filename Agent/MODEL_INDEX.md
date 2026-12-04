@@ -11,6 +11,13 @@ Every trained model in this repository. Parameters = weights + biases (the layer
 | Rover driver v2 (4 LiDAR corner sectors) | `models/rover/rover.json` | 295B | 576 | 91.5 % action agreement; HIL 9,600 decisions, 0 mismatches |
 | Rover driver v1 | `models/rover/rover_v1.json` | F5C2 | 576 | 95.5 % agreement; drives worse in closed loop than v2 |
 
+## NetSilcon-6x4-8IO (8 inputs, 8 outputs, 236 parameters, 273-byte image, CRC-16)
+
+| Application | File | CRC-16 | Golden vectors | Result |
+|---|---|---|---|---|
+| BLDC motor diagnosis, 8 classes, synthetic data (built into the bitstream) | `models/motor_diag/motor_diag.json` | 612F | 576 | 99.85 % int8 accuracy (float 99.90 %); Verilog 576 vectors bit-exact in 3 modes; **board 576/576 bit-exact** (30 Nov 2026) |
+| Greenhouse controller, 8 ON/OFF outputs, synthetic data | `models/greenhouse/greenhouse.json` | 57A7 | 576 | 90.96 % int8 per-output accuracy, all 8 right on 43.7 % (float 93.49 %); **board: uploaded with CRC check, 576/576 bit-exact** (30 Nov 2026) |
+
 ## NetSilcon-64x6 (16 inputs, 16 outputs, 22,928 parameters, 23,335-byte image, CRC-32)
 
 | Application | File | CRC-32 | Golden vectors | Result |

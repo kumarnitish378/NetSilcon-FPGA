@@ -1,0 +1,5 @@
+NetSilcon-6x4-8IO host, test on COM7, 2026-11-30 00:43:17
+Running: uploaded model motor_diag (CRC 612F), uploads since power-up: 2
+Golden vectors: 576, mismatches 0, latency 26..26 clocks, round trip median 16.90 ms
+RESULT: PASS - chip matches the Python int8 model bit for bit
+Log: results\logs\host\20261130_004317_test.log / .csv

@@ -125,6 +125,7 @@ tools/sync_website.py      copies model files into the website, prints every mod
 website/                   the NetSilcon website (git submodule, kumarnitish378/NetSilcon)
 NetSilcon-Models/
   NetSilcon-6x4/           4 → 6×4 → 2 engine
+  NetSilcon-6x4-8IO/       8 → 6×4 → 8 engine
   NetSilcon-64x6/          16 → 64×6 → 16 engine
 ```
 
@@ -157,6 +158,7 @@ bitstream**; uploading its file gives the chip a new job.
 
 ```
 NetSilcon-6x4/models/    motor_fault/   irrigation/   rover/ (v2 + v1)
+NetSilcon-6x4-8IO/models/ motor_diag/  greenhouse/
 NetSilcon-64x6/models/   rover/         synthetic/    stress/ (test models)
 ```
 

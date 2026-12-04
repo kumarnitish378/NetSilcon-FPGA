@@ -91,6 +91,16 @@ They include the three trained NetSilcon-6x4 models, which match their own golde
 8 layers, 32-input neurons, skip connections, two heads and recurrence. Mutation tests 10/10. yosys + nextpnr on
 GW2AR-18: LUT4 67 %, BSRAM 32/46, MULT9X9 64/96, timing passes at 27 MHz. Not run on the board yet.
 
+### NetSilcon-LM-0: a language model on the FPGA
+
+[NetSilcon-LM-0](NetSilcon-Models/NetSilcon-LM-0/) is a 27,834-parameter character-level language model.
+It reads the last 32 characters and predicts the next one: 256 → 64 → 64 → 64 → 42, built on the 64x6 datapath.
+The FPGA generates whole answers by itself over UART (`q: is the pump running?` → `a: status: running.`).
+Model v2 (2.9M chars of synthetic dialogue, quantization-aware training) answers 96.2 % of graded questions
+correctly, and 53.1 % when the wording was never seen in training. Measured in simulation: Verilog vs Python int8
+bit-exact on 802 vectors, a 392-character conversation identical, mutation tests 8/8, 510 clocks per character. Open-source P&R for GW2AR-18: BSRAM 33/46, MULT9X9 64/96, LUT4 33 %.
+Training data is synthetic pump dialogues. Not run on the board or built in Gowin EDA yet.
+
 ### Shared by all models
 
 - **Neuron math:** `acc = bias + Σ x·w` (int8 × int8), ReLU on hidden layers,
@@ -147,6 +157,7 @@ NetSilcon-Models/
   NetSilcon-64x6/          16 → 64×6 → 16 engine
   NetSilcon-6x4-LGNs/      experiment series: trained logic-gate circuits, no weights
   NetSilcon-NF4x4/         rewirable neuron fabric: 16 neuron blocks, architecture + model uploaded at run time
+  NetSilcon-LM-0/          character language model on the FPGA (32-char context -> next char)
 ```
 
 Every model folder is grouped the same way:

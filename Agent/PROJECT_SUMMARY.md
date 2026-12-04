@@ -27,6 +27,7 @@ NetSilcon-Models/
   NetSilcon-64x6/             16 -> 64x6 -> 16 engine
   NetSilcon-6x4-LGNs/         experiment series: logic gate networks (circuit is the model, no weights)
   NetSilcon-NF4x4/            rewirable neuron fabric (16 blocks x 4 neurons; wiring + weights uploaded)
+  NetSilcon-LM-0/             character language model (32-char context, 42 symbols) on the 64x6 datapath
 ```
 
 Every model folder has the same grouping (run all commands from inside the model folder):
@@ -127,6 +128,14 @@ wide32, skip, rnn, rnn3; corrupted upload refused; UART top 212/212; mutation 10
 MULT9X9 64/96, 85.8 MHz (nextpnr). 6x4 model latency 133 clocks (dedicated 6x4 engine: 15). Board (30 Nov 2026): Gowin EDA build needed
 cfg/glob/S as registers (59 -> 32 BSRAM), Fmax 43.12 MHz; nf_host testall 8/8 networks bit-exact, 2,728 vectors.
 
+**NetSilcon-LM-0:** char-level LM, 32-char context x 8-dim embedding -> 256 -> 64 -> 64 -> 64 -> 42, 27,834 params,
+model v2 CRC-32 8A7B9204, 2.9M chars synthetic pump dialogues, quantization-aware training. Answer grader:
+96.2 % trained wordings, 53.1 % held-out wordings (v1 CRC 59993775: 24.6 % / 11.5 %). Icarus: 802 vectors
+(42 logits + argmax) 0 mismatches; on-chip conversation 392/392 chars = Python; UART top 137/137 bytes;
+mutation 8/8; 510 clocks/char. yosys+nextpnr: LUT4 33 %, BSRAM 33/46, MULT9X9 64/96, 140 MHz.
+Board (30 Nov 2026, Gowin EDA build, Fmax 63.05 MHz, logic 32 %, BSRAM 17/46): `lm_chat.py --test`
+14/14 answers identical to Python, ~15 ms per answer incl. UART. Details: `NetSilcon-LM-0/README.md`.
+
 ## 7. How to verify (no board needed)
 
 ```bash
@@ -153,6 +162,7 @@ python python/rover_sim/rover64.py --hil COM7 --unstick --runs 2
 
 ## 9. Plans
 
+- LM track: LM-0 on hardware, then LM-1 (command -> action + reply), LM-2 (sensor values as inputs).
 - Next: model storage in flash, SPI, supervisor and safety stop in FPGA logic, real sensors,
   STM32 measurement, faster clock with the PLL, more FPGA boards (when funded).
 - Working goal of the author: 2 new network architectures per month and 1 new trained model per

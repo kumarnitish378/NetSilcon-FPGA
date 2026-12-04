@@ -1,0 +1,45 @@
+NetSilcon-LM-0 chat, port COM7, model CRC-32 8A7B9204
+NOTE: the context lives on the board. Reprogram the board before --test so it starts blank.
+q: hello.
+   board : a: ok, starting the pump.
+   python: a: ok, starting the pump.   MATCH   18 ms
+q: is the pump running?
+   board : a: no, the pump is stopped.
+   python: a: no, the pump is stopped.   MATCH   16 ms
+q: what is the pressure?
+   board : a: it is 1 bar now.
+   python: a: it is 1 bar now.   MATCH   15 ms
+q: flow rate?
+   board : a: flow: 10 litres per minute.
+   python: a: flow: 10 litres per minute.   MATCH   16 ms
+q: how full is the tank?
+   board : a: tank level: 6 percent.
+   python: a: tank level: 6 percent.   MATCH   15 ms
+q: motor temp?
+   board : a: the motor is at 20 degrees.
+   python: a: the motor is at 20 degrees.   MATCH   15 ms
+q: start the pump.
+   board : a: ok, starting the pump.
+   python: a: ok, starting the pump.   MATCH   15 ms
+q: stop the pump.
+   board : a: ok, stopping the pump.
+   python: a: ok, stopping the pump.   MATCH   16 ms
+q: any faults?
+   board : a: all is ok.
+   python: a: all is ok.   MATCH   14 ms
+q: next run?
+   board : a: i run at 8:00 every day.
+   python: a: i run at 8:00 every day.   MATCH   16 ms
+q: what can you do?
+   board : a: i run at 8:00 every day.
+   python: a: i run at 8:00 every day.   MATCH   15 ms
+q: who are you?
+   board : a: i ran for 1 hours today.
+   python: a: i ran for 1 hours today.   MATCH   15 ms
+q: run time today?
+   board : a: i ran for 1 hours today.
+   python: a: i ran for 1 hours today.   MATCH   15 ms
+q: is the pump working?
+   board : a: status: running.
+   python: a: status: running.   MATCH   16 ms
+RESULT hardware chat: 14/14 answers identical to the Python int8 model

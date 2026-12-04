@@ -1,0 +1,15 @@
+question,board_answer,python_answer,match,seconds
+hello.,"a: ok, starting the pump.","a: ok, starting the pump.",1,0.0182
+is the pump running?,"a: no, the pump is stopped.","a: no, the pump is stopped.",1,0.0156
+what is the pressure?,a: it is 1 bar now.,a: it is 1 bar now.,1,0.0154
+flow rate?,a: flow: 10 litres per minute.,a: flow: 10 litres per minute.,1,0.0160
+how full is the tank?,a: tank level: 6 percent.,a: tank level: 6 percent.,1,0.0153
+motor temp?,a: the motor is at 20 degrees.,a: the motor is at 20 degrees.,1,0.0148
+start the pump.,"a: ok, starting the pump.","a: ok, starting the pump.",1,0.0154
+stop the pump.,"a: ok, stopping the pump.","a: ok, stopping the pump.",1,0.0160
+any faults?,a: all is ok.,a: all is ok.,1,0.0145
+next run?,a: i run at 8:00 every day.,a: i run at 8:00 every day.,1,0.0164
+what can you do?,a: i run at 8:00 every day.,a: i run at 8:00 every day.,1,0.0152
+who are you?,a: i ran for 1 hours today.,a: i ran for 1 hours today.,1,0.0155
+run time today?,a: i ran for 1 hours today.,a: i ran for 1 hours today.,1,0.0153
+is the pump working?,a: status: running.,a: status: running.,1,0.0155

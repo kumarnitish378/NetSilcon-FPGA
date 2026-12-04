@@ -57,4 +57,11 @@ Every network is an uploaded image (wiring + weights) for the same bitstream.
 On the board (30 Nov 2026, Gowin EDA build): all 8 networks uploaded and bit-exact, 2,728 vectors, 0 mismatches
 (`results/logs/hw_testall_20261130_001026.log`).
 
+## NetSilcon-LM-0 (character language model: 32-char context -> next char, 42 symbols, 27,834 parameters)
+
+| Application | File | CRC-32 | Golden vectors | Result |
+|---|---|---|---|---|
+| Pump controller dialogue v2 (synthetic corpus, QAT) | `models/pump/pump.json` (built into the bitstream) | 8A7B9204 | 802 contexts + 14-question chat + UART test | Answer grader 96.2 % (trained wordings), 53.1 % (held-out wordings); Verilog 802/802 bit-exact, chat 392/392 chars, UART 137/137 bytes; **board (30 Nov 2026): 14/14 answers identical to Python** |
+| Pump controller dialogue v1 (replaced) | `models/pump/pump_v1.json` | 59993775 | - | Answer grader 24.6 % / 11.5 %; kept for comparison |
+
 Each model folder's `README.md` has inputs, outputs, training method and full results.

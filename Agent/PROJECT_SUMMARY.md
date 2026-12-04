@@ -26,6 +26,7 @@ NetSilcon-Models/
   NetSilcon-6x4-8IO/          8 -> 6x4 -> 8 engine (6x4 with 8 inputs and 8 outputs; runs on the board)
   NetSilcon-64x6/             16 -> 64x6 -> 16 engine
   NetSilcon-6x4-LGNs/         experiment series: logic gate networks (circuit is the model, no weights)
+  NetSilcon-NF4x4/            rewirable neuron fabric (16 blocks x 4 neurons; wiring + weights uploaded)
 ```
 
 Every model folder has the same grouping (run all commands from inside the model folder):
@@ -117,6 +118,14 @@ speed 4 classes + steer 5 classes), logic gate networks of width 180/360/720/144
 vectors 0 mismatches for all; mutation test 5/5 per model caught; yosys synth_gowin core 0 FF, 0 BSRAM, 0 DSP;
 best 83.0 % both-correct (w1440), int8 MLP 4-6-6-6-6-9 baseline 87.2 %. No Gowin EDA build, no hardware run yet.
 Details: `NetSilcon-6x4-LGNs/README.md`.
+
+**NetSilcon-NF4x4 (neuron fabric):** 16 neuron blocks x 4 int8 neurons, up to 8 source groups (32 inputs)
+per block, 8 waves, recurrence via commit-at-wave-end; image 2,308 B + CRC-32, double-banked. One build ran
+8 networks bit-exact (3,088 vectors): motor_fault/irrigation/rover (also = their 6x4 golden vectors), deep8,
+wide32, skip, rnn, rnn3; corrupted upload refused; UART top 212/212; mutation 10/10. Routing through memory
+(per-block source RAM copies) and one shared requantizer brought LUT4 from 159 % to 67 %. BSRAM 32/46,
+MULT9X9 64/96, 85.8 MHz (nextpnr). 6x4 model latency 133 clocks (dedicated 6x4 engine: 15). Board (30 Nov 2026): Gowin EDA build needed
+cfg/glob/S as registers (59 -> 32 BSRAM), Fmax 43.12 MHz; nf_host testall 8/8 networks bit-exact, 2,728 vectors.
 
 ## 7. How to verify (no board needed)
 

@@ -1,0 +1,9 @@
+model,crc32,upload_status,upload_s,vectors,mismatches,latency_clocks_min,latency_clocks_max,seconds_per_inference
+deep8,8D402311,0,0.214,200,0,158,158,0.01700
+irrigation,2804EF04,0,0.215,576,0,133,133,0.01700
+motor_fault,C4F2D5C7,0,0.215,576,0,133,133,0.01700
+rnn3,05CE862D,0,0.215,200,0,75,75,0.01700
+rnn,C511D52F,0,0.215,200,0,60,60,0.01700
+rover,68C06D64,0,0.215,576,0,133,133,0.01700
+skip,CF6334DD,0,0.215,200,0,119,119,0.01700
+wide32,5CCD0C1A,0,0.214,200,0,147,147,0.01700

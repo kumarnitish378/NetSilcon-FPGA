@@ -82,6 +82,15 @@ Python vs Verilog bit-exact on 4,096 vectors, core uses **0 registers, 0 BSRAM, 
 best accuracy 83.0 % both outputs correct vs 87.2 % for the int8 weights MLP of the same shape on the same data.
 Simulation and open-source synthesis only; not run on the board or in Gowin EDA yet.
 
+### NetSilcon-NF4x4: a rewirable neuron fabric
+
+[NetSilcon-NF4x4](NetSilcon-Models/NetSilcon-NF4x4/) is like an FPGA whose blocks are neurons: 16 neuron blocks
+(4 int8 neurons each) with programmable routing. One uploaded image (2,312 bytes) sets the **wiring and the
+weights** at run time. Measured in simulation: one Verilog build ran 8 different networks bit-exact (3,088 vectors).
+They include the three trained NetSilcon-6x4 models, which match their own golden vectors, plus networks with
+8 layers, 32-input neurons, skip connections, two heads and recurrence. Mutation tests 10/10. yosys + nextpnr on
+GW2AR-18: LUT4 67 %, BSRAM 32/46, MULT9X9 64/96, timing passes at 27 MHz. Not run on the board yet.
+
 ### Shared by all models
 
 - **Neuron math:** `acc = bias + Σ x·w` (int8 × int8), ReLU on hidden layers,
@@ -137,6 +146,7 @@ NetSilcon-Models/
   NetSilcon-6x4-8IO/       8 → 6×4 → 8 engine
   NetSilcon-64x6/          16 → 64×6 → 16 engine
   NetSilcon-6x4-LGNs/      experiment series: trained logic-gate circuits, no weights
+  NetSilcon-NF4x4/         rewirable neuron fabric: 16 neuron blocks, architecture + model uploaded at run time
 ```
 
 Every model folder is grouped the same way:

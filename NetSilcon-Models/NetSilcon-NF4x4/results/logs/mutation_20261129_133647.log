@@ -1,0 +1,11 @@
+  [rounding constant removed] caught: RESULT fabric uploads=9 vectors=480 mismatches=467 latency=60..158 clocks FAIL
+  [ReLU flag ignored] caught: RESULT fabric uploads=9 vectors=480 mismatches=480 latency=60..158 clocks FAIL
+  [wave select ignored] caught: RESULT fabric uploads=9 vectors=480 mismatches=156 latency=76..382 clocks FAIL
+  [source group index wrong] caught: RESULT fabric uploads=9 vectors=480 mismatches=480 latency=60..158 clocks FAIL
+  [input lanes reversed] caught: RESULT fabric uploads=9 vectors=480 mismatches=480 latency=60..158 clocks FAIL
+  [bias high byte dropped] caught: RESULT fabric uploads=9 vectors=480 mismatches=480 latency=60..158 clocks FAIL
+  [output groups swapped] caught: RESULT fabric uploads=9 vectors=480 mismatches=480 latency=60..158 clocks FAIL
+  [commit outputs of every block] caught: RESULT fabric uploads=9 vectors=480 mismatches=63 latency=176..638 clocks FAIL
+  [CRC check disabled] caught: RESULT fabric uploads=9 vectors=480 mismatches=41 latency=60..158 clocks FAIL
+  [loader writes the active bank] caught: RESULT fabric uploads=9 vectors=480 mismatches=440 latency=31..148 clocks FAIL
+MUTATION: 10 / 10 mutants caught

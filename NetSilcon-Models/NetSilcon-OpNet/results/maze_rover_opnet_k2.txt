@@ -1,0 +1,9 @@
+LiDAR equation (rover_opnet_k2) in the NetSilcon-64x6 maze test: 80 test mazes (seeds 1000+), same simulator,
+supervisor and safety stop as python/maze_sim/eval_maze.py in NetSilcon-64x6. Reference (64x6 README): maze model 72/80 exits
+0 crashes, rover model 38/80 exits 1 crash. The equation was trained for obstacle avoidance, not for mazes.
+
+4x4 1.6 m: exit 14/20, crashes 2, cells 79.7 % (77 s)
+6x6 1.6 m: exit 10/20, crashes 2, cells 60.6 % (183 s)
+8x8 1.6 m: exit 8/20, crashes 1, cells 51.2 % (381 s)
+6x6 1.2 m: exit 0/20, crashes 1, cells 17.2 % (331 s)
+TOTAL: exit 32/80, crashes 6

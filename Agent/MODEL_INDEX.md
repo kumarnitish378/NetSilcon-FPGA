@@ -37,4 +37,6 @@ turned into a fixed Verilog datapath by `python/gen_verilog.py`; no weight memor
 
 With full constants both equations needed 174 % of the logic; the short-constant pair fits together on the Tang Nano 20K: 37 % logic, 14.5/24 DSP, no BSRAM, 13.6 MHz single pass (3 Dec 2026).
 
+**Loadable engine (4 Dec 2026, `fpga/engine/`):** one fixed bitstream runs either equation as a program uploaded over the UART (`python/engine_compile.py`). drive_opnet_k2 = 43 instructions, 516 bytes, CRC-32 82AEFE6E; rover_opnet_k2 = 68 instructions, 816 bytes, CRC-32 9D20D489; full-constant models are refused. Gowin 13 % logic, 8/46 BSRAM, 3/24 DSP, Fmax 44.0 MHz. Board: 7,500 vectors and 9,082 driving decisions, 0 mismatches; 9.5 µs / 15.0 µs per inference; damaged upload refused; program swapped between slots without reflashing.
+
 Each model folder's `README.md` has inputs, outputs, training method and full results.

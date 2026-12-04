@@ -110,7 +110,9 @@ Both: Icarus 21,000 vectors bit-exact, mutation tests caught. Board (drive equat
 4,319 hardware-in-the-loop driving decisions, 0 mismatches; Gowin 33 % logic, 24/24 DSP, Fmax 6.48 MHz single
 pass (the top waits 16 clocks). With full constants both equations need 174 % of the logic; with constants of at most 2 powers of two
 (short_constants.py) both fit: 37 % logic, 14.5/24 DSP, and both ran on the board (6,000 vectors, 9,082 driving
-decisions, 0 mismatches). Details: `NetSilcon-OpNet/README.md`.
+decisions, 0 mismatches). Loadable engine (4 Dec 2026): one fixed bitstream runs either equation as an uploaded
+program (43 / 68 instructions, CRC-checked); 13 % logic, 3 DSP, Fmax 44.0 MHz; board 7,500 vectors and 9,082 driving
+decisions, 0 mismatches. Details: `NetSilcon-OpNet/README.md`.
 
 ## 7. How to verify (no board needed)
 

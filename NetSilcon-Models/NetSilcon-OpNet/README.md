@@ -113,6 +113,47 @@ that extra steering activity would need checking against the actuator's limits.
 | Board drives the waypoint rover | 6 missions, all finished, 4,282 decisions, 0 mismatches, identical to Python |
 | Board drives the LiDAR rover | 4 worlds × 60 s, 0 crashes, 4,800 decisions, 0 mismatches, identical to Python (supervisor and safety stop on the PC) |
 
+## Loadable equation engine: one bitstream, equations uploaded (`fpga/engine/`, 4 Dec 2026)
+
+Until now a new equation meant new Verilog and a new bitstream. The engine is fixed hardware that
+**runs an equation as a small program** uploaded over the UART, so it keeps NetSilcon's idea: fixed
+chip, uploadable model. `python/engine_compile.py` turns a short-constant equation into instructions;
+the engine executes them one by one with the same integer maths, so results stay bit-exact.
+
+- 96-bit instruction: op (ADD, MUL, MIN, MAX, ACCSET, ACCADD, EMIT, END), destination, two operands.
+  Each operand is `source × (±2^p1 ± 2^p2) + C` (or a constant), which is why only short-constant
+  models compile. A full-constant model is refused with a clear message.
+- 4 program slots × 256 instructions in block RAM, 256 × 18-bit value RAM, 6 clocks per instruction.
+- Upload carries a CRC-32; a damaged upload leaves the slot invalid and runs on it are refused.
+
+| Program | Instructions | Bytes | CRC-32 | Emulator vs integer model |
+|---|---|---|---|---|
+| `drive_opnet_k2.json` | 43 | 516 | 82AEFE6E | 21,000 vectors, 0 mismatches |
+| `rover_opnet_k2.json` | 68 | 816 | 9D20D489 | 21,000 vectors, 0 mismatches |
+
+| Check | Result |
+|---|---|
+| Icarus, board top over the UART | 320 runs, both programs uploaded at run time, damaged upload refused: PASS |
+| Mutation test (`fpga/scripts/engine_mutation_test.sh`) | 9 / 9 faults caught |
+| Gowin (`docs/gowin_reports/opengine*`) | 2,571 / 20,736 logic (13 %), 886 registers, 8 / 46 BSRAM, 3 / 24 DSP |
+| Timing | **44.0 MHz**, meets the 27 MHz clock with no negative slack (hard-wired pair: 13.6 MHz, multi-clock) |
+| Gowin power estimate | 161.9 mW total (122.8 mW static, 39.1 mW dynamic), estimate, not measured |
+| One inference on the board | drive 256 clocks = 9.5 µs, LiDAR 406 clocks = 15.0 µs at 27 MHz |
+
+### On the Tang Nano 20K (`results/logs/20261204_085805_engine_all.log`)
+
+| Check | Result |
+|---|---|
+| Upload | drive → slot 0 (0.06 s), LiDAR → slot 1 (0.09 s), CRC matched; damaged upload → status 1, run refused |
+| Vectors over USB | drive 3,000, LiDAR 3,000: 0 mismatches |
+| Board drives the waypoint rover | 6 missions finished, 4,282 decisions, 0 mismatches, identical to Python |
+| Board drives the LiDAR rover | 4 worlds × 60 s, 0 crashes, 4,800 decisions, 0 mismatches |
+| Swap without reflashing | LiDAR program loaded into slot 0, 1,500 vectors, 0 mismatches |
+
+The trade: the hard-wired pair computes in one long pass with many parallel multipliers (37 % logic);
+the engine uses 13 % logic and 3 DSP, but runs instructions in sequence (9.5–15 µs instead of < 1 µs).
+Either is far faster than the 17 ms USB round trip of this test.
+
 ## How it was trained (`python/opnet.py`, `fit_equation`)
 
 1. **Soft.** Every choice (op, source a, source b) is a softmax mix. The temperature falls from 1 to
@@ -193,6 +234,8 @@ Two Gowin lessons from this build: wires named `n<number>` clash with Gowin's ow
 | `models/drive/drive_64x6.json` | the comparison network (runs on the NetSilcon-64x6 bitstream; signed inputs split into x+, x−) |
 | `models/rover/rover_opnet.json` | the LiDAR equation |
 | `fpga/gen/*.v`, `fpga/board/`, `fpga/tb/`, `fpga/scripts/` | generated Verilog, board top, testbenches, scripts |
+| `python/engine_compile.py`, `engine_host.py`, `make_engine_tb.py` | equation → engine program compiler and emulator, PC host tool, testbench generator |
+| `fpga/engine/` | loadable engine core, UART top, Gowin script |
 
 ## Rebuild and check
 
@@ -207,14 +250,23 @@ bash fpga/scripts/mutation_test.sh models/drive/drive_opnet.json
 bash fpga/scripts/run_sim_top.sh                                  # board top over the UART
 # board (Windows): gw_sh fpga/board/gowin_opnet.tcl, program impl/pnr/opnet.fs, then
 python python/opnet_host.py COM7 all                              # info, 3,000 vectors, 6 rover missions
+
+# loadable engine
+python3 python/engine_compile.py models/drive/drive_opnet_k2.json models/rover/rover_opnet_k2.json
+bash fpga/scripts/run_engine_sim.sh                               # 320 runs over the UART
+bash fpga/scripts/engine_mutation_test.sh                         # 9 faults
+# board (Windows): gw_sh fpga/engine/gowin_opengine.tcl, program opengine.fs, then
+python python/engine_host.py COM7 all                             # upload, vectors, both rovers, reload
 ```
 
 ## Limits
 
-- The board run is hardware-in-the-loop with a simulated rover; no real rover yet. The LiDAR
-  equation has not run on the board.
+- The board runs are hardware-in-the-loop with a simulated rover; no real rover yet. Only the
+  short-constant LiDAR equation has run on the board (the full-constant one does not fit).
 - The drive equation is readable line by line, but it is **not the expert's formula**. Training
   found its own approximation: 11 products of shifted inputs instead of L1 geometry and a PI law.
 - Both equations need the rover's control loop around them. The integral of the speed error
   (drive) and the supervisor and safety stop (LiDAR) are computed outside the equation.
-- A new job means a new equation, so new Verilog and a new bitstream, like the logic gate networks.
+- With the hard-wired designs a new job needs a new bitstream. The loadable engine removes that, but
+  only for short-constant equations of up to 256 instructions and 16 inputs, 4 outputs.
+- The engine power figure is Gowin's estimate; nothing was measured.

@@ -1,0 +1,5 @@
+Gowin timing + power report, NetSilcon-OpNet loadable engine (tangnano20k_opengine), GW2AR-18C, built 2026-12-04
+
+Max Frequency Summary: NO. Clock Name Constraint Actual Fmax Logic Level Entity 1 clk 27.000(MHz) 44.009(MHz) 20 TOP Total Negative Slack Summary: Clock Name Analysis Type Endpoints TNS Number of Endpoints clk Setup 0.000 0 clk Hold 0.000 0
+
+Total Power (mW) 161.879 Quiescent Power (mW) 122.800 Dynamic Power (mW) 39.079 Thermal Information: Junc

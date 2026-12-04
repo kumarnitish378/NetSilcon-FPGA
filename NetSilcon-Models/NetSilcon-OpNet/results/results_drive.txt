@@ -1,0 +1,37 @@
+Test drives, seeds 900000+ (never used in training). Sensor noise 1x unless stated.
+
+50 random missions
+  driver                         done  cross-track mean     max  speed err    time
+  expert (L1 + speed PI)        50/50           0.462 m   4.78     0.440   37.6s
+  equation (22 nodes, int)      50/50           0.516 m   4.67     0.451   37.5s
+  64x6 network (int8)           50/50           0.463 m   5.01     0.440   37.6s
+
+50 random, 300 kg (full payload)
+  driver                         done  cross-track mean     max  speed err    time
+  expert (L1 + speed PI)        50/50           0.425 m   5.23     0.533   42.6s
+  equation (22 nodes, int)      50/50           0.458 m   4.89     0.545   42.7s
+  64x6 network (int8)           49/50           0.471 m   5.54     0.552   43.9s
+
+50 random, steep slopes +-12 %
+  driver                         done  cross-track mean     max  speed err    time
+  expert (L1 + speed PI)        50/50           0.411 m   5.24     0.411   42.3s
+  equation (22 nodes, int)      50/50           0.475 m   4.95     0.418   42.3s
+  64x6 network (int8)           50/50           0.416 m   5.20     0.412   42.3s
+
+50 random, 3x sensor noise
+  driver                         done  cross-track mean     max  speed err    time
+  expert (L1 + speed PI)        50/50           0.445 m   4.88     0.428   41.0s
+  equation (22 nodes, int)      50/50           0.500 m   4.28     0.439   41.0s
+  64x6 network (int8)           50/50           0.444 m   4.88     0.433   41.0s
+
+square 30 m, 10 starts
+  driver                         done  cross-track mean     max  speed err    time
+  expert (L1 + speed PI)        10/10           0.592 m   2.53     0.264   30.8s
+  equation (22 nodes, int)      10/10           0.555 m   2.39     0.269   30.8s
+  64x6 network (int8)           10/10           0.588 m   2.57     0.265   30.8s
+
+zigzag, 10 starts
+  driver                         done  cross-track mean     max  speed err    time
+  expert (L1 + speed PI)        10/10           0.902 m   2.63     0.383   24.8s
+  equation (22 nodes, int)      10/10           0.882 m   2.69     0.380   25.1s
+  64x6 network (int8)           10/10           0.894 m   2.67     0.378   24.9s

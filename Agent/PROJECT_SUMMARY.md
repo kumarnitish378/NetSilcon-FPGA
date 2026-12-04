@@ -28,6 +28,7 @@ NetSilcon-Models/
   NetSilcon-6x4-LGNs/         experiment series: logic gate networks (circuit is the model, no weights)
   NetSilcon-NF4x4/            rewirable neuron fabric (16 blocks x 4 neurons; wiring + weights uploaded)
   NetSilcon-LM-0/             character language model (32-char context, 42 symbols) on the 64x6 datapath
+  NetSilcon-OpNet/            experiment series: operator networks (a learned equation is the model, no weights)
 ```
 
 Every model folder has the same grouping (run all commands from inside the model folder):
@@ -135,6 +136,18 @@ model v2 CRC-32 8A7B9204, 2.9M chars synthetic pump dialogues, quantization-awar
 mutation 8/8; 510 clocks/char. yosys+nextpnr: LUT4 33 %, BSRAM 33/46, MULT9X9 64/96, 140 MHz.
 Board (30 Nov 2026, Gowin EDA build, Fmax 63.05 MHz, logic 32 %, BSRAM 17/46): `lm_chat.py --test`
 14/14 answers identical to Python, ~15 ms per answer incl. UART. Details: `NetSilcon-LM-0/README.md`.
+
+**NetSilcon-OpNet (experiment series, 3 Dec 2026):** every node learns its maths operation (add, mul, min,
+max), its two sources and 4 constants; outputs are short pruned sums. Waypoint driving: a 22-node equation
+finished all 220 unseen test missions, cross-track 0.516 m vs expert 0.462 m and the 22,928-parameter 64x6
+network 0.463 m. LiDAR rover task: 39-node equation, 33.4 % agreement, 6/80 crashes (64x6: 89.8 %, 0/80).
+Both: Icarus 21,000 vectors bit-exact, mutation tests caught. Board (drive equation only): 3,000 vectors and
+4,319 hardware-in-the-loop driving decisions, 0 mismatches; Gowin 33 % logic, 24/24 DSP, Fmax 6.48 MHz single
+pass (the top waits 16 clocks). With full constants both equations need 174 % of the logic; with constants of at most 2 powers of two
+(short_constants.py) both fit: 37 % logic, 14.5/24 DSP, and both ran on the board (6,000 vectors, 9,082 driving
+decisions, 0 mismatches). Loadable engine (4 Dec 2026): one fixed bitstream runs either equation as an uploaded
+program (43 / 68 instructions, CRC-checked); 13 % logic, 3 DSP, Fmax 44.0 MHz; board 7,500 vectors and 9,082 driving
+decisions, 0 mismatches. Details: `NetSilcon-OpNet/README.md`.
 
 ## 7. How to verify (no board needed)
 

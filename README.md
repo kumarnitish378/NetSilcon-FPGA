@@ -101,6 +101,15 @@ correctly, and 53.1 % when the wording was never seen in training. Measured in s
 bit-exact on 802 vectors, a 392-character conversation identical, mutation tests 8/8, 510 clocks per character. Open-source P&R for GW2AR-18: BSRAM 33/46, MULT9X9 64/96, LUT4 33 %.
 Training data is synthetic pump dialogues. Not run on the board or built in Gowin EDA yet.
 
+### Experimental series: NetSilcon-OpNet
+
+[NetSilcon-OpNet](NetSilcon-Models/NetSilcon-OpNet/) learns an **equation** instead of a weight matrix: every
+node learns which maths operation it is (add, multiply, min, max), which two signals feed it and four
+constants. A 22-node equation drives a simulated rover through waypoints about as well as an
+ArduPilot-Rover-style controller and a 22,928-parameter network; on LiDAR obstacle avoidance a short equation
+is clearly worse than the network. The drive equation runs on the Tang Nano 20K, bit-exact (3,000 vectors and
+4,319 hardware-in-the-loop driving decisions, 0 mismatches).
+
 ### Shared by all models
 
 - **Neuron math:** `acc = bias + Σ x·w` (int8 × int8), ReLU on hidden layers,
@@ -158,6 +167,7 @@ NetSilcon-Models/
   NetSilcon-6x4-LGNs/      experiment series: trained logic-gate circuits, no weights
   NetSilcon-NF4x4/         rewirable neuron fabric: 16 neuron blocks, architecture + model uploaded at run time
   NetSilcon-LM-0/          character language model on the FPGA (32-char context -> next char)
+  NetSilcon-OpNet/         experiment series: learned equations (operator networks)
 ```
 
 Every model folder is grouped the same way:

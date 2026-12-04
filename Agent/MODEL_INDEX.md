@@ -64,4 +64,22 @@ On the board (30 Nov 2026, Gowin EDA build): all 8 networks uploaded and bit-exa
 | Pump controller dialogue v2 (synthetic corpus, QAT) | `models/pump/pump.json` (built into the bitstream) | 8A7B9204 | 802 contexts + 14-question chat + UART test | Answer grader 96.2 % (trained wordings), 53.1 % (held-out wordings); Verilog 802/802 bit-exact, chat 392/392 chars, UART 137/137 bytes; **board (30 Nov 2026): 14/14 answers identical to Python** |
 | Pump controller dialogue v1 (replaced) | `models/pump/pump_v1.json` | 59993775 | - | Answer grader 24.6 % / 11.5 %; kept for comparison |
 
+## NetSilcon-OpNet (experiment series: operator networks, a learned equation instead of weights)
+
+Each model is a frozen equation (`models/<app>/<name>.json`: program, constants, 1,000 golden vectors)
+turned into a fixed Verilog datapath by `python/gen_verilog.py`; no weight memory, no model upload.
+
+| Application | File | Nodes | Golden vectors | Result |
+|---|---|---|---|---|
+| Waypoint driving (6 inputs -> steer, throttle), ArduPilot-Rover-style expert | `models/drive/drive_opnet.json` | 22 (+16 output terms) | 1000 | 220 unseen test missions: finished all (64x6 network 219/220); cross-track 0.516 m vs expert 0.462 m, 64x6 0.463 m (50 random); Icarus 21,000 vectors bit-exact; mutation 6/6. Board 3 Dec 2026: 3,000 vectors + 4,319 rover-driving decisions, 0 mismatches; Gowin 33 % logic, 24/24 DSP, no BSRAM |
+| Waypoint driving, comparison network (64x6 shape, inputs split +/-) | `models/drive/drive_64x6.json` | 22,928 params | 1000 | see above; CRC-32 73A73FF5 |
+| LiDAR obstacle avoidance (the 64x6 rover task) | `models/rover/rover_opnet.json` | 39 (+24 output terms) | 1000 | 33.4 % action agreement (64x6: 89.8 %); 6/80 crashes, 33.0 m (64x6: 0/80, 46.9 m); 40 unseen worlds 0 crashes 31.3 m (64x6 37.9 m); Icarus 21,000 vectors bit-exact |
+
+| Waypoint driving, short constants (≤ 2 powers of two each) | `models/drive/drive_opnet_k2.json` | 22 (+16) | 1000 | 220/220 test missions, cross-track 0.181 m (stiffer: 57 % more steering activity than the expert); board 3,000 vectors + 4,282 driving decisions, 0 mismatches |
+| LiDAR obstacle avoidance, short constants | `models/rover/rover_opnet_k2.json` | 39 (+24) | 1000 | 0/80 crashes, 33.0 m; 40 unseen 0 crashes 30.5 m; board 3,000 vectors + 4,800 driving decisions, 0 mismatches |
+
+With full constants both equations needed 174 % of the logic; the short-constant pair fits together on the Tang Nano 20K: 37 % logic, 14.5/24 DSP, no BSRAM, 13.6 MHz single pass (3 Dec 2026).
+
+**Loadable engine (4 Dec 2026, `fpga/engine/`):** one fixed bitstream runs either equation as a program uploaded over the UART (`python/engine_compile.py`). drive_opnet_k2 = 43 instructions, 516 bytes, CRC-32 82AEFE6E; rover_opnet_k2 = 68 instructions, 816 bytes, CRC-32 9D20D489; full-constant models are refused. Gowin 13 % logic, 8/46 BSRAM, 3/24 DSP, Fmax 44.0 MHz. Board: 7,500 vectors and 9,082 driving decisions, 0 mismatches; 9.5 µs / 15.0 µs per inference; damaged upload refused; program swapped between slots without reflashing.
+
 Each model folder's `README.md` has inputs, outputs, training method and full results.

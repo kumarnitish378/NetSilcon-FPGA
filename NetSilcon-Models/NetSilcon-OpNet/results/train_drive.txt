@@ -1,0 +1,60 @@
+expert drives: 300 random training missions, 240242 samples
+[round 0] operator network [32, 32, 16], 6 restarts
+  restart 602 (learned wiring): steer MAE 0.039  thr MAE 0.011  live nodes 16  drive score 0.712 (lower is better)
+  restart 603 (random wiring): steer MAE 0.026  thr MAE 0.015  live nodes 31  drive score 0.859 (lower is better)
+  restart 600 (learned wiring): steer MAE 0.023  thr MAE 0.079  live nodes 25  drive score 0.868 (lower is better)
+  restart 605 (random wiring): steer MAE 0.026  thr MAE 0.081  live nodes 27  drive score 0.941 (lower is better)
+  restart 604 (learned wiring): steer MAE 0.021  thr MAE 0.014  live nodes 22  drive score 1.060 (lower is better)
+  restart 601 (random wiring): steer MAE 0.027  thr MAE 0.092  live nodes 25  drive score 11.032 (lower is better)
+  picked restart 602: 16 live nodes {'add': 7, 'mul': 4, 'min': 2, 'max': 3}
+[round 0] NetSilcon-64x6 network
+  64x6 int8 network: steer MAE 0.009  thr MAE 0.016  shifts [7, 6, 7, 7, 7, 7, 6]
+DAgger round 1 (expert share 0.50): +118217 (equation drives) +126098 (64x6 drives) -> 484557 samples
+[round 1] operator network [32, 32, 16], 6 restarts
+  restart 600 (learned wiring): steer MAE 0.016  thr MAE 0.011  live nodes 23  drive score 0.741 (lower is better)
+  restart 605 (random wiring): steer MAE 0.025  thr MAE 0.013  live nodes 31  drive score 0.760 (lower is better)
+  restart 601 (random wiring): steer MAE 0.024  thr MAE 0.009  live nodes 36  drive score 0.843 (lower is better)
+  restart 604 (learned wiring): steer MAE 0.019  thr MAE 0.011  live nodes 23  drive score 0.900 (lower is better)
+  restart 602 (learned wiring): steer MAE 0.014  thr MAE 0.018  live nodes 24  drive score 0.966 (lower is better)
+  restart 603 (random wiring): steer MAE 0.023  thr MAE 0.015  live nodes 34  drive score 0.987 (lower is better)
+  picked restart 600: 23 live nodes {'add': 4, 'mul': 10, 'min': 6, 'max': 3}
+[round 1] NetSilcon-64x6 network
+  64x6 int8 network: steer MAE 0.009  thr MAE 0.014  shifts [6, 6, 7, 6, 7, 6, 5]
+DAgger round 2 (expert share 0.25): +121892 (equation drives) +116973 (64x6 drives) -> 723422 samples
+[round 2] operator network [32, 32, 16], 6 restarts
+  restart 604 (learned wiring): steer MAE 0.016  thr MAE 0.014  live nodes 22  drive score 0.645 (lower is better)
+  restart 600 (learned wiring): steer MAE 0.012  thr MAE 0.011  live nodes 35  drive score 0.765 (lower is better)
+  restart 603 (random wiring): steer MAE 0.011  thr MAE 0.016  live nodes 36  drive score 0.890 (lower is better)
+  restart 605 (random wiring): steer MAE 0.023  thr MAE 0.012  live nodes 35  drive score 0.976 (lower is better)
+  restart 601 (random wiring): steer MAE 0.025  thr MAE 0.010  live nodes 31  drive score 1.053 (lower is better)
+  restart 602 (learned wiring): steer MAE 0.012  thr MAE 0.085  live nodes 24  drive score 1.068 (lower is better)
+  picked restart 604: 22 live nodes {'add': 6, 'mul': 11, 'min': 4, 'max': 1}
+[round 2] NetSilcon-64x6 network
+  64x6 int8 network: steer MAE 0.009  thr MAE 0.017  shifts [6, 7, 6, 6, 5, 7, 5]
+final equation, integer maths vs expert: steer MAE 0.016  thr MAE 0.014
+saved models/drive/drive_opnet.json and models/drive/drive_64x6.json (3433 s)
+equation:
+n8 = (5.838*e - 0.048) * (-2.967*v + 1.442)
+n11 = (-1.338*verr_i - 0.186) + (2.312*v - 0.255)
+n12 = (-3.092*v - 2.051) * (-3.609*v - 0.134)
+n15 = (+1.358) + (-2.367*v + 0.426)
+n23 = (-1.194*v - 0.138) + (1.519*vdes + 0.044)
+n24 = (1.994*v - 0.013) * (-1.719*vdes + 0.796)
+n28 = min(0.015*psi + 0.183, 3.208*vdes - 0.842)
+n29 = (4.813*psi + 0.007) * (-3.133*v + 1.678)
+n30 = (-2.891*vdes + 0.812) * (-1.480*vdes + 0.814)
+n32 = min(1.549*verr_i + 0.077, 1.277*verr_i + 0.434)
+n35 = (2.218*e + 0.024) + (1.771*psi - 0.013)
+n36 = (2.876*v - 0.124) + (-0.777*verr_i - 0.109)
+n40 = min(-2.116*psi + 0.076, 5.024*vdes - 0.174)
+n42 = (4.867*n35 + 0.154) + (4.103*n35 - 0.100)
+n46 = (-1.470*n15 - 1.235) * (1.810*n29 + 0.029)
+n55 = (-0.731*n12 - 2.546) * (2.232*n23 - 0.122)
+n57 = min(1.352*n32 - 0.248, 2.486*n36 + 1.067)
+n58 = (1.855*n32 + 0.377) * (1.084*n11 - 0.147)
+n63 = (-1.207*n12 - 0.498) * (0.099*n12 - 1.045)
+n74 = (-0.514*n63 + 0.853) * (0.892*n42 - 0.143)
+n81 = max(-1.822*n11 - 0.585, 2.176*slope + 0.410)
+n84 = (1.136*n58 + 1.083) * (-3.260*n23 + 0.158)
+steer = clip(- 0.404*e - 0.000*psi - 0.059*n8 - 0.005*n29 + 0.586*n40 - 0.243*n42 + 0.053*n46 - 0.296*n74 - 0.002, -1, 1)
+thr = clip(- 0.181*n24 + 0.085*n28 - 0.174*n30 - 0.259*n36 - 0.142*n55 + 0.190*n57 + 0.269*n81 - 0.080*n84 + 0.243, -1, 1)

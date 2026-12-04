@@ -1,0 +1,9 @@
+NetSilcon-OpNet host  2026-12-03T21:26:54  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 lidar
+room start 0: board crashed False, stuck 0, 17.4 m in 60 s | Python identical: yes
+corridor start 0: board crashed False, stuck 0, 25.7 m in 60 s | Python identical: yes
+clutter start 0: board crashed False, stuck 0, 12.1 m in 60 s | Python identical: yes
+corner_trap start 0: board crashed False, stuck 0, 18.3 m in 60 s | Python identical: yes
+board answers: 4800, mismatches vs Python: 0, link retries: 0
+RESULT: PASS
+ALL: PASS

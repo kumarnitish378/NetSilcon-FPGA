@@ -1,0 +1,6 @@
+rover: constants -> at most 2 powers of two each
+  MAE vs teacher on 20,000 samples: original [0.0861 0.3528], rounded before tuning [0.0969 0.803 ], after tuning [0.1014 0.4001]
+  saved models/rover/rover_opnet_k2.json
+  closed-loop tests (same seeds as before):
+  4 worlds x 20 starts, supervisor on    crashes 0/80  stuck 0/80  avg 33.0 m
+  40 unseen worlds, supervisor on        crashes 0/40  stuck 0/40  avg 30.5 m

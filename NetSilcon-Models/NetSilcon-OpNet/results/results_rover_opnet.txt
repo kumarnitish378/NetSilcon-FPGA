@@ -1,0 +1,17 @@
+Rover equation test 2026-12-03: 39 nodes {'add': 5, 'mul': 15, 'min': 10, 'max': 9}, int8-input integer maths (bit-exact with the Verilog)
+driver / test                                        crashes   stuck   avg m
+
+4 worlds x 20 starts, supervisor ON
+  teacher rules (reference)                            0/80    0/80     47.7   (108 s)
+  64x6 network, 22,928 parameters                      0/80    0/80     46.9   (100 s)
+  learned equation, 39 nodes                           6/80    0/80     33.0   (199 s)
+
+40 unseen worlds, supervisor ON
+  teacher rules (reference)                            0/40    0/40     38.2   (64 s)
+  64x6 network, 22,928 parameters                      0/40    1/40     37.9   (61 s)
+  learned equation, 39 nodes                           0/40    0/40     31.3   (113 s)
+
+4 worlds x 20 starts, supervisor OFF
+  teacher rules (reference)                            0/80   52/80     26.2   (100 s)
+  64x6 network, 22,928 parameters                      0/80   68/80     13.0   (83 s)
+  learned equation, 39 nodes                           0/80   80/80      3.8   (192 s)

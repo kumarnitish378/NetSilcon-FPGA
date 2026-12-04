@@ -1,0 +1,32 @@
+===== engine board test 04/12/2026  8:57:37.74 
+----- Gowin build 
+----- program 
+ Finished.
+----- board 
+NetSilcon-OpNet host  2026-12-04T08:58:05  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 all
+upload drive_opnet -> slot 0: status 0, CRC-32 82AEFE6E, 516 bytes in 0.06 s: OK
+upload rover_opnet -> slot 1: status 0, CRC-32 9D20D489, 816 bytes in 0.09 s: OK
+damaged upload -> slot 2: status 1 (1 = CRC mismatch), run on slot 2 refused: True
+info: slot 0 valid n=43 CRC 82AEFE6E; slot 1 valid n=68 CRC 9D20D489; slot 2 empty n=0 CRC 00000000; slot 3 empty n=0 CRC 00000000
+drive_opnet in slot 0: 3000 vectors (1000 golden + 2000 random), 0 mismatches; engine clocks per run [256] = 9.5 us at 27 MHz; USB round trip avg 17.0 ms
+rover_opnet in slot 1: 3000 vectors (1000 golden + 2000 random), 0 mismatches; engine clocks per run [406] = 15.0 us at 27 MHz; USB round trip avg 17.0 ms
+board drives the waypoint rover (slot 0):
+  mission 0 (square): board done in 30.4 s, cross-track mean 0.231 m | Python identical: yes
+  mission 1 (zigzag): board done in 25.3 s, cross-track mean 0.281 m | Python identical: yes
+  mission 2 (random): board done in 58.4 s, cross-track mean 0.156 m | Python identical: yes
+  mission 3 (random): board done in 30.8 s, cross-track mean 0.079 m | Python identical: yes
+  mission 4 (random): board done in 37.0 s, cross-track mean 0.138 m | Python identical: yes
+  mission 5 (random): board done in 32.2 s, cross-track mean 0.106 m | Python identical: yes
+  waypoint driving: 4282 board decisions, 0 mismatches
+board drives the LiDAR rover (slot 1):
+  room: board crashed False, 17.4 m in 60 s | Python identical: yes
+  corridor: board crashed False, 25.7 m in 60 s | Python identical: yes
+  clutter: board crashed False, 12.1 m in 60 s | Python identical: yes
+  corner_trap: board crashed False, 18.3 m in 60 s | Python identical: yes
+  LiDAR driving: 4800 board decisions, 0 mismatches
+reload: rover program -> slot 0, status 0
+rover_opnet in slot 0: 1500 vectors (1000 golden + 500 random), 0 mismatches; engine clocks per run [406] = 15.0 us at 27 MHz; USB round trip avg 17.0 ms
+link retries: 0
+RESULT: PASS
+===== DONE 04/12/2026  9:02:56.11 

@@ -1,0 +1,1 @@
+Max Frequency Summary: NO. Clock Name Constraint Actual Fmax Logic Level Entity 1 clk 27.000(MHz) 13.620(MHz) 80 TOP Total Negative Slack Summary: Clock Name Analysis Type Endpoints TNS Number of Endpoints clk Setup -2148.615 64 

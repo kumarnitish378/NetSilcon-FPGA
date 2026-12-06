@@ -1,0 +1,201 @@
+"""NetSilcon-RV96 host tool: talks to the board over the USB serial port.
+
+    python rv96_host.py COM7 info
+    python rv96_host.py COM7 all          # the full board test (about 10 minutes)
+
+'all' does: info -> damaged upload (must be refused) -> the five NetSilcon-64x6 models, each
+uploaded and checked on all its golden vectors -> the trained maze model drives the simulated
+rover through unseen mazes (hardware in the loop) -> wide96 (all 96 lanes, tiled layers) on
+2,000 random vectors -> the NetSilcon-LM-0 language model answers 14 questions on the chip ->
+info (receive overruns must be 0). Every chip answer is compared with the Python int8 model.
+Log: results/logs/<date_time>_board_<cmd>.log
+"""
+import argparse, datetime, os, struct, sys, time
+import numpy as np
+import rv96, protocol as P
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+
+class Link:
+    def __init__(self, port, log):
+        import serial
+        self.s = serial.Serial(port, 115200, timeout=0.1, write_timeout=2.0)  # set once (BL616)
+        self.log = log
+        time.sleep(0.2); self.s.reset_input_buffer()
+
+    def read(self, n, secs=5.0):
+        out, t0 = bytearray(), time.time()
+        while len(out) < n and time.time() - t0 < secs:
+            out += self.s.read(n - len(out))
+        return list(out)
+
+    def cmd(self, send, n, secs=5.0):
+        self.s.write(send)
+        return self.read(n, secs)
+
+    def info(self):
+        g = self.cmd(P.cmd_info(), 15)
+        if len(g) != 15 or g[0] != ord("q") or g[-1] != sum(g[1:-1]) & 0xFF:
+            raise IOError(f"bad info reply {bytes(g).hex()}")
+        valid, kind, nl, lanes = g[1:5]
+        words = struct.unpack("<H", bytes(g[5:7]))[0]; crc = struct.unpack("<I", bytes(g[7:11]))[0]
+        over = struct.unpack("<H", bytes(g[11:13]))[0]
+        return dict(valid=valid, kind=kind, layers=nl, lanes=lanes, words=words, crc=crc, overruns=over, version=g[13])
+
+    def load(self, stream):
+        t0 = time.time()
+        g = self.cmd(P.cmd_load(stream), 9, secs=10 + len(stream) / 8000)
+        dt = time.time() - t0
+        if len(g) != 9 or g[0] != ord("l") or g[-1] != sum(g[1:-1]) & 0xFF:
+            raise IOError(f"bad load reply {bytes(g).hex()}")
+        return g[1], struct.unpack("<I", bytes(g[2:6]))[0], struct.unpack("<H", bytes(g[6:8]))[0], dt
+
+    def infer(self, x, n_out):
+        g = self.cmd(P.cmd_infer(x), n_out + 6)
+        if len(g) == 2 and g[0] == ord("e"):
+            return None, g[1]
+        if len(g) != n_out + 6 or g[0] != ord("i") or g[-1] != sum(g[1:-1]) & 0xFF:
+            raise IOError(f"bad infer reply {bytes(g).hex()}")
+        return [v - 256 if v > 127 else v for v in g[1:1 + n_out]], P.clocks_of(g)
+
+    def generate(self, ids):
+        self.s.write(P.cmd_generate(ids))
+        out, t0 = [], time.time()
+        head = self.read(1)
+        if head != [ord("g")]:
+            raise IOError(f"bad generate reply {bytes(head + self.read(8, 0.5)).hex()}")
+        while time.time() - t0 < 10:
+            b = self.read(1)
+            if not b: continue
+            if b[0] == 0xFF: break
+            out.append(b[0])
+        tail = self.read(6)
+        chk = (sum(out) + 0xFF + sum(tail[:5])) & 0xFF
+        if len(tail) != 6 or tail[0] != len(out) or tail[5] != chk:
+            raise IOError(f"bad generate tail {bytes(tail).hex()}")
+        return out, struct.unpack("<I", bytes(tail[1:5]))[0]
+
+
+class ChipDriver:
+    """Maze driver that asks the board; every answer is also checked against Python."""
+    def __init__(self, link, model):
+        self.link, self.m, self.steps, self.mismatch, self.clocks = link, model, 0, 0, []
+
+    def run(self, q):
+        y, clk = self.link.infer(q, 16)
+        ref = self.m.forward(np.array(q))[0].tolist()
+        self.steps += 1; self.clocks.append(clk)
+        if y != ref: self.mismatch += 1
+        return y
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("port"); ap.add_argument("cmd", choices=["info", "all"])
+    ap.add_argument("--mazes", type=int, default=3, help="mazes per maze set in the HIL test")
+    ap.add_argument("--nolog", action="store_true", help="no log file (fake_board.py self-test)")
+    a = ap.parse_args()
+    stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    os.makedirs(os.path.join(ROOT, "results", "logs"), exist_ok=True)
+    logf = open(os.devnull if a.nolog else os.path.join(ROOT, "results", "logs", f"{stamp}_board_{a.cmd}.log"), "w")
+    def log(s=""):
+        print(s, flush=True); logf.write(s + "\n"); logf.flush()
+    import platform
+    log(f"NetSilcon-RV96 host  {datetime.datetime.now().isoformat(timespec='seconds')}  Python "
+        f"{platform.python_version()}  {platform.platform()}")
+    log(f"command: {a.port} {a.cmd}")
+    L = Link(a.port, log)
+    i = L.info()
+    log(f"info: lanes {i['lanes']}, firmware v{i['version']}, model valid {i['valid']}, kind {i['kind']}, "
+        f"layers {i['layers']}, weight words {i['words']}, CRC-32 {i['crc']:08X}, receive overruns {i['overruns']}")
+    if a.cmd == "info":
+        return
+    fails = 0
+
+    # ---- damaged upload must be refused
+    t = P.tiny_model(); s = bytearray(t.stream()); s[12] ^= 0x40
+    st, crc, words, _ = L.load(bytes(s))
+    y, code = L.infer([0] * 4, 3)
+    ok = st == 1 and y is None and code == 1
+    fails += not ok
+    log(f"damaged upload: status {st} (1 = CRC mismatch), inference refused with error {code}: {'OK' if ok else 'FAIL'}")
+
+    models = {m.name: (m, d) for m, d in rv96.std_models()}
+    # ---- the five NetSilcon-64x6 models, all golden vectors
+    for name in ["rover", "maze", "pump_health", "synthetic", "stress"]:
+        m, d = models[name]
+        st, crc, words, dt = L.load(m.stream())
+        ok = st == 0 and crc == m.crc32() and words == m.plan()[1]
+        bad, clocks = 0, []
+        for v in d["test_vectors"]:
+            y, clk = L.infer(v["x"], 16)
+            bad += y != v["y"]; clocks.append(clk)
+        fails += (not ok) or bad
+        log(f"{name:12s} (64x6 model) upload {len(m.stream())} B in {dt:.2f} s, status {st}, CRC-32 {crc:08X}, "
+            f"{words} words | {len(d['test_vectors'])} golden vectors, {bad} mismatches | "
+            f"{min(clocks)} clocks per inference = {min(clocks) / 27:.1f} us at 27 MHz")
+
+    # ---- hardware in the loop: the board drives the maze rover
+    sys.path.insert(0, os.path.join(rv96.MODELS, "NetSilcon-64x6", "python", "maze_sim"))
+    sys.path.insert(0, os.path.join(rv96.MODELS, "NetSilcon-64x6", "python", "rover_sim"))
+    from maze_sim import make_maze, run as maze_run, MazeNet
+    from eval_maze import SETS
+    m, d = models["maze"]
+    L.load(m.stream())
+    chip, ref = ChipDriver(L, m), MazeNet()
+    same = solved = crash = n = 0
+    for si in (0, 1):
+        nx, ny, cell, secs = SETS[si]
+        for s in range(a.mazes):
+            segs = make_maze(nx, ny, cell, 1000 + s)[0]
+            hw = maze_run(chip, segs, nx, ny, cell, secs, s)
+            py = maze_run(ref, segs, nx, ny, cell, secs, s)
+            n += 1; solved += hw["ok"]; crash += hw["crash"]
+            same += hw["result"] == py["result"] and abs(hw["t"] - py["t"]) < 1e-9
+            log(f"  maze {nx}x{ny} seed {1000 + s}: board {hw['result']:7s} {hw['t']:6.1f} s, "
+                f"Python {py['result']:7s} {py['t']:6.1f} s")
+    fails += chip.mismatch or same != n
+    log(f"maze HIL: {n} unseen mazes, solved {solved}, crashes {crash}, identical to Python {same}/{n}, "
+        f"{chip.steps} board decisions, {chip.mismatch} mismatches")
+
+    # ---- wide96: every lane, tiled layers
+    m, _ = models["wide96"]
+    st, crc, words, dt = L.load(m.stream())
+    rng = np.random.default_rng(2026)
+    X = rng.integers(-128, 128, (2000, m.shape[0])); ref = m.forward(X)
+    bad, clocks = 0, []
+    for x, r in zip(X, ref):
+        y, clk = L.infer(x, m.shape[-1]); bad += y != r.tolist(); clocks.append(clk)
+    fails += st != 0 or bad
+    log(f"wide96 {m.shape}: upload status {st}, CRC-32 {crc:08X}, {words} words | 2000 random vectors, "
+        f"{bad} mismatches | {min(clocks)} clocks = {min(clocks) / 27:.1f} us per inference")
+
+    # ---- NetSilcon-LM-0 language model, answers generated on the chip
+    lm, ld = models["pump"]
+    st, crc, words, dt = L.load(lm.stream())
+    log(f"LM-0 language model: upload {len(lm.stream())} B in {dt:.2f} s, status {st}, CRC-32 {crc:08X}, {words} words")
+    fails += st != 0
+    tests = ["hello.", "is the pump running?", "what is the pressure?", "flow rate?", "how full is the tank?",
+             "motor temp?", "start the pump.", "stop the pump.", "any faults?", "next run?",
+             "what can you do?", "who are you?", "run time today?", "is the pump working?"]
+    ctx = [0] * lm.ctx; same, chars, clk_sum = 0, 0, 0
+    for q in tests:
+        ids = rv96.encode(lm, q + "\n")
+        exp, ctx = lm.generate(ids, ctx)
+        t0 = time.time(); got, clk = L.generate(ids); dt = time.time() - t0
+        same += got == exp; chars += len(got); clk_sum += clk
+        log(f"  q: {q}\n     board : {rv96.decode(lm, got).strip()}\n     python: {rv96.decode(lm, exp).strip()}"
+            f"   {'MATCH' if got == exp else 'DIFFERENT'}   {dt * 1000:.0f} ms")
+    fails += same != len(tests)
+    log(f"LM-0 on the chip: {same}/{len(tests)} answers identical to Python, {chars} characters, "
+        f"{clk_sum / chars:.0f} clocks per character = {clk_sum / chars / 27:.0f} us at 27 MHz")
+
+    i = L.info()
+    fails += i["overruns"] != 0
+    log(f"info: model valid {i['valid']}, kind {i['kind']}, CRC-32 {i['crc']:08X}, receive overruns {i['overruns']}")
+    log(f"RESULT: {'PASS' if fails == 0 else 'FAIL'}")
+
+
+if __name__ == "__main__":
+    main()

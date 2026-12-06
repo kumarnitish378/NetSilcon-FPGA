@@ -82,4 +82,18 @@ With full constants both equations needed 174 % of the logic; the short-constant
 
 **Loadable engine (4 Dec 2026, `fpga/engine/`):** one fixed bitstream runs either equation as a program uploaded over the UART (`python/engine_compile.py`). drive_opnet_k2 = 43 instructions, 516 bytes, CRC-32 82AEFE6E; rover_opnet_k2 = 68 instructions, 816 bytes, CRC-32 9D20D489; full-constant models are refused. Gowin 13 % logic, 8/46 BSRAM, 3/24 DSP, Fmax 44.0 MHz. Board: 7,500 vectors and 9,082 driving decisions, 0 mismatches; 9.5 µs / 15.0 µs per inference; damaged upload refused; program swapped between slots without reflashing.
 
+## NetSilcon-RV96 (PicoRV32 controller + 96-lane NPU; the network shape comes from the model)
+
+No models of its own: it runs other folders' models from their JSON files, converted to the RV96 model
+stream by `python/rv96.py` (CRC-32 of that stream below).
+
+| Model | Source | Stream CRC-32 | Weight words | Result (simulation, 6 Dec 2026) |
+|---|---|---|---|---|
+| rover (64x6) | `../NetSilcon-64x6/models/rover/rover.json` | 2C634A6D | 414 / 512 | Python tile emulator 1,000 golden vectors 0 mismatches; whole system 30 golden vectors bit-exact, 1,622 clocks |
+| maze, pump_health, synthetic, stress (64x6) | `../NetSilcon-64x6/models/<name>/<name>.json` | E814520F, 66B8AAB5, D94A254D, B34B06C4 | 414 | tile emulator: all golden vectors, 0 mismatches |
+| LM-0 pump chat v2 | `../NetSilcon-LM-0/models/pump/pump.json` | CBA3B9DB | 456 | whole system: 3 questions answered on the chip, identical to Python, 2,163-2,431 clocks per character |
+| wide96 (synthetic 24-96-160-64-12, tiled) | built by `rv96.wide96()` | 9697E736 | 450 | whole system: 30 random vectors bit-exact, 1,279 clocks |
+
+Not run on the board yet.
+
 Each model folder's `README.md` has inputs, outputs, training method and full results.

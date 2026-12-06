@@ -1,0 +1,64 @@
+"""Builds the full-system simulation: a command script for tb_soc.v (bytes to send, number of
+reply bytes per command) and the expected replies (fpga/tb/soc_expect.json, checked by
+check_soc.py). The firmware in the simulated RAM is the real one (firmware/build.sh).
+
+Sequence: info (empty) -> bad header -> damaged upload (refused) -> run without model ->
+rover (64x6 model) upload + golden vectors -> wide96 (all 96 lanes, tiling) upload + vectors ->
+LM-0 language model upload + 3 questions answered on chip -> info (overruns must be 0)."""
+import json, os, sys
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "python"))
+import rv96, protocol as P
+
+N_VEC = int(sys.argv[1]) if len(sys.argv) > 1 else 30
+models = {m.name: (m, d) for m, d in rv96.std_models()}
+segs = []          # (name, send bytes, template)
+
+
+def add(name, send, tmpl):
+    segs.append((name, bytes(send), tmpl))
+
+
+add("info, empty", P.cmd_info(), P.info_template(0, 0, 0, 0, 0))
+add("bad header", P.cmd_load(b"RX\x01\x00\x01"), P.load_template(2, None, 0))
+tiny = P.tiny_model(); s = bytearray(tiny.stream()); s[12] ^= 0x40
+add("damaged upload", P.cmd_load(bytes(s)), P.load_template(1, None, tiny.plan()[1]))
+add("run without model", P.cmd_infer([0] * 4), P.error_template(1))
+
+rover, d = models["rover"]
+_, used = rover.plan()
+add("upload rover", P.cmd_load(rover.stream()), P.load_template(0, rover.crc32(), used))
+for v in d["test_vectors"][:N_VEC]:
+    add("rover vector", P.cmd_infer(v["x"]), P.infer_template(v["y"]))
+add("generate on an MLP", P.cmd_generate([1]), P.error_template(2))
+
+w96, _ = models["wide96"]
+_, used = w96.plan()
+add("upload wide96", P.cmd_load(w96.stream()), P.load_template(0, w96.crc32(), used))
+rng = np.random.default_rng(11)
+for x in rng.integers(-128, 128, (N_VEC, 24)):
+    add("wide96 vector", P.cmd_infer(x), P.infer_template(w96.forward(x)[0]))
+
+lm, ld = models["pump"]
+_, used = lm.plan()
+add("upload LM-0", P.cmd_load(lm.stream()), P.load_template(0, lm.crc32(), used))
+ctx = [0] * lm.ctx
+for q, _a in ld["qa"][:3]:
+    ids = rv96.encode(lm, "q: " + q + "\n")
+    out, ctx = lm.generate(ids, ctx)
+    add("question: " + q, P.cmd_generate(ids), P.generate_template(out))
+add("infer on an LM", P.cmd_infer([0] * 256), P.error_template(2))
+add("info, LM loaded", P.cmd_info(), P.info_template(1, 1, 4, used, lm.crc32(), 0))
+
+tb = os.path.join(HERE, "..", "tb")
+tx = b"".join(s for _, s, _ in segs)
+with open(os.path.join(tb, "soc_tx.mem"), "w") as f:
+    f.writelines(f"{b:02x}\n" for b in tx)
+with open(os.path.join(tb, "soc_seg.mem"), "w") as f:
+    f.writelines(f"{len(s):06x}{len(t):06x}\n" for _, s, t in segs)
+with open(os.path.join(tb, "soc_n.vh"), "w") as f:
+    f.write(f"localparam N_SEG = {len(segs)};\nlocalparam N_TX = {len(tx)};\n"
+            f"localparam N_RX = {sum(len(t) for _, _, t in segs)};\n")
+json.dump([[n, t] for n, _, t in segs], open(os.path.join(tb, "soc_expect.json"), "w"))
+print(f"{len(segs)} commands, {len(tx)} bytes to send, {sum(len(t) for _, _, t in segs)} reply bytes")

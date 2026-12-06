@@ -1,0 +1,13 @@
+fpga/build/
+fpga/tb/obj/
+firmware/fw.elf
+firmware/fw.bin
+firmware/fw.lst
+fpga/tb/soc_rx.txt
+fpga/tb/soc_*.mem
+fpga/tb/soc_expect.json
+fpga/tb/soc_n.vh
+fpga/tb/npu_*.mem
+fpga/tb/npu_n.vh
+fpga/tb/npu
+python/__pycache__/

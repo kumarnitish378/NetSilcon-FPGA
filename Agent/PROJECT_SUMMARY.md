@@ -158,7 +158,7 @@ Firmware (clang, 4.8 KB) receives a model stream (rows written straight into 24 
 runs layers as tiles of 96, and runs LM-0 (embedding, 32-char window, argmax). Simulation: NPU 300 random tiles
 0 mismatches; whole system (Verilator) 104/104 commands: rover golden vectors, wide96 (24-96-160-64-12), example 8-32-4, LM-0
 3 answers identical to Python, damaged upload refused, 0 UART overruns at 5x the board's byte rate. Rover
-1,622 clocks/inference (64x6: 447), LM 2,163-2,431 clocks/char (LM-0 chip: 510). Full run (all five 64x6 models x 100 vectors, 14 LM-0 questions): 729/729. Mutation 14/14.
+1,622 clocks/inference (64x6: 447), LM 1,806-3,044 clocks/char over 14 questions (LM-0 chip: 510). Full run (all five 64x6 models x 100 vectors, 14 LM-0 questions): 729/729. Mutation 14/14.
 yosys+nextpnr: LUT4 58 %, DFF 47 %, BSRAM 33/46, MULT9X9 96/96, 112 MHz (estimate). Not yet: Gowin EDA, board.
 Details: `NetSilcon-RV96/README.md`.
 

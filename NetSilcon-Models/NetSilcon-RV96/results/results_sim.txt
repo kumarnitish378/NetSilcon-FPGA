@@ -16,12 +16,13 @@ RESULT: PASS
 
 == Full system: PicoRV32 + real firmware + NPU over the UART (fpga/scripts/run_soc_sim.sh 30, Verilator) ==
 firmware: 4760 bytes code+data, 6404 bytes with .bss, of 16384
-73 commands, 82491 bytes to send, 1380 reply bytes
-sent 82491 bytes, received 1380, NPU busy 102930 clocks, receive FIFO peak 7 of 64 bytes, overruns 0
+104 commands, 83239 bytes to send, 1689 reply bytes
+sent 83239 bytes, received 1689, NPU busy 105630 clocks, receive FIFO peak 7 of 64 bytes, overruns 0
 rover vector    30 replies, clocks per inference: min 1622, max 1622
 wide96 vector   30 replies, clocks per inference: min 1279, max 1279
+example vector  30 replies, clocks per inference: min 559, max 559
 question         3 replies, clocks per character: min 2163, max 2431
-system: 73 commands, 73 replies correct, 0 wrong
+system: 104 commands, 104 replies correct, 0 wrong
 RESULT: PASS
 
 == Mutation test (fpga/scripts/mutation_test.py) ==

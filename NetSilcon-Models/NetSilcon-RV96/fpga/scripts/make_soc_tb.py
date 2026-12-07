@@ -4,6 +4,7 @@ check_soc.py). The firmware in the simulated RAM is the real one (firmware/build
 
 Sequence: info (empty) -> bad header -> damaged upload (refused) -> run without model ->
 rover (64x6 model) upload + golden vectors -> wide96 (all 96 lanes, tiling) upload + vectors ->
+the example network of python/example_run_model.py ->
 LM-0 language model upload + 3 questions answered on chip -> info (overruns must be 0)."""
 import json, os, sys
 import numpy as np
@@ -39,6 +40,15 @@ add("upload wide96", P.cmd_load(w96.stream()), P.load_template(0, w96.crc32(), u
 rng = np.random.default_rng(11)
 for x in rng.integers(-128, 128, (N_VEC, 24)):
     add("wide96 vector", P.cmd_infer(x), P.infer_template(w96.forward(x)[0]))
+
+# the network from python/example_run_model.py (8 -> 32 -> 4)
+rng_e = np.random.default_rng(0)
+W1, b1 = rng_e.integers(-60, 60, (32, 8)), rng_e.integers(-500, 500, 32)
+W2, b2 = rng_e.integers(-60, 60, (4, 32)), rng_e.integers(-500, 500, 4)
+ex = rv96.Model(W=[W1, W2], B=[b1, b2], S=[8, 8], name="example")
+add("upload example", P.cmd_load(ex.stream()), P.load_template(0, ex.crc32(), ex.plan()[1]))
+for x in [[10, -20, 30, 40, -50, 60, 70, -80]] + rng.integers(-128, 128, (N_VEC - 1, 8)).tolist():
+    add("example vector", P.cmd_infer(x), P.infer_template(ex.forward(x)[0]))
 
 lm, ld = models["pump"]
 _, used = lm.plan()

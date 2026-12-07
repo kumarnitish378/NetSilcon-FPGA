@@ -14,9 +14,10 @@ NetSilcon-64x6 models, the NetSilcon-LM-0 language model (the CPU does the embed
 32-character context and the text loop) and a test model with 96- and 160-wide layers.
 
 > **Status, measured (6 Dec 2026):** Python ⇄ Verilog bit-exact. The NPU alone passes 300 random tiles,
-> and the whole system (CPU + real firmware + NPU over the UART) passes 73 / 73 commands: all three
-> model types uploaded at run time, golden vectors of the 64x6 rover model, the 96-lane model, three
-> questions answered on the chip identical to Python, and a damaged upload refused. Mutation test:
+> and the whole system (CPU + real firmware + NPU over the UART) passes 104 / 104 commands: all model
+> types uploaded at run time, golden vectors of the 64x6 rover model, the 96-lane model, the example
+> network of `python/example_run_model.py`, three questions answered on the chip identical to Python,
+> and a damaged upload refused. Mutation test:
 > **14 / 14** deliberate bugs caught. Open-source synthesis for the Tang Nano 20K fits: **all 96 int8
 > multipliers** (MULT9X9 96 / 96), BSRAM 33 / 46, LUT4 58 %.
 > **Not done yet:** Gowin EDA build and the run on the board (the board test is ready:
@@ -91,10 +92,11 @@ if the CRC does not match, the model stays invalid and inference is refused.
 |---|---|
 | Python tile emulator vs reference maths | rover, maze, pump_health, synthetic, stress: all 64x6 golden vectors (4,200), LM-0 200 contexts, wide96 200 vectors: 0 mismatches |
 | NPU alone (`fpga/tb/tb_npu.v`) | 300 random tiles (addresses wrapping, n_in 1–510, every shift), 14,710 bytes, 0 mismatches, clock count exact |
-| Whole system (`fpga/scripts/run_soc_sim.sh 30`) | 73 / 73 commands correct; bytes sent 5× faster than the real UART, FIFO peak 7 of 64, 0 overruns |
+| Whole system (`fpga/scripts/run_soc_sim.sh 30`) | 104 / 104 commands correct; bytes sent 5× faster than the real UART, FIFO peak 7 of 64, 0 overruns |
 | Mutation test (`fpga/scripts/mutation_test.py`) | 14 / 14 caught (9 in the NPU, 2 in the bus/UART, 3 in the firmware) |
 | Open-source synthesis (`fpga/scripts/build_opensource.sh`) | LUT4 12,108 (58 %), DFF 7,357 (47 %), BSRAM 33 / 46, MULT9X9 96 / 96; nextpnr 112 MHz (estimate) |
 | Firmware | 4.8 KB code + data, clang RV32I, no multiply or divide anywhere |
+| Example network 8 → 32 → 4 (`python/example_run_model.py`) | 30 vectors bit-exact in the whole-system test, 559 clocks (21 µs) per inference |
 
 Details: `results/results_sim.txt`.
 
@@ -108,6 +110,7 @@ python3 fpga/scripts/make_npu_tb.py && (cd fpga/tb && iverilog -g2012 -o npu ../
 python3 fpga/scripts/mutation_test.py           # 14 deliberate bugs (about 30 minutes)
 bash fpga/scripts/build_opensource.sh           # yosys + nextpnr estimate, fpga/build/rv96.fs
 python3 python/fake_board.py                    # host tool against a software board
+python3 python/example_run_model.py FAKE        # smallest example: your own 8 -> 32 -> 4 network
 ```
 
 On the board (Windows, Gowin EDA): `fpga\scripts\run_board_test.bat COM7` builds with
@@ -130,7 +133,8 @@ mazes, the 96-lane model, and the 14-question LM-0 chat.
 ## Layout
 
 ```
-python/          rv96.py (reference, tile emulator, model stream), protocol.py, rv96_host.py, fake_board.py
+python/          rv96.py (reference, tile emulator, model stream), protocol.py, rv96_host.py, fake_board.py,
+                 example_run_model.py (build, upload and run your own network)
 firmware/        main.c, start.S, link.ld, build.sh
 fpga/rtl/        rv96_npu.v (96 lanes, tile sequencer, requantizer, memories), rv96_soc.v (bus, RAM, UART FIFO)
 fpga/board/      tangnano20k_rv96.v, .cst, .sdc, ns_uart.v

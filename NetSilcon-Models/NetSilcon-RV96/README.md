@@ -13,11 +13,12 @@ So the network shape comes from the uploaded model, not from the bitstream. The 
 NetSilcon-64x6 models, the NetSilcon-LM-0 language model (the CPU does the embedding lookup, the
 32-character context and the text loop) and a test model with 96- and 160-wide layers.
 
-> **Status, measured (6 Dec 2026):** Python ⇄ Verilog bit-exact. The NPU alone passes 300 random tiles,
+> **Status, measured (6–7 Dec 2026, rebuilt from a fresh clone on 7 Dec):** Python ⇄ Verilog bit-exact. The NPU alone passes 300 random tiles,
 > and the whole system (CPU + real firmware + NPU over the UART) passes 104 / 104 commands: all model
 > types uploaded at run time, golden vectors of the 64x6 rover model, the 96-lane model, the example
 > network of `python/example_run_model.py`, three questions answered on the chip identical to Python,
-> and a damaged upload refused. Mutation test:
+> and a damaged upload refused. The full run (729 / 729) adds the other four 64x6 models and all 14 LM-0
+> board-test questions. Mutation test:
 > **14 / 14** deliberate bugs caught. Open-source synthesis for the Tang Nano 20K fits: **all 96 int8
 > multipliers** (MULT9X9 96 / 96), BSRAM 33 / 46, LUT4 58 %.
 > **Not done yet:** Gowin EDA build and the run on the board (the board test is ready:
@@ -41,7 +42,7 @@ NetSilcon-64x6 models, the NetSilcon-LM-0 language model (the CPU does the embed
 | Sequencer | hard-wired | RISC-V firmware issuing tiles |
 | Models it runs | 64x6 models | 64x6 models, LM-0 language model, wider/tiled networks |
 | Rover model, one inference | 447 clocks (16.6 µs) | 1,622 clocks (60 µs), simulation |
-| Language model, one character | 510 clocks (LM-0's own chip) | 2,163–2,431 clocks (80–90 µs), simulation |
+| Language model, one character | 510 clocks (LM-0's own chip) | 1,806–3,044 clocks (67–113 µs), simulation, 14 questions |
 
 The price of the flexibility is speed: the firmware needs about 110 clocks to issue each tile, and
 the NPU does not overlap one tile's output with the next tile's input. Both are faster than the
@@ -92,6 +93,7 @@ if the CRC does not match, the model stays invalid and inference is refused.
 |---|---|
 | Python tile emulator vs reference maths | rover, maze, pump_health, synthetic, stress: all 64x6 golden vectors (4,200), LM-0 200 contexts, wide96 200 vectors: 0 mismatches |
 | NPU alone (`fpga/tb/tb_npu.v`) | 300 random tiles (addresses wrapping, n_in 1–510, every shift), 14,710 bytes, 0 mismatches, clock count exact |
+| Whole system, full (`run_soc_sim.sh 100 full`) | **729 / 729** commands: all five 64x6 models × 100 golden vectors, wide96, the example network, and the 14 LM-0 board-test questions (360 characters) identical to Python |
 | Whole system (`fpga/scripts/run_soc_sim.sh 30`) | 104 / 104 commands correct; bytes sent 5× faster than the real UART, FIFO peak 7 of 64, 0 overruns |
 | Mutation test (`fpga/scripts/mutation_test.py`) | 14 / 14 caught (9 in the NPU, 2 in the bus/UART, 3 in the firmware) |
 | Open-source synthesis (`fpga/scripts/build_opensource.sh`) | LUT4 12,108 (58 %), DFF 7,357 (47 %), BSRAM 33 / 46, MULT9X9 96 / 96; nextpnr 112 MHz (estimate) |
@@ -106,6 +108,7 @@ Details: `results/results_sim.txt`.
 python3 python/rv96.py                          # Python reference: tiles vs maths, all models
 bash firmware/build.sh                          # clang RV32I -> fpga/fw/fw_b0..3.mem
 bash fpga/scripts/run_soc_sim.sh 30             # whole system in Verilator (about 3 minutes)
+bash fpga/scripts/run_soc_sim.sh 100 full       # all five 64x6 models, 14 LM-0 questions (about 4 minutes)
 python3 fpga/scripts/make_npu_tb.py && (cd fpga/tb && iverilog -g2012 -o npu ../rtl/rv96_npu.v tb_npu.v && vvp npu)
 python3 fpga/scripts/mutation_test.py           # 14 deliberate bugs (about 30 minutes)
 bash fpga/scripts/build_opensource.sh           # yosys + nextpnr estimate, fpga/build/rv96.fs

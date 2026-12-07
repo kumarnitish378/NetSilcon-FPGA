@@ -1,4 +1,5 @@
-NetSilcon-RV96 results (2026-12-06), simulation and open-source synthesis
+NetSilcon-RV96 results, rebuilt from a fresh clone of branch netsilcon-rv96 (commit 90b9b66), 2026-12-07
+Firmware rebuilt from source: identical to the committed fpga/fw/fw_b*.mem (git status clean).
 
 == Python: tile emulator vs the reference maths (python/rv96.py) ==
 rover        shape [16, 64, 64, 64, 64, 64, 64, 16]  tiles  7  weight words 414/512  stream 23379 B  CRC-32 2C634A6D  emulator vs reference: 1000 vectors (64x6 golden vectors), 0 mismatches
@@ -9,13 +10,15 @@ stress       shape [16, 64, 64, 64, 64, 64, 64, 16]  tiles  7  weight words 414/
 pump         shape [256, 64, 64, 64, 42]  tiles  4  weight words 456/512  stream 28104 B  CRC-32 CBA3B9DB  emulator vs reference: 200 vectors (random contexts), 0 mismatches
 wide96       shape [24, 96, 160, 64, 12]  tiles  5  weight words 450/512  stream 29369 B  CRC-32 9697E736  emulator vs reference: 200 vectors (random inputs), 0 mismatches
 
+== Firmware (firmware/build.sh, clang RV32I) ==
+firmware: 4760 bytes code+data, 6404 bytes with .bss, of 16384
+
 == NPU alone, random tiles (fpga/tb/tb_npu.v, Icarus) ==
 300 tiles, 14710 expected bytes
 NPU: 300 tiles, 14710 output bytes, 0 mismatches, 0 clock-count errors
 RESULT: PASS
 
-== Full system: PicoRV32 + real firmware + NPU over the UART (fpga/scripts/run_soc_sim.sh 30, Verilator) ==
-firmware: 4760 bytes code+data, 6404 bytes with .bss, of 16384
+== Whole system, standard: PicoRV32 + real firmware + NPU over the UART (fpga/scripts/run_soc_sim.sh 30, Verilator) ==
 104 commands, 83239 bytes to send, 1689 reply bytes
 sent 83239 bytes, received 1689, NPU busy 105630 clocks, receive FIFO peak 7 of 64 bytes, overruns 0
 rover vector    30 replies, clocks per inference: min 1622, max 1622
@@ -23,6 +26,20 @@ wide96 vector   30 replies, clocks per inference: min 1279, max 1279
 example vector  30 replies, clocks per inference: min 559, max 559
 question         3 replies, clocks per character: min 2163, max 2431
 system: 104 commands, 104 replies correct, 0 wrong
+RESULT: PASS
+
+== Whole system, full: all five 64x6 models x 100 golden vectors, wide96, example, the 14 LM-0 board-test questions (run_soc_sim.sh 100 full) ==
+729 commands, 187303 bytes to send, 14398 reply bytes
+sent 187303 bytes, received 14398, NPU busy 769800 clocks, receive FIFO peak 7 of 64 bytes, overruns 0
+rover vector   100 replies, clocks per inference: min 1622, max 1622
+maze vector    100 replies, clocks per inference: min 1622, max 1622
+pump_health vector 100 replies, clocks per inference: min 1622, max 1622
+synthetic vector 100 replies, clocks per inference: min 1622, max 1622
+stress vector  100 replies, clocks per inference: min 1622, max 1622
+wide96 vector  100 replies, clocks per inference: min 1279, max 1279
+example vector 100 replies, clocks per inference: min 559, max 559
+question        14 replies, clocks per character: min 1806, max 3044
+system: 729 commands, 729 replies correct, 0 wrong
 RESULT: PASS
 
 == Mutation test (fpga/scripts/mutation_test.py) ==
@@ -43,12 +60,11 @@ caught      firmware: LM window slides 1 byte short
 mutation test: 14 / 14 caught
 
 == Open-source synthesis estimate, yosys synth_gowin + nextpnr-himbaechel, GW2AR-18 (fpga/scripts/build_opensource.sh) ==
-Info: 	                 IOB:       9/    384     2%
-Info: 	                LUT4:   12108/  20736    58%
-Info: 	                 ALU:    3098/  15552    19%
-Info: 	                 DFF:    7357/  15552    47%
-Info: 	           RAM16SDP4:      40/    648     6%
-Info: 	               BSRAM:      33/     46    71%
-Info: 	             MULT9X9:      96/     96   100%
-Info: Max frequency for clock 'soc.clk': 112.20 MHz (PASS at 27.00 MHz)
+	                LUT4:   12108/  20736    58%
+	                 ALU:    3098/  15552    19%
+	                 DFF:    7357/  15552    47%
+	           RAM16SDP4:      40/    648     6%
+	               BSRAM:      33/     46    71%
+	             MULT9X9:      96/     96   100%
+Max frequency for clock 'soc.clk': 112.20 MHz (PASS at 27.00 MHz)
 (nextpnr timing is an estimate; for NetSilcon-6x4 it reported 92 MHz where Gowin EDA reported 29.1 MHz)

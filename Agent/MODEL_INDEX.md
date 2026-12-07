@@ -90,8 +90,8 @@ stream by `python/rv96.py` (CRC-32 of that stream below).
 | Model | Source | Stream CRC-32 | Weight words | Result (simulation, 6 Dec 2026) |
 |---|---|---|---|---|
 | rover (64x6) | `../NetSilcon-64x6/models/rover/rover.json` | 2C634A6D | 414 / 512 | Python tile emulator 1,000 golden vectors 0 mismatches; whole system 30 golden vectors bit-exact, 1,622 clocks |
-| maze, pump_health, synthetic, stress (64x6) | `../NetSilcon-64x6/models/<name>/<name>.json` | E814520F, 66B8AAB5, D94A254D, B34B06C4 | 414 | tile emulator: all golden vectors, 0 mismatches |
-| LM-0 pump chat v2 | `../NetSilcon-LM-0/models/pump/pump.json` | CBA3B9DB | 456 | whole system: 3 questions answered on the chip, identical to Python, 2,163-2,431 clocks per character |
+| maze, pump_health, synthetic, stress (64x6) | `../NetSilcon-64x6/models/<name>/<name>.json` | E814520F, 66B8AAB5, D94A254D, B34B06C4 | 414 | tile emulator: all golden vectors, 0 mismatches; whole system (full run): 100 golden vectors each, bit-exact |
+| LM-0 pump chat v2 | `../NetSilcon-LM-0/models/pump/pump.json` | CBA3B9DB | 456 | whole system: the 14 board-test questions (360 characters) identical to Python, 1,806-3,044 clocks per character |
 | wide96 (synthetic 24-96-160-64-12, tiled) | built by `rv96.wide96()` | 9697E736 | 450 | whole system: 30 random vectors bit-exact, 1,279 clocks |
 
 Not run on the board yet.

@@ -5,7 +5,11 @@ check_soc.py). The firmware in the simulated RAM is the real one (firmware/build
 Sequence: info (empty) -> bad header -> damaged upload (refused) -> run without model ->
 rover (64x6 model) upload + golden vectors -> wide96 (all 96 lanes, tiling) upload + vectors ->
 the example network of python/example_run_model.py ->
-LM-0 language model upload + 3 questions answered on chip -> info (overruns must be 0)."""
+LM-0 language model upload + 3 questions answered on chip -> info (overruns must be 0).
+
+"full" (second argument) adds the other four 64x6 models (maze, pump_health, synthetic, stress),
+each uploaded and checked on N golden vectors, and asks LM-0 the 14 questions of the board test.
+usage: make_soc_tb.py [N vectors per model] [full]"""
 import json, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +17,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "python"))
 import rv96, protocol as P
 
 N_VEC = int(sys.argv[1]) if len(sys.argv) > 1 else 30
+FULL = len(sys.argv) > 2 and sys.argv[2] == "full"
 models = {m.name: (m, d) for m, d in rv96.std_models()}
 segs = []          # (name, send bytes, template)
 
@@ -33,6 +38,12 @@ add("upload rover", P.cmd_load(rover.stream()), P.load_template(0, rover.crc32()
 for v in d["test_vectors"][:N_VEC]:
     add("rover vector", P.cmd_infer(v["x"]), P.infer_template(v["y"]))
 add("generate on an MLP", P.cmd_generate([1]), P.error_template(2))
+if FULL:
+    for name in ["maze", "pump_health", "synthetic", "stress"]:
+        m, dm = models[name]
+        add("upload " + name, P.cmd_load(m.stream()), P.load_template(0, m.crc32(), m.plan()[1]))
+        for v in dm["test_vectors"][:N_VEC]:
+            add(name + " vector", P.cmd_infer(v["x"]), P.infer_template(v["y"]))
 
 w96, _ = models["wide96"]
 _, used = w96.plan()
@@ -54,10 +65,14 @@ lm, ld = models["pump"]
 _, used = lm.plan()
 add("upload LM-0", P.cmd_load(lm.stream()), P.load_template(0, lm.crc32(), used))
 ctx = [0] * lm.ctx
-for q, _a in ld["qa"][:3]:
-    ids = rv96.encode(lm, "q: " + q + "\n")
+BOARD_QS = ["hello.", "is the pump running?", "what is the pressure?", "flow rate?", "how full is the tank?",
+            "motor temp?", "start the pump.", "stop the pump.", "any faults?", "next run?",
+            "what can you do?", "who are you?", "run time today?", "is the pump working?"]
+qs = [q + "\n" for q in BOARD_QS] if FULL else ["q: " + q + "\n" for q, _a in ld["qa"][:3]]
+for q in qs:
+    ids = rv96.encode(lm, q)
     out, ctx = lm.generate(ids, ctx)
-    add("question: " + q, P.cmd_generate(ids), P.generate_template(out))
+    add("question: " + q.strip(), P.cmd_generate(ids), P.generate_template(out))
 add("infer on an LM", P.cmd_infer([0] * 256), P.error_template(2))
 add("info, LM loaded", P.cmd_info(), P.info_template(1, 1, 4, used, lm.crc32(), 0))
 

@@ -20,7 +20,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 class Link:
     def __init__(self, port, log):
         import serial
-        self.s = serial.Serial(port, 115200, timeout=0.1, write_timeout=2.0)  # set once (BL616)
+        self.s = serial.Serial(port, 115200, timeout=0.1, write_timeout=30.0)  # set once (BL616); a 29 KB upload takes 2.5 s
         self.log = log
         time.sleep(0.2); self.s.reset_input_buffer()
 

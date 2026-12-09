@@ -1,0 +1,26 @@
+NetSilcon-RV96 SDRAM step 1 - simulation results (10 Dec 2026)
+Command: bash sdram/scripts/run_sdram_sim.sh   (Verilator 5, --binary --timing)
+Full output: results/sim_output.txt
+
+Controller (rtl/rv96_sdram.v) + test top (rtl/tangnano20k_sdram.v) against the
+behavioural SDRAM model (tb/sdram_model.v: 4 banks x 2048 rows x 256 columns x 32 bits,
+checks tRCD/tRP/tRC/tRFC, open/closed banks, auto-precharge, burst alignment, the mode
+register, and corrupts any written row not refreshed or opened within 32 ms).
+
+Read capture delay sweep (512 words each): delay 1 error-free, delays 0/2/3 fail (as expected for the model).
+Test seed 00000000, 128 KB : errors 0
+Test seed A5A5A5A5, 8 MB   : errors 0, fill 4,227,075 clocks, check 4,227,073 clocks
+Test seed FFFFFFFF, 31 KB  : errors 0
+Bandwidth: 53.6 MB/s write, 53.6 MB/s read at 27 MHz (32-byte bursts, sequential)
+SDRAM model: 2,139,968 writes, 2,139,968 reads, 22,359 refreshes, 0 words lost, 0 timing violations
+RESULT: PASS
+
+Mutation test (python3 sdram/scripts/mutation_test.py): 8 / 10 caught
+  caught: no refresh; refresh every 600 clocks; read capture one clock early; one clock late;
+          CAS latency 3; no auto-precharge; wrong read bank bits; write data one word late
+  not caught: write recovery cut from 12 to 9 clocks; refresh wait cut from 3 to 0 clocks.
+          Both still meet the SDRAM timing at 27 MHz for this access pattern (the controller
+          has spare margin there), so they are not failures the test should see.
+
+Note: the model's read data arrives one clock later than the real chip's. The controller has
+a read capture delay (UART 'D' command): the model needs 1, the board needs 0 (measured).

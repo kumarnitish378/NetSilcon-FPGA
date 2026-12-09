@@ -96,4 +96,7 @@ stream by `python/rv96.py` (CRC-32 of that stream below).
 
 Gowin EDA: logic 52 %, BSRAM 35 / 46, DSP 24 / 24, Fmax 69.9 MHz. Log: `NetSilcon-RV96/results/logs/20261210_001621_board_all.log`.
 
+SDRAM step 1 (`NetSilcon-RV96/sdram/`, 10 Dec 2026): own controller for the built-in 8 MB SDRAM; board test 0 errors over
+5 x 8 MB, 53.6 MB/s write, 57.2 MB/s read at 27 MHz. Log: `NetSilcon-RV96/sdram/results/logs/20261210_005440_sdram_board.log`.
+
 Each model folder's `README.md` has inputs, outputs, training method and full results.

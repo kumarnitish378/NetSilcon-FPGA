@@ -1,0 +1,16 @@
+===== SDRAM step 1 10/12/2026  0:47:38.64 
+----- Gowin build 
+----- program 
+ Finished.
+----- board 
+NetSilcon-RV96 SDRAM step 1  2026-12-10T00:47:57  Python 3.14.4  Windows-11-10.0.26300-SP0
+info: SDRAM ready 1, refreshes so far 271719  (ok)
+seed 00000000,   128 KB: errors 28672, first at word 000000 expected 00000000 got 00200001 | write 53.6 MB/s, read 53.6 MB/s at 27 MHz | refreshes 272232
+seed 00000000,  8192 KB: errors 1835008, first at word 000000 expected 00000000 got 00200001 | write 53.6 MB/s, read 53.6 MB/s at 27 MHz | refreshes 294944
+seed FFFFFFFF,  8192 KB: errors 1835008, first at word 000000 expected FFFFFFFF got FFDFFFFE | write 53.6 MB/s, read 53.6 MB/s at 27 MHz | refreshes 317466
+seed A5A5A5A5,  8192 KB: errors 1835008, first at word 000000 expected A5A5A5A5 got A585A5A4 | write 53.6 MB/s, read 53.6 MB/s at 27 MHz | refreshes 340028
+seed 5A5A5A5A,  8192 KB: errors 1835008, first at word 000000 expected 5A5A5A5A got 5A7A5A5B | write 53.6 MB/s, read 53.6 MB/s at 27 MHz | refreshes 362544
+seed 12345678,  8192 KB: errors 1835008, first at word 000000 expected 12345678 got 12145679 | write 53.6 MB/s, read 53.6 MB/s at 27 MHz | refreshes 385066
+total: 9203712 wrong words
+RESULT: FAIL
+===== DONE 10/12/2026  0:47:59.46 

@@ -1,0 +1,28 @@
+NetSilcon-RV96 SDRAM step 1 - board results (10 Dec 2026)
+Board: Sipeed Tang Nano 20K (GW2AR-LV18QN88C8/I7, 64 Mbit SDRAM inside the package), 27 MHz
+Build: Gowin EDA (gw_sh), report docs/gowin_reports/sdram.rpt.txt, log docs/gowin_reports/sdram_gw_sh.log
+Host: python/sdram_host.py COM7, Python 3.14.4, Windows 11
+
+Resources: logic 989/20,736 (5%), registers 832/15,915 (6%), I/O 9/66 + SDRAM pins
+Gowin power estimate: 133.6 mW (whole design)
+
+Final run - log results/logs/20261210_005440_sdram_board.log
+  power-on read delay (0): errors 0 of 512 words
+  read delay sweep: 0 -> 0 errors; 1, 2, 3 -> 448 of 512 words wrong
+  seed 00000000  128 KB : errors 0
+  seed 00000000  8 MB   : errors 0
+  seed FFFFFFFF  8 MB   : errors 0
+  seed A5A5A5A5  8 MB   : errors 0
+  seed 5A5A5A5A  8 MB   : errors 0
+  seed 12345678  8 MB   : errors 0
+  total: 0 wrong words over 40 MB written and read back (5 full passes of all 8 MB)
+  speed: 53.6 MB/s write, 57.2 MB/s read at 27 MHz
+RESULT: PASS
+
+History
+  20261210_004738_first_board_run_FAIL.log: first build used the simulation model's read timing.
+    7 of every 8 words wrong, word k returned word k+1 (bits 0 and 21 flipped): the real chip's
+    read data comes one clock earlier than the model's. Fix: a read capture delay register
+    ('D' command), swept on the board.
+  20261210_005143_sdram_board.log: same build with the sweep, delay 0 set by command: PASS.
+  20261210_005440_sdram_board.log: delay 0 made the power-on default: PASS (above).

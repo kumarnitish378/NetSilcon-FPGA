@@ -1,0 +1,14 @@
+info: SDRAM ready 1, refreshes so far 1
+read delay 0: errors 511 of 512 words, first at word 00000001 expected 00200001 got 00000000
+read delay 1: errors 0 of 512 words, first at word ffffffff expected 00000000 got 00000000
+read delay 2: errors 512 of 512 words, first at word 00000000 expected 00000000 got 00200001
+read delay 3: errors 512 of 512 words, first at word 00000000 expected 00000000 got 00400002
+test seed 00000000, 4096 bursts (128 KB): errors 0, first error at word ffffffff (expected 00000000, got 00000000), fill 66046 clocks, check 66049 clocks, refreshes 405, checksum  ok
+   = 53.6 MB/s write, 53.6 MB/s read at 27 MHz
+test seed a5a5a5a5, 262144 bursts (8192 KB): errors 0, first error at word ffffffff (expected 00000000, got 00000000), fill 4227075 clocks, check 4227073 clocks, refreshes 22259, checksum  ok
+   = 53.6 MB/s write, 53.6 MB/s read at 27 MHz
+test seed ffffffff, 1000 bursts (31 KB): errors 0, first error at word ffffffff (expected 00000000, got 00000000), fill 16128 clocks, check 16123 clocks, refreshes 22350, checksum  ok
+   = 53.6 MB/s write, 53.6 MB/s read at 27 MHz
+SDRAM model: 2139968 writes, 2139968 reads, 22359 refreshes, 0 words lost to missing refresh, 0 timing violations
+RESULT: PASS
+

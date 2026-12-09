@@ -1,0 +1,16 @@
+NetSilcon-RV96 SDRAM step 1  2026-12-10T00:54:40  Python 3.14.4  Windows-11-10.0.26300-SP0
+info: SDRAM ready 1, refreshes so far 247275  (ok)
+power-on read delay: errors 0 of 512 words
+read delay 0: errors 0 of 512 words
+read delay 1: errors 448 of 512 words, first at word 000000 expected 00000000 got 00200001
+read delay 2: errors 448 of 512 words, first at word 000000 expected 00000000 got 00400002
+read delay 3: errors 448 of 512 words, first at word 000000 expected 00000000 got 00600003
+using read delay 0 (error-free delays: [0])
+seed 00000000,   128 KB: errors 0 | write 53.6 MB/s, read 57.2 MB/s at 27 MHz | refreshes 259735
+seed 00000000,  8192 KB: errors 0 | write 53.6 MB/s, read 57.2 MB/s at 27 MHz | refreshes 281677
+seed FFFFFFFF,  8192 KB: errors 0 | write 53.6 MB/s, read 57.2 MB/s at 27 MHz | refreshes 303995
+seed A5A5A5A5,  8192 KB: errors 0 | write 53.6 MB/s, read 57.2 MB/s at 27 MHz | refreshes 326365
+seed 5A5A5A5A,  8192 KB: errors 0 | write 53.6 MB/s, read 57.2 MB/s at 27 MHz | refreshes 348753
+seed 12345678,  8192 KB: errors 0 | write 53.6 MB/s, read 57.2 MB/s at 27 MHz | refreshes 371122
+total: 0 wrong words
+RESULT: PASS

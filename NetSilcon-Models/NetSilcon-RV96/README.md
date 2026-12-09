@@ -145,6 +145,12 @@ mazes, the 96-lane model, and the 14-question LM-0 chat.
   firmware than in the lanes.
 - Uses every multiplier of the GW2AR-18; a bigger FPGA would be needed for more lanes.
 
+## SDRAM (step 1, `sdram/`)
+
+The Tang Nano 20K's built-in 8 MB SDRAM now works with our own controller. On the board:
+0 wrong words over 5 full passes of all 8 MB, 53.6 MB/s write and 57.2 MB/s read at 27 MHz,
+5 % of the logic. Not connected to the NPU yet; that is step 2. See `sdram/README.md`.
+
 ## Layout
 
 ```
@@ -158,5 +164,6 @@ fpga/scripts/    run_soc_sim.sh, make_npu_tb.py, make_soc_tb.py, check_soc.py, m
                  build_opensource.sh, gowin_rv96.tcl, run_board_test.bat
 fpga/third_party/picorv32/   PicoRV32 by Claire Xenia Wolf (ISC license, see COPYING), unmodified
 results/         results_board.txt, results_sim.txt, logs/
+sdram/           SDRAM step 1: rtl/ (controller, test top), tb/ (SDRAM model, test bench), scripts/, python/, results/
 docs/gowin_reports/  Gowin EDA resource report, timing + power summary, build log
 ```

@@ -118,9 +118,9 @@ is clearly worse than the network. The drive equation runs on the Tang Nano 20K,
 only, firmware in C) and a **96-lane** int8 MAC array with one operation, the tile (96 neurons, one input
 vector). The firmware runs any int8 MLP as a list of tiles, so the network shape comes from the uploaded model:
 one bitstream runs the 64x6 models, the LM-0 language model and a model with 96- and 160-wide layers.
-Measured in simulation: whole system 104 / 104 commands bit-exact over the UART, mutation tests 14 / 14;
-open-source synthesis uses all 96 int8 multipliers, BSRAM 33 / 46, LUT4 58 %. Not built in Gowin EDA or run
-on the board yet.
+On the Tang Nano 20K (10 Dec 2026): the five 64x6 models on all 4,200 golden vectors, the maze model driving
+the simulated rover through 6 unseen mazes (7,199 decisions) and LM-0 answering 14 questions, all identical to
+Python, 0 mismatches. Gowin EDA: logic 52 %, BSRAM 35 / 46, all 96 int8 multipliers, Fmax 69.9 MHz.
 
 ### Shared by all models
 

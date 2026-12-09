@@ -87,13 +87,13 @@ With full constants both equations needed 174 % of the logic; the short-constant
 No models of its own: it runs other folders' models from their JSON files, converted to the RV96 model
 stream by `python/rv96.py` (CRC-32 of that stream below).
 
-| Model | Source | Stream CRC-32 | Weight words | Result (simulation, 6 Dec 2026) |
+| Model | Source | Stream CRC-32 | Weight words | Result (board 10 Dec 2026; simulation before) |
 |---|---|---|---|---|
-| rover (64x6) | `../NetSilcon-64x6/models/rover/rover.json` | 2C634A6D | 414 / 512 | Python tile emulator 1,000 golden vectors 0 mismatches; whole system 30 golden vectors bit-exact, 1,622 clocks |
-| maze, pump_health, synthetic, stress (64x6) | `../NetSilcon-64x6/models/<name>/<name>.json` | E814520F, 66B8AAB5, D94A254D, B34B06C4 | 414 | tile emulator: all golden vectors, 0 mismatches; whole system (full run): 100 golden vectors each, bit-exact |
-| LM-0 pump chat v2 | `../NetSilcon-LM-0/models/pump/pump.json` | CBA3B9DB | 456 | whole system: the 14 board-test questions (360 characters) identical to Python, 1,806-3,044 clocks per character |
-| wide96 (synthetic 24-96-160-64-12, tiled) | built by `rv96.wide96()` | 9697E736 | 450 | whole system: 30 random vectors bit-exact, 1,279 clocks |
+| rover (64x6) | `../NetSilcon-64x6/models/rover/rover.json` | 2C634A6D | 414 / 512 | board: 1,000 golden vectors, 0 mismatches, 1,622 clocks = 60.1 µs |
+| maze, pump_health, synthetic, stress (64x6) | `../NetSilcon-64x6/models/<name>/<name>.json` | E814520F, 66B8AAB5, D94A254D, B34B06C4 | 414 | board: all golden vectors (3,200), 0 mismatches; maze model drove the simulated rover through 6 unseen mazes, 6 solved, 7,199 decisions, 0 mismatches |
+| LM-0 pump chat v2 | `../NetSilcon-LM-0/models/pump/pump.json` | CBA3B9DB | 456 | board: 14 / 14 answers identical to Python (360 characters), 2,197 clocks per character |
+| wide96 (synthetic 24-96-160-64-12, tiled) | built by `rv96.wide96()` | 9697E736 | 450 | board: 2,000 random vectors, 0 mismatches, 1,279 clocks |
 
-Not run on the board yet.
+Gowin EDA: logic 52 %, BSRAM 35 / 46, DSP 24 / 24, Fmax 69.9 MHz. Log: `NetSilcon-RV96/results/logs/20261210_001621_board_all.log`.
 
 Each model folder's `README.md` has inputs, outputs, training method and full results.

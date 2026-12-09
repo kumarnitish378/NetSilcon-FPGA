@@ -1,0 +1,150 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW2AR-18C  GW2AR-LV18QN88C8/I7
+add new file: "C:/Users/nitis/Downloads/NetSilcon-6x4/boardtest/rv96/NetSilcon-Models/NetSilcon-RV96/fpga/third_party/picorv32/picorv32.v"
+add new file: "C:/Users/nitis/Downloads/NetSilcon-6x4/boardtest/rv96/NetSilcon-Models/NetSilcon-RV96/fpga/rtl/rv96_npu.v"
+add new file: "C:/Users/nitis/Downloads/NetSilcon-6x4/boardtest/rv96/NetSilcon-Models/NetSilcon-RV96/fpga/rtl/rv96_soc.v"
+add new file: "C:/Users/nitis/Downloads/NetSilcon-6x4/boardtest/rv96/NetSilcon-Models/NetSilcon-RV96/fpga/board/ns_uart.v"
+add new file: "C:/Users/nitis/Downloads/NetSilcon-6x4/boardtest/rv96/NetSilcon-Models/NetSilcon-RV96/fpga/board/tangnano20k_rv96_abs.v"
+add new file: "C:/Users/nitis/Downloads/NetSilcon-6x4/boardtest/rv96/NetSilcon-Models/NetSilcon-RV96/fpga/board/tangnano20k_rv96.cst"
+add new file: "C:/Users/nitis/Downloads/NetSilcon-6x4/boardtest/rv96/NetSilcon-Models/NetSilcon-RV96/fpga/board/tangnano20k.sdc"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v'
+Analyzing Verilog file 'C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_npu.v'
+Analyzing Verilog file 'C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v'
+Analyzing Verilog file 'C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\board\ns_uart.v'
+Analyzing Verilog file 'C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\board\tangnano20k_rv96_abs.v'
+Compiling module 'tangnano20k_rv96'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\board\tangnano20k_rv96_abs.v":8)
+Compiling module 'rv96_soc(FW="C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\fw\fw")'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v":17)
+Extracting RAM for identifier 'fifo'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v":89)
+Compiling module 'picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":62)
+Extracting RAM for identifier 'cpuregs'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":203)
+WARN  (EX3827) : Synthesis - simulation differences may occur when using full_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":403)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1120)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 32("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1245)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 1("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1250)
+WARN  (EX3827) : Synthesis - simulation differences may occur when using full_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1252)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1252)
+WARN  (EX3827) : Synthesis - simulation differences may occur when using full_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1269)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1269)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1315)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1349)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1404)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1498)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1584)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1731)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1736)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1761)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1767)
+WARN  (EX3827) : Synthesis - simulation differences may occur when using full_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1837)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1837)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1842)
+WARN  (EX3827) : Synthesis - simulation differences may occur when using full_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1845)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1845)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 5("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1850)
+WARN  (EX3827) : Synthesis - simulation differences may occur when using full_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1860)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1860)
+WARN  (EX3827) : Synthesis - simulation differences may occur when using full_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1885)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1885)
+WARN  (EX3827) : Synthesis - simulation differences may occur when using full_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1902)
+WARN  (EX3826) : Synthesis - simulation differences may occur when using parallel_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1902)
+WARN  (EX3827) : Synthesis - simulation differences may occur when using full_case directive("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":1486)
+Compiling module 'rv96_ram8(INIT=824'b01000011001110100010111101010101011100110110010101110010011100110010111101101110011010010111010001101001011100110010111101000100011011110111011101101110011011000110111101100001011001000111001100101111010011100110010101110100010100110110100101101100011000110110111101101110001011010011011001111000001101000010111101100010011011110110000101110010011001000111010001100101011100110111010000101111011100100111011000111001001101100010111101001110011001010111010001010011011010010110110001100011011011110110111000101101010011010110111101100100011001010110110001110011001011110100111001100101011101000101001101101001011011000110001101101111011011100010110101010010010101100011100100110110001011110110011001110000011001110110000100101111011001100111011100101111011001100111011101011111011000100011000000101110011011010110010101101101)'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v":146)
+Extracting RAM for identifier 'm'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v":153)
+Compiling module 'rv96_ram8(INIT=824'b01000011001110100010111101010101011100110110010101110010011100110010111101101110011010010111010001101001011100110010111101000100011011110111011101101110011011000110111101100001011001000111001100101111010011100110010101110100010100110110100101101100011000110110111101101110001011010011011001111000001101000010111101100010011011110110000101110010011001000111010001100101011100110111010000101111011100100111011000111001001101100010111101001110011001010111010001010011011010010110110001100011011011110110111000101101010011010110111101100100011001010110110001110011001011110100111001100101011101000101001101101001011011000110001101101111011011100010110101010010010101100011100100110110001011110110011001110000011001110110000100101111011001100111011100101111011001100111011101011111011000100011000100101110011011010110010101101101)'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v":146)
+Extracting RAM for identifier 'm'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v":153)
+Compiling module 'rv96_ram8(INIT=824'b01000011001110100010111101010101011100110110010101110010011100110010111101101110011010010111010001101001011100110010111101000100011011110111011101101110011011000110111101100001011001000111001100101111010011100110010101110100010100110110100101101100011000110110111101101110001011010011011001111000001101000010111101100010011011110110000101110010011001000111010001100101011100110111010000101111011100100111011000111001001101100010111101001110011001010111010001010011011010010110110001100011011011110110111000101101010011010110111101100100011001010110110001110011001011110100111001100101011101000101001101101001011011000110001101101111011011100010110101010010010101100011100100110110001011110110011001110000011001110110000100101111011001100111011100101111011001100111011101011111011000100011001000101110011011010110010101101101)'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v":146)
+Extracting RAM for identifier 'm'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v":153)
+Compiling module 'rv96_ram8(INIT=824'b01000011001110100010111101010101011100110110010101110010011100110010111101101110011010010111010001101001011100110010111101000100011011110111011101101110011011000110111101100001011001000111001100101111010011100110010101110100010100110110100101101100011000110110111101101110001011010011011001111000001101000010111101100010011011110110000101110010011001000111010001100101011100110111010000101111011100100111011000111001001101100010111101001110011001010111010001010011011010010110110001100011011011110110111000101101010011010110111101100100011001010110110001110011001011110100111001100101011101000101001101101001011011000110001101101111011011100010110101010010010101100011100100110110001011110110011001110000011001110110000100101111011001100111011100101111011001100111011101011111011000100011001100101110011011010110010101101101)'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v":146)
+Extracting RAM for identifier 'm'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_soc.v":153)
+Compiling module 'rv96_npu'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_npu.v":25)
+Compiling module 'rv96_wram_blk'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_npu.v":159)
+Extracting RAM for identifier 'm'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_npu.v":168)
+Compiling module 'rv96_act_ram'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_npu.v":175)
+Extracting RAM for identifier 'm'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_npu.v":183)
+Compiling module 'rv96_requant'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\rtl\rv96_npu.v":137)
+Compiling module 'ns_uart_rx'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\board\ns_uart.v":7)
+Compiling module 'ns_uart_tx'("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\board\ns_uart.v":42)
+NOTE  (EX0101) : Current top module is "tangnano20k_rv96"
+WARN  (EX0211) : The output port "pcpi_insn[31]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[30]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[29]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[28]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[27]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[26]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[25]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[24]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[23]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[22]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[21]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[20]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[19]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[18]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[17]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[16]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[15]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[14]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[13]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[12]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[11]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[10]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[9]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[8]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[7]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[6]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[5]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[4]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[3]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[2]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[1]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+WARN  (EX0211) : The output port "pcpi_insn[0]" of module "picorv32(ENABLE_COUNTERS=0,ENABLE_COUNTERS64=0,CATCH_MISALIGN=0,CATCH_ILLINSN=0,PROGADDR_RESET=32'h0,STACKADDR=32'h4000)" has no driver, assigning undriven bits to Z, simulation mismatch possible("C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\third_party\picorv32\picorv32.v":111)
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+[95%] Generate netlist file "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\gowin\rv96\impl\gwsynthesis\rv96.vg" completed
+[100%] Generate report file "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\gowin\rv96\impl\gwsynthesis\rv96_syn.rpt.html" completed
+GowinSynthesis finish
+Reading netlist file: "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\gowin\rv96\impl\gwsynthesis\rv96.vg"
+Parsing netlist file "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\gowin\rv96\impl\gwsynthesis\rv96.vg" completed
+Processing netlist completed
+Reading constraint file: "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\fpga\board\tangnano20k_rv96.cst"
+Physical Constraint parsed completed
+Running placement......
+[10%] Placement Phase 0 completed
+[20%] Placement Phase 1 completed
+[30%] Placement Phase 2 completed
+[50%] Placement Phase 3 completed
+Running routing......
+[60%] Routing Phase 0 completed
+[70%] Routing Phase 1 completed
+[80%] Routing Phase 2 completed
+WARN  (PR1014) : Generic routing resource will be used to clock signal 'clk_d' by the specified constraint. And then it may lead to the excessive delay or skew
+[90%] Routing Phase 3 completed
+Running timing analysis......
+[95%] Timing analysis completed
+Placement and routing completed
+Bitstream generation in progress......
+Bitstream generation completed
+Running power analysis......
+[100%] Power analysis completed
+Generate file "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\gowin\rv96\impl\pnr\rv96.power.html" completed
+Generate file "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\gowin\rv96\impl\pnr\rv96.pin.html" completed
+Generate file "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\gowin\rv96\impl\pnr\rv96.rpt.html" completed
+Generate file "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\gowin\rv96\impl\pnr\rv96.rpt.txt" completed
+Generate file "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\gowin\rv96\impl\pnr\rv96.tr.html" completed
+Generate file "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\gowin\rv96\impl\pnr\rv96.tr" completed
+Thu Dec 10 00:07:29 2026
+

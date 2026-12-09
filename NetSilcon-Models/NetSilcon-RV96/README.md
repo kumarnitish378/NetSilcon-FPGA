@@ -13,16 +13,15 @@ So the network shape comes from the uploaded model, not from the bitstream. The 
 NetSilcon-64x6 models, the NetSilcon-LM-0 language model (the CPU does the embedding lookup, the
 32-character context and the text loop) and a test model with 96- and 160-wide layers.
 
-> **Status, measured (6–7 Dec 2026, rebuilt from a fresh clone on 7 Dec):** Python ⇄ Verilog bit-exact. The NPU alone passes 300 random tiles,
-> and the whole system (CPU + real firmware + NPU over the UART) passes 104 / 104 commands: all model
-> types uploaded at run time, golden vectors of the 64x6 rover model, the 96-lane model, the example
-> network of `python/example_run_model.py`, three questions answered on the chip identical to Python,
-> and a damaged upload refused. The full run (729 / 729) adds the other four 64x6 models and all 14 LM-0
-> board-test questions. Mutation test:
-> **14 / 14** deliberate bugs caught. Open-source synthesis for the Tang Nano 20K fits: **all 96 int8
-> multipliers** (MULT9X9 96 / 96), BSRAM 33 / 46, LUT4 58 %.
-> **Not done yet:** Gowin EDA build and the run on the board (the board test is ready:
-> `python/rv96_host.py COM7 all`), power measurement.
+> **Status, measured on the Tang Nano 20K (10 Dec 2026):** one Gowin EDA bitstream, every model uploaded
+> at run time over USB, every chip answer compared with the Python int8 model:
+> the five NetSilcon-64x6 models on all **4,200 golden vectors, 0 mismatches**; the maze model **driving the
+> simulated rover through 6 unseen mazes, all solved, 7,199 board decisions, 0 mismatches**; wide96
+> (24 → 96 → 160 → 64 → 12) on 2,000 random vectors, 0 mismatches; the **LM-0 language model answering all
+> 14 questions on the chip**, 360 characters, identical to Python; a damaged upload refused; 0 UART overruns.
+> Gowin EDA: logic 52 %, BSRAM 35 / 46, DSP 24 / 24 (all 96 int8 multipliers), **Fmax 69.9 MHz** (the clock is
+> 27 MHz). Before that: simulation (whole system 729 / 729 commands) and mutation tests (14 / 14 caught).
+> Not measured: power (Gowin estimates 251 mW).
 
 ## The chip
 
@@ -41,8 +40,8 @@ NetSilcon-64x6 models, the NetSilcon-LM-0 language model (the CPU does the embed
 | Network shape | fixed 16 → 64×6 → 16 | from the model: any int8 MLP that fits 512 weight words per lane: up to 510 inputs per neuron, layers up to 512 wide, up to 16 layers |
 | Sequencer | hard-wired | RISC-V firmware issuing tiles |
 | Models it runs | 64x6 models | 64x6 models, LM-0 language model, wider/tiled networks |
-| Rover model, one inference | 447 clocks (16.6 µs) | 1,622 clocks (60 µs), simulation |
-| Language model, one character | 510 clocks (LM-0's own chip) | 1,806–3,044 clocks (67–113 µs), simulation, 14 questions |
+| Rover model, one inference | 447 clocks (16.6 µs) | 1,622 clocks (60 µs), on the board |
+| Language model, one character | 510 clocks (LM-0's own chip) | 2,197 clocks (81 µs) on average, on the board, 14 questions |
 
 The price of the flexibility is speed: the firmware needs about 110 clocks to issue each tile, and
 the NPU does not overlap one tile's output with the next tile's input. Both are faster than the
@@ -89,6 +88,20 @@ if the CRC does not match, the model stays invalid and inference is refused.
 
 ## Results
 
+### On the board (`results/results_board.txt`, log `results/logs/20261210_001621_board_all.log`)
+
+| Check | Result |
+|---|---|
+| Gowin EDA (`docs/gowin_reports/`) | logic 10,635 / 20,736 (52 %), registers 6,969 (45 %), BSRAM 35 / 46, DSP 24 / 24, Fmax 69.9 MHz, no negative slack |
+| Five 64x6 models (rover, maze, pump_health, synthetic, stress) | each uploaded in 2.04 s, CRC matched; 4,200 / 4,200 golden vectors identical; 1,622 clocks = 60.1 µs per inference |
+| Maze model drives the rover (hardware in the loop) | 6 unseen mazes (4×4 and 6×6), 6 solved, 0 crashes, identical to Python 6 / 6, 7,199 decisions, 0 mismatches |
+| wide96, tiled layers | 2,000 random vectors, 0 mismatches, 1,279 clocks = 47.4 µs |
+| LM-0 language model | 14 / 14 answers identical to Python (360 characters), 2,197 clocks = 81 µs per character on average |
+| Example script (`python/example_run_model.py COM7`) | upload 0.06 s, chip `[-20, 14, 14, -12]` = Python, 559 clocks |
+| Damaged upload | refused (status 1), inference refused |
+
+### Simulation and synthesis
+
 | Check | Result |
 |---|---|
 | Python tile emulator vs reference maths | rover, maze, pump_health, synthetic, stress: all 64x6 golden vectors (4,200), LM-0 200 contexts, wide96 200 vectors: 0 mismatches |
@@ -124,8 +137,7 @@ mazes, the 96-lane model, and the 14-question LM-0 chat.
 
 ## Limits
 
-- Not built in Gowin EDA and not run on the board yet; all numbers above are simulation and
-  open-source synthesis.
+- The rovers are simulated (hardware in the loop); no real rover yet. Power is not measured.
 - 512 weight words per lane: a model's tiles together need at most 512 rows (`(n_in + 2)` per tile).
   The rover model uses 414, LM-0 456.
 - Activations and weights int8, sums 24-bit, one shift per layer: the same maths as 64x6 and LM-0.
@@ -145,5 +157,6 @@ fpga/tb/         tb_npu.v, tb_soc.v (+ generated stimulus)
 fpga/scripts/    run_soc_sim.sh, make_npu_tb.py, make_soc_tb.py, check_soc.py, mutation_test.py,
                  build_opensource.sh, gowin_rv96.tcl, run_board_test.bat
 fpga/third_party/picorv32/   PicoRV32 by Claire Xenia Wolf (ISC license, see COPYING), unmodified
-results/         results_sim.txt, logs/
+results/         results_board.txt, results_sim.txt, logs/
+docs/gowin_reports/  Gowin EDA resource report, timing + power summary, build log
 ```

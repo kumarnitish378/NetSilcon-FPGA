@@ -152,14 +152,14 @@ decisions, 0 mismatches). Loadable engine (4 Dec 2026): one fixed bitstream runs
 program (43 / 68 instructions, CRC-checked); 13 % logic, 3 DSP, Fmax 44.0 MHz; board 7,500 vectors and 9,082 driving
 decisions, 0 mismatches. Details: `NetSilcon-OpNet/README.md`.
 
-**NetSilcon-RV96 (6 Dec 2026):** PicoRV32 (RV32I, no multiplier) + 96-lane NPU with one op, the tile
+**NetSilcon-RV96 (6-10 Dec 2026):** PicoRV32 (RV32I, no multiplier) + 96-lane NPU with one op, the tile
 (acc = bias + sum x*w for 96 outputs, requant to the act RAM, (n_in+4)+(n_out+3) clocks, argmax kept).
 Firmware (clang, 4.8 KB) receives a model stream (rows written straight into 24 x 512x32 weight RAMs, CRC-32),
-runs layers as tiles of 96, and runs LM-0 (embedding, 32-char window, argmax). Simulation: NPU 300 random tiles
-0 mismatches; whole system (Verilator) 104/104 commands: rover golden vectors, wide96 (24-96-160-64-12), example 8-32-4, LM-0
-3 answers identical to Python, damaged upload refused, 0 UART overruns at 5x the board's byte rate. Rover
-1,622 clocks/inference (64x6: 447), LM 1,806-3,044 clocks/char over 14 questions (LM-0 chip: 510). Full run (all five 64x6 models x 100 vectors, 14 LM-0 questions): 729/729. Mutation 14/14.
-yosys+nextpnr: LUT4 58 %, DFF 47 %, BSRAM 33/46, MULT9X9 96/96, 112 MHz (estimate). Not yet: Gowin EDA, board.
+runs layers as tiles of 96, and runs LM-0 (embedding, 32-char window, argmax). Board (10 Dec, Gowin EDA:
+logic 52 %, BSRAM 35/46, DSP 24/24, Fmax 69.9 MHz): five 64x6 models 4,200/4,200 golden vectors; maze HIL
+6/6 unseen mazes solved, 7,199 decisions, 0 mismatches; wide96 2,000 vectors; LM-0 14/14 answers identical
+(2,197 clocks/char); rover 1,622 clocks = 60 us (64x6: 447). Simulation before: whole system 729/729,
+mutation 14/14. Gowin lesson: initial loops over 2000 iterations fail synthesis (EX3934).
 Details: `NetSilcon-RV96/README.md`.
 
 ## 7. How to verify (no board needed)

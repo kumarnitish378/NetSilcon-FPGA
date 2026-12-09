@@ -1,0 +1,6 @@
+===== RV96 example on the board 10/12/2026  0:22:29.10 
+shape [8, 32, 4] | tiles and weight rows: 44 of 512
+upload: status 0 (0 = ok), CRC-32 EF031C2E, 44 rows, 0.06 s
+chip  : [-20, 14, 14, -12] (559 clocks)
+python: [-20, 14, 14, -12]
+===== DONE 10/12/2026  0:22:29.88 

@@ -182,7 +182,8 @@ module rv96_act_ram (
 );
     (* syn_ramstyle = "block_ram" *) reg [7:0] m [0:2047] /* synthesis syn_ramstyle = "block_ram" */;
     integer i;
-    initial for (i = 0; i < 2048; i = i + 1) m[i] = 8'd0;
+    // two halves per pass: Gowin synthesis stops loops after 2000 iterations
+    initial for (i = 0; i < 1024; i = i + 1) begin m[i] = 8'd0; m[i + 1024] = 8'd0; end
     always @(posedge clk) if (we) m[waddr] <= wdata;
     always @(posedge clk) rdata <= m[raddr];
 endmodule

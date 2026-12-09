@@ -1,0 +1,28 @@
+===== RV96 board test 10/12/2026  0:06:28.59 
+----- Gowin build 
+----- program 
+ Finished.
+----- board 
+NetSilcon-RV96 host  2026-12-10T00:07:40  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 all
+info: lanes 96, firmware v1, model valid 0, kind 0, layers 0, weight words 0, CRC-32 00000000, receive overruns 0
+damaged upload: status 1 (1 = CRC mismatch), inference refused with error 1: OK
+rover        (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 2C634A6D, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+maze         (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 E814520F, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+pump_health  (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 66B8AAB5, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+synthetic    (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 D94A254D, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+stress       (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 B34B06C4, 414 words | 200 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+Traceback (most recent call last):
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 201, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 142, in main
+    from maze_sim import make_maze, run as maze_run, MazeNet
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-64x6\python\maze_sim\maze_sim.py", line 26, in <module>
+    import rover64 as r6  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-64x6\python\maze_sim\..\..\python\rover_sim\rover64.py", line 34, in <module>
+    import rover_sim as rs  # noqa: E402  (the NetSilcon-6x4 simulator: worlds, physics, safety, supervisor)
+    ^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'rover_sim'
+===== DONE 10/12/2026  0:09:08.34 

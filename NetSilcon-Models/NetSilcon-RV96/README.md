@@ -1,0 +1,162 @@
+# NetSilcon-RV96: a small RISC-V controller + a 96-lane neural array
+
+NetSilcon-64x6 has one fixed shape (16 → 64×6 → 16) and a hard-wired sequencer. NetSilcon-RV96 keeps
+the same neuron maths but splits the chip in two:
+
+- **NPU:** 96 int8 multiply-add lanes with **one operation, the tile**: "96 neurons read the same
+  input vector, each with its own weights, and write their requantized outputs back".
+- **Controller:** a **PicoRV32** RISC-V core (RV32I, no multiplier: it never does the maths) running
+  firmware in C. It receives a model over the UART, puts the weights into the lanes' memories, and
+  runs any network **as a list of tiles**.
+
+So the network shape comes from the uploaded model, not from the bitstream. The same bitstream runs the
+NetSilcon-64x6 models, the NetSilcon-LM-0 language model (the CPU does the embedding lookup, the
+32-character context and the text loop) and a test model with 96- and 160-wide layers.
+
+> **Status, measured on the Tang Nano 20K (10 Dec 2026):** one Gowin EDA bitstream, every model uploaded
+> at run time over USB, every chip answer compared with the Python int8 model:
+> the five NetSilcon-64x6 models on all **4,200 golden vectors, 0 mismatches**; the maze model **driving the
+> simulated rover through 6 unseen mazes, all solved, 7,199 board decisions, 0 mismatches**; wide96
+> (24 → 96 → 160 → 64 → 12) on 2,000 random vectors, 0 mismatches; the **LM-0 language model answering all
+> 14 questions on the chip**, 360 characters, identical to Python; a damaged upload refused; 0 UART overruns.
+> Gowin EDA: logic 52 %, BSRAM 35 / 46, DSP 24 / 24 (all 96 int8 multipliers), **Fmax 69.9 MHz** (the clock is
+> 27 MHz). Before that: simulation (whole system 729 / 729 commands) and mutation tests (14 / 14 caught).
+> Not measured: power (Gowin estimates 251 mW).
+
+## The chip
+
+```
+ UART ──► 64-byte FIFO ──► PicoRV32 (RV32I) ──── bus ────┬── RAM 16 KB (firmware, data, stack)
+                                                          ├── NPU registers (tile, start, busy, clock, argmax)
+                                                          ├── act RAM 2 KB  (inputs, layer outputs)
+                                                          └── weight RAM write (24 block RAMs)
+ NPU: weight RAM 24 × (512 × 32 bit) ──► 96 lanes: acc += x · w  (one input byte broadcast per clock)
+      └─► 96 sums → shift chain → ONE shared requantizer (ReLU, round, shift, clamp) → act RAM
+```
+
+| | NetSilcon-64x6 | NetSilcon-RV96 |
+|---|---|---|
+| MAC lanes | 64 | **96** |
+| Network shape | fixed 16 → 64×6 → 16 | from the model: any int8 MLP that fits 512 weight words per lane: up to 510 inputs per neuron, layers up to 512 wide, up to 16 layers |
+| Sequencer | hard-wired | RISC-V firmware issuing tiles |
+| Models it runs | 64x6 models | 64x6 models, LM-0 language model, wider/tiled networks |
+| Rover model, one inference | 447 clocks (16.6 µs) | 1,622 clocks (60 µs), on the board |
+| Language model, one character | 510 clocks (LM-0's own chip) | 2,197 clocks (81 µs) on average, on the board, 14 questions |
+
+The price of the flexibility is speed: the firmware needs about 110 clocks to issue each tile, and
+the NPU does not overlap one tile's output with the next tile's input. Both are faster than the
+UART (one byte takes 2,340 clocks), so it does not matter for the tests here.
+
+### The tile (`fpga/rtl/rv96_npu.v`)
+
+```
+for lane j in 0..95:   acc_j = bias_j + Σ_{i < n_in} x[x_addr + i] · w[w_base + 2 + i][j]      (24-bit)
+for k < n_out:         act[y_addr + k] = requant(acc_k, shift, relu)
+bias_j = signed(w[w_base + 1][j]) · 256 + w[w_base][j]
+requant: ReLU (optional), (acc + 2^(s-1)) >> s, clamp 0..127 (ReLU) or −128..127
+```
+
+A tile takes `(n_in + 4) + (n_out + 3)` clocks. The drain also keeps the **argmax** of the outputs, so
+the language model picks its next character with one register read. A layer wider than 96 is split into
+tiles of 96 outputs; the layer list, tile bases and ping-pong buffers are the firmware's job.
+
+### Memory map (`fpga/rtl/rv96_soc.v`)
+
+| Address | What |
+|---|---|
+| `0x0000_0000` | RAM 16 KB (4 byte-wide block RAMs, preloaded with the firmware) |
+| `0x1000_0000` | NPU: `+0` W_BASE, `+4` N_IN, `+8` X_ADDR, `+C` Y_ADDR, `+10` N_OUT, `+14` CTRL (shift, relu), `+18` start / busy, `+1C` clock counter, `+20` argmax |
+| `0x1100_0000` | act RAM, one byte per word (2048) |
+| `0x1200_0000` | weight RAM write, word index {bank, address} (24 × 512) |
+| `0x2000_0000` | UART: `+0` receive (64-byte FIFO), `+4` send, `+8` status + overrun counter, `+C` LEDs |
+
+### UART protocol (115200 8N1, `firmware/main.c`)
+
+| Command | Reply |
+|---|---|
+| `Q` | `q` valid, kind, layers, lanes, words, CRC-32, overruns, version, chk |
+| `L` + model stream | `l` status (0 ok, 1 CRC mismatch, 2 bad header, 3 stream stopped), CRC-32, words, chk |
+| `I` + inputs | `i` outputs, clocks, chk |
+| `R` | `r` (language model: blank context) |
+| `G` n + n symbol ids | `g` generated ids, `FF`, count, clocks, chk |
+| on error | `e` code (1 no model, 2 wrong kind, 3 input stopped, 4 bad symbol) |
+
+The model stream (`python/rv96.py`): header (layer sizes, shifts, ReLU flags), the embedding table for a
+language model, then each layer as rows (bias low bytes, bias high bytes, then one row per input),
+ending with a CRC-32. The firmware writes the rows straight into the lanes' memories while they arrive;
+if the CRC does not match, the model stays invalid and inference is refused.
+
+## Results
+
+### On the board (`results/results_board.txt`, log `results/logs/20261210_001621_board_all.log`)
+
+| Check | Result |
+|---|---|
+| Gowin EDA (`docs/gowin_reports/`) | logic 10,635 / 20,736 (52 %), registers 6,969 (45 %), BSRAM 35 / 46, DSP 24 / 24, Fmax 69.9 MHz, no negative slack |
+| Five 64x6 models (rover, maze, pump_health, synthetic, stress) | each uploaded in 2.04 s, CRC matched; 4,200 / 4,200 golden vectors identical; 1,622 clocks = 60.1 µs per inference |
+| Maze model drives the rover (hardware in the loop) | 6 unseen mazes (4×4 and 6×6), 6 solved, 0 crashes, identical to Python 6 / 6, 7,199 decisions, 0 mismatches |
+| wide96, tiled layers | 2,000 random vectors, 0 mismatches, 1,279 clocks = 47.4 µs |
+| LM-0 language model | 14 / 14 answers identical to Python (360 characters), 2,197 clocks = 81 µs per character on average |
+| Example script (`python/example_run_model.py COM7`) | upload 0.06 s, chip `[-20, 14, 14, -12]` = Python, 559 clocks |
+| Damaged upload | refused (status 1), inference refused |
+
+### Simulation and synthesis
+
+| Check | Result |
+|---|---|
+| Python tile emulator vs reference maths | rover, maze, pump_health, synthetic, stress: all 64x6 golden vectors (4,200), LM-0 200 contexts, wide96 200 vectors: 0 mismatches |
+| NPU alone (`fpga/tb/tb_npu.v`) | 300 random tiles (addresses wrapping, n_in 1–510, every shift), 14,710 bytes, 0 mismatches, clock count exact |
+| Whole system, full (`run_soc_sim.sh 100 full`) | **729 / 729** commands: all five 64x6 models × 100 golden vectors, wide96, the example network, and the 14 LM-0 board-test questions (360 characters) identical to Python |
+| Whole system (`fpga/scripts/run_soc_sim.sh 30`) | 104 / 104 commands correct; bytes sent 5× faster than the real UART, FIFO peak 7 of 64, 0 overruns |
+| Mutation test (`fpga/scripts/mutation_test.py`) | 14 / 14 caught (9 in the NPU, 2 in the bus/UART, 3 in the firmware) |
+| Open-source synthesis (`fpga/scripts/build_opensource.sh`) | LUT4 12,108 (58 %), DFF 7,357 (47 %), BSRAM 33 / 46, MULT9X9 96 / 96; nextpnr 112 MHz (estimate) |
+| Firmware | 4.8 KB code + data, clang RV32I, no multiply or divide anywhere |
+| Example network 8 → 32 → 4 (`python/example_run_model.py`) | 30 vectors bit-exact in the whole-system test, 559 clocks (21 µs) per inference |
+
+Details: `results/results_sim.txt`.
+
+## Run it
+
+```bash
+python3 python/rv96.py                          # Python reference: tiles vs maths, all models
+bash firmware/build.sh                          # clang RV32I -> fpga/fw/fw_b0..3.mem
+bash fpga/scripts/run_soc_sim.sh 30             # whole system in Verilator (about 3 minutes)
+bash fpga/scripts/run_soc_sim.sh 100 full       # all five 64x6 models, 14 LM-0 questions (about 4 minutes)
+python3 fpga/scripts/make_npu_tb.py && (cd fpga/tb && iverilog -g2012 -o npu ../rtl/rv96_npu.v tb_npu.v && vvp npu)
+python3 fpga/scripts/mutation_test.py           # 14 deliberate bugs (about 30 minutes)
+bash fpga/scripts/build_opensource.sh           # yosys + nextpnr estimate, fpga/build/rv96.fs
+python3 python/fake_board.py                    # host tool against a software board
+python3 python/example_run_model.py FAKE        # smallest example: your own 8 -> 32 -> 4 network
+```
+
+On the board (Windows, Gowin EDA): `fpga\scripts\run_board_test.bat COM7` builds with
+`fpga/scripts/gowin_rv96.tcl` (the four `fw_b*.mem` files must sit next to the Gowin project, the
+script copies them), programs the Tang Nano 20K and runs `python/rv96_host.py COM7 all`: the five
+64x6 models on all their golden vectors, the maze model driving the simulated rover through unseen
+mazes, the 96-lane model, and the 14-question LM-0 chat.
+
+## Limits
+
+- The rovers are simulated (hardware in the loop); no real rover yet. Power is not measured.
+- 512 weight words per lane: a model's tiles together need at most 512 rows (`(n_in + 2)` per tile).
+  The rover model uses 414, LM-0 456.
+- Activations and weights int8, sums 24-bit, one shift per layer: the same maths as 64x6 and LM-0.
+- The CPU only controls. There is no overlap between tiles, so small layers spend more time in the
+  firmware than in the lanes.
+- Uses every multiplier of the GW2AR-18; a bigger FPGA would be needed for more lanes.
+
+## Layout
+
+```
+python/          rv96.py (reference, tile emulator, model stream), protocol.py, rv96_host.py, fake_board.py,
+                 example_run_model.py (build, upload and run your own network)
+firmware/        main.c, start.S, link.ld, build.sh
+fpga/rtl/        rv96_npu.v (96 lanes, tile sequencer, requantizer, memories), rv96_soc.v (bus, RAM, UART FIFO)
+fpga/board/      tangnano20k_rv96.v, .cst, .sdc, ns_uart.v
+fpga/tb/         tb_npu.v, tb_soc.v (+ generated stimulus)
+fpga/scripts/    run_soc_sim.sh, make_npu_tb.py, make_soc_tb.py, check_soc.py, mutation_test.py,
+                 build_opensource.sh, gowin_rv96.tcl, run_board_test.bat
+fpga/third_party/picorv32/   PicoRV32 by Claire Xenia Wolf (ISC license, see COPYING), unmodified
+results/         results_board.txt, results_sim.txt, logs/
+docs/gowin_reports/  Gowin EDA resource report, timing + power summary, build log
+```

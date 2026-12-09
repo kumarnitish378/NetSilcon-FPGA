@@ -112,6 +112,16 @@ ArduPilot-Rover-style controller and a 22,928-parameter network; on LiDAR obstac
 is clearly worse than the network. The drive equation runs on the Tang Nano 20K, bit-exact (3,000 vectors and
 4,319 hardware-in-the-loop driving decisions, 0 mismatches).
 
+### NetSilcon-RV96: a RISC-V controller + a 96-lane neural array
+
+[NetSilcon-RV96](NetSilcon-Models/NetSilcon-RV96/) splits the chip into a **PicoRV32** RISC-V core (control
+only, firmware in C) and a **96-lane** int8 MAC array with one operation, the tile (96 neurons, one input
+vector). The firmware runs any int8 MLP as a list of tiles, so the network shape comes from the uploaded model:
+one bitstream runs the 64x6 models, the LM-0 language model and a model with 96- and 160-wide layers.
+On the Tang Nano 20K (10 Dec 2026): the five 64x6 models on all 4,200 golden vectors, the maze model driving
+the simulated rover through 6 unseen mazes (7,199 decisions) and LM-0 answering 14 questions, all identical to
+Python, 0 mismatches. Gowin EDA: logic 52 %, BSRAM 35 / 46, all 96 int8 multipliers, Fmax 69.9 MHz.
+
 ### Shared by all models
 
 - **Neuron math:** `acc = bias + Σ x·w` (int8 × int8), ReLU on hidden layers,
@@ -170,6 +180,7 @@ NetSilcon-Models/
   NetSilcon-NF4x4/         rewirable neuron fabric: 16 neuron blocks, architecture + model uploaded at run time
   NetSilcon-LM-0/          character language model on the FPGA (32-char context -> next char)
   NetSilcon-OpNet/         experiment series: learned equations (operator networks)
+  NetSilcon-RV96/          RISC-V controller + 96-lane neural array, network shape from the model
 ```
 
 Every model folder is grouped the same way:

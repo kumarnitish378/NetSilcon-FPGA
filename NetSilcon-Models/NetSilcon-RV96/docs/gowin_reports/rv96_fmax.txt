@@ -1,0 +1,5 @@
+Gowin timing + power report, NetSilcon-RV96 (tangnano20k_rv96), GW2AR-18C, built 2026-12-10
+
+Max Frequency Summary: NO. Clock Name Constraint Actual Fmax Logic Level Entity 1 clk 27.000(MHz) 69.917(MHz) 3 TOP Total Negative Slack Summary: Clock Name Analysis Type Endpoints TNS Number of Endpoints clk Setup 0.000 0 clk Hold 0.000 0
+
+Total Power (mW) 251.392 Quiescent Power (mW) 122.800 Dynamic Power (mW) 128.592 Thermal Information: Junction Temperature 32.502 Theta JA 29.840 Max Allowed Am

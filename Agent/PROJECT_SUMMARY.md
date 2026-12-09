@@ -29,6 +29,7 @@ NetSilcon-Models/
   NetSilcon-NF4x4/            rewirable neuron fabric (16 blocks x 4 neurons; wiring + weights uploaded)
   NetSilcon-LM-0/             character language model (32-char context, 42 symbols) on the 64x6 datapath
   NetSilcon-OpNet/            experiment series: operator networks (a learned equation is the model, no weights)
+  NetSilcon-RV96/             PicoRV32 controller + 96-lane NPU; any int8 MLP as a list of tiles
 ```
 
 Every model folder has the same grouping (run all commands from inside the model folder):
@@ -150,6 +151,16 @@ pass (the top waits 16 clocks). With full constants both equations need 174 % of
 decisions, 0 mismatches). Loadable engine (4 Dec 2026): one fixed bitstream runs either equation as an uploaded
 program (43 / 68 instructions, CRC-checked); 13 % logic, 3 DSP, Fmax 44.0 MHz; board 7,500 vectors and 9,082 driving
 decisions, 0 mismatches. Details: `NetSilcon-OpNet/README.md`.
+
+**NetSilcon-RV96 (6-10 Dec 2026):** PicoRV32 (RV32I, no multiplier) + 96-lane NPU with one op, the tile
+(acc = bias + sum x*w for 96 outputs, requant to the act RAM, (n_in+4)+(n_out+3) clocks, argmax kept).
+Firmware (clang, 4.8 KB) receives a model stream (rows written straight into 24 x 512x32 weight RAMs, CRC-32),
+runs layers as tiles of 96, and runs LM-0 (embedding, 32-char window, argmax). Board (10 Dec, Gowin EDA:
+logic 52 %, BSRAM 35/46, DSP 24/24, Fmax 69.9 MHz): five 64x6 models 4,200/4,200 golden vectors; maze HIL
+6/6 unseen mazes solved, 7,199 decisions, 0 mismatches; wide96 2,000 vectors; LM-0 14/14 answers identical
+(2,197 clocks/char); rover 1,622 clocks = 60 us (64x6: 447). Simulation before: whole system 729/729,
+mutation 14/14. Gowin lesson: initial loops over 2000 iterations fail synthesis (EX3934).
+Details: `NetSilcon-RV96/README.md`.
 
 ## 7. How to verify (no board needed)
 

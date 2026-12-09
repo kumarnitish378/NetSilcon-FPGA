@@ -1,0 +1,43 @@
+NetSilcon-RV96 on the Sipeed Tang Nano 20K (GW2AR-18C), 10 Dec 2026
+Gowin EDA V1.9.11.03 Education, fpga/scripts/gowin_rv96_board.tcl (absolute-path copy of gowin_rv96.tcl)
+
+== Gowin EDA (docs/gowin_reports/rv96.rpt.txt, rv96_fmax.txt) ==
+Logic     10,635 / 20,736  52 %   (7,796 LUT, 2,791 ALU)
+Register   6,969 / 15,750  45 %
+BSRAM         35 / 46      77 %
+DSP           24 / 24     100 %   (the 96 int8 multipliers)
+Fmax      69.9 MHz at the 27 MHz clock, setup and hold slack positive (TNS 0)
+Power     251.4 mW total (122.8 quiescent, 128.6 dynamic): Gowin estimate, not measured
+
+== Board test (results/logs/20261210_001621_board_all.log, python/rv96_host.py COM7 all) ==
+NetSilcon-RV96 host  2026-12-10T00:16:21  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 all
+info: lanes 96, firmware v1, model valid 0, kind 0, layers 4, weight words 450, CRC-32 E814520F, receive overruns 0
+damaged upload: status 1 (1 = CRC mismatch), inference refused with error 1: OK
+rover        (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 2C634A6D, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+maze         (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 E814520F, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+pump_health  (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 66B8AAB5, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+synthetic    (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 D94A254D, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+stress       (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 B34B06C4, 414 words | 200 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+  maze 4x4 seed 1000: board solved    46.8 s, Python solved    46.8 s
+  maze 4x4 seed 1001: board solved    29.7 s, Python solved    29.7 s
+  maze 4x4 seed 1002: board solved    28.1 s, Python solved    28.1 s
+  maze 6x6 seed 1000: board solved    84.7 s, Python solved    84.7 s
+  maze 6x6 seed 1001: board solved    46.1 s, Python solved    46.1 s
+  maze 6x6 seed 1002: board solved   124.3 s, Python solved   124.3 s
+maze HIL: 6 unseen mazes, solved 6, crashes 0, identical to Python 6/6, 7199 board decisions, 0 mismatches
+wide96 [24, 96, 160, 64, 12]: upload status 0, CRC-32 9697E736, 450 words | 2000 random vectors, 0 mismatches | 1279 clocks = 47.4 us per inference
+LM-0 language model: upload 28104 B in 2.45 s, status 0, CRC-32 CBA3B9DB, 456 words
+LM-0 on the chip: 14/14 answers identical to Python, 360 characters, 2197 clocks per character = 81 us at 27 MHz
+info: model valid 1, kind 1, CRC-32 CBA3B9DB, receive overruns 0
+RESULT: PASS
+
+== Example script (results/logs/20261210_002229_example_run_model.log) ==
+shape [8, 32, 4] | tiles and weight rows: 44 of 512
+upload: status 0 (0 = ok), CRC-32 EF031C2E, 44 rows, 0.06 s
+chip  : [-20, 14, 14, -12] (559 clocks)
+python: [-20, 14, 14, -12]
+
+== Notes ==
+- First Gowin run failed: an initial loop of 2048 iterations (act RAM clear) is over the Gowin synthesis limit of 2000; split in two (commit "act RAM init loop split").
+- First two board runs stopped on the PC side: a missing Python folder in the package, then a 2 s serial write timeout shorter than a 29 KB upload (2.5 s). Both fixed in the host tool/package; the board was not changed between runs 21-23.

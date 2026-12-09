@@ -2,3 +2,6 @@ NetSilcon-6x4
 Copyright 2026 Nitish Kumar Sharma
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository includes PicoRV32 (NetSilcon-Models/NetSilcon-RV96/fpga/third_party/picorv32/),
+Copyright (C) 2015 Claire Xenia Wolf, under the ISC license (see the COPYING file there).

@@ -1,0 +1,65 @@
+===== RV96 board test (no rebuild) 10/12/2026  0:16:20.80 
+NetSilcon-RV96 host  2026-12-10T00:16:21  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 all
+info: lanes 96, firmware v1, model valid 0, kind 0, layers 4, weight words 450, CRC-32 E814520F, receive overruns 0
+damaged upload: status 1 (1 = CRC mismatch), inference refused with error 1: OK
+rover        (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 2C634A6D, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+maze         (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 E814520F, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+pump_health  (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 66B8AAB5, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+synthetic    (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 D94A254D, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+stress       (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 B34B06C4, 414 words | 200 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+  maze 4x4 seed 1000: board solved    46.8 s, Python solved    46.8 s
+  maze 4x4 seed 1001: board solved    29.7 s, Python solved    29.7 s
+  maze 4x4 seed 1002: board solved    28.1 s, Python solved    28.1 s
+  maze 6x6 seed 1000: board solved    84.7 s, Python solved    84.7 s
+  maze 6x6 seed 1001: board solved    46.1 s, Python solved    46.1 s
+  maze 6x6 seed 1002: board solved   124.3 s, Python solved   124.3 s
+maze HIL: 6 unseen mazes, solved 6, crashes 0, identical to Python 6/6, 7199 board decisions, 0 mismatches
+wide96 [24, 96, 160, 64, 12]: upload status 0, CRC-32 9697E736, 450 words | 2000 random vectors, 0 mismatches | 1279 clocks = 47.4 us per inference
+LM-0 language model: upload 28104 B in 2.45 s, status 0, CRC-32 CBA3B9DB, 456 words
+  q: hello.
+     board : a: ok, starting the pump.
+     python: a: ok, starting the pump.   MATCH   15 ms
+  q: is the pump running?
+     board : a: no, the pump is stopped.
+     python: a: no, the pump is stopped.   MATCH   16 ms
+  q: what is the pressure?
+     board : a: it is 1 bar now.
+     python: a: it is 1 bar now.   MATCH   16 ms
+  q: flow rate?
+     board : a: flow: 10 litres per minute.
+     python: a: flow: 10 litres per minute.   MATCH   15 ms
+  q: how full is the tank?
+     board : a: tank level: 6 percent.
+     python: a: tank level: 6 percent.   MATCH   15 ms
+  q: motor temp?
+     board : a: the motor is at 20 degrees.
+     python: a: the motor is at 20 degrees.   MATCH   15 ms
+  q: start the pump.
+     board : a: ok, starting the pump.
+     python: a: ok, starting the pump.   MATCH   15 ms
+  q: stop the pump.
+     board : a: ok, stopping the pump.
+     python: a: ok, stopping the pump.   MATCH   16 ms
+  q: any faults?
+     board : a: all is ok.
+     python: a: all is ok.   MATCH   16 ms
+  q: next run?
+     board : a: i run at 8:00 every day.
+     python: a: i run at 8:00 every day.   MATCH   16 ms
+  q: what can you do?
+     board : a: i run at 8:00 every day.
+     python: a: i run at 8:00 every day.   MATCH   15 ms
+  q: who are you?
+     board : a: i ran for 1 hours today.
+     python: a: i ran for 1 hours today.   MATCH   16 ms
+  q: run time today?
+     board : a: i ran for 1 hours today.
+     python: a: i ran for 1 hours today.   MATCH   16 ms
+  q: is the pump working?
+     board : a: status: running.
+     python: a: status: running.   MATCH   15 ms
+LM-0 on the chip: 14/14 answers identical to Python, 360 characters, 2197 clocks per character = 81 us at 27 MHz
+info: model valid 1, kind 1, CRC-32 CBA3B9DB, receive overruns 0
+RESULT: PASS
+===== DONE 10/12/2026  0:20:35.26 

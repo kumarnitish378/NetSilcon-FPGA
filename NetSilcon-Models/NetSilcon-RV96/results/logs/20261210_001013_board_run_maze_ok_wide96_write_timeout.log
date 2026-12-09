@@ -1,0 +1,33 @@
+===== RV96 board test (no rebuild) 10/12/2026  0:10:13.67 
+NetSilcon-RV96 host  2026-12-10T00:10:14  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 all
+info: lanes 96, firmware v1, model valid 1, kind 0, layers 7, weight words 414, CRC-32 B34B06C4, receive overruns 0
+damaged upload: status 1 (1 = CRC mismatch), inference refused with error 1: OK
+rover        (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 2C634A6D, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+maze         (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 E814520F, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+pump_health  (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 66B8AAB5, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+synthetic    (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 D94A254D, 414 words | 1000 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+stress       (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 B34B06C4, 414 words | 200 golden vectors, 0 mismatches | 1622 clocks per inference = 60.1 us at 27 MHz
+  maze 4x4 seed 1000: board solved    46.8 s, Python solved    46.8 s
+  maze 4x4 seed 1001: board solved    29.7 s, Python solved    29.7 s
+  maze 4x4 seed 1002: board solved    28.1 s, Python solved    28.1 s
+  maze 6x6 seed 1000: board solved    84.7 s, Python solved    84.7 s
+  maze 6x6 seed 1001: board solved    46.1 s, Python solved    46.1 s
+  maze 6x6 seed 1002: board solved   124.3 s, Python solved   124.3 s
+maze HIL: 6 unseen mazes, solved 6, crashes 0, identical to Python 6/6, 7199 board decisions, 0 mismatches
+Traceback (most recent call last):
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 201, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 164, in main
+    st, crc, words, dt = L.load(m.stream())
+                         ~~~~~~^^^^^^^^^^^^
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 48, in load
+    g = self.cmd(P.cmd_load(stream), 9, secs=10 + len(stream) / 8000)
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rv96\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 34, in cmd
+    self.s.write(send)
+    ~~~~~~~~~~~~^^^^^^
+  File "C:\Users\nitis\AppData\Local\Programs\Python\Python314\Lib\site-packages\serial\serialwin32.py", line 325, in write
+    raise SerialTimeoutException('Write timeout')
+serial.serialutil.SerialTimeoutException: Write timeout
+===== DONE 10/12/2026  0:13:51.41 

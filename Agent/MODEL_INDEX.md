@@ -99,4 +99,10 @@ Gowin EDA: logic 52 %, BSRAM 35 / 46, DSP 24 / 24, Fmax 69.9 MHz. Log: `NetSilco
 SDRAM step 1 (`NetSilcon-RV96/sdram/`, 10 Dec 2026): own controller for the built-in 8 MB SDRAM; board test 0 errors over
 5 x 8 MB, 53.6 MB/s write, 57.2 MB/s read at 27 MHz. Log: `NetSilcon-RV96/sdram/results/logs/20261210_005440_sdram_board.log`.
 
+Weights from the SDRAM (step 2, 10 Dec 2026): stream version 2, copy engine, chunked layers (keep / no_drain).
+Board: a 1024-1024-1024-256 model with 2,361,600 parameters, 100/100 random vectors identical to Python,
+41.7 ms per inference (56.6 M weights/s); LM-0 from the SDRAM 14/14; version-1 tests unchanged (PASS).
+Gowin logic 43 %, Fmax 70.5 MHz (place_option 1). Logs: `NetSilcon-RV96/results/logs/20261210_224248_board_stream.log`,
+`20261210_224656_board_all.log`.
+
 Each model folder's `README.md` has inputs, outputs, training method and full results.

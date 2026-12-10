@@ -18,6 +18,12 @@
 //   = (n_in + 4) + (n_out + 3) clocks. The drain also keeps the argmax of the outputs
 //   (a language model then picks its next character without reading all logits).
 //
+// Long layers (more inputs than one tile holds) are split into chunks:
+//   keep = 1     the bias rows ADD to the sums instead of starting them (chunks after the first
+//                carry zero bias rows), so the sums continue from the previous tile
+//   no_drain = 1 the tile ends after the last multiply-add: sums kept, nothing written
+//   = n_in + 4 clocks.
+//
 // Memories: weight RAM 24 block RAMs of 512 x 32 (RAM b = lanes 4b..4b+3, lane
 // 4b+k in bits 8k+7:8k), act RAM 2048 x 8. While busy the NPU owns both read
 // ports and the act write port; when idle the CPU uses them.
@@ -33,6 +39,8 @@ module rv96_npu (
     input  wire [6:0]   n_out,          // 1..96
     input  wire [4:0]   shift,
     input  wire         relu,
+    input  wire         keep,           // add to the sums of the previous tile
+    input  wire         no_drain,       // keep the sums, write nothing
     output reg          busy = 1'b0,
     output reg  [6:0]   amax_idx = 0,   // argmax of the last tile's outputs (first one on ties)
     output reg  [7:0]   amax_val = 0,
@@ -52,6 +60,7 @@ module rv96_npu (
     // ------------------------------------------------------------ latched tile
     reg [8:0]  r_wb = 0;  reg [9:0]  r_ni = 0;  reg [10:0] r_xa = 0, r_ya = 0;
     reg [6:0]  r_no = 0;  reg [4:0]  r_sh = 0;  reg        r_rl = 0;
+    reg        r_kp = 0;  reg        r_nd = 0;
     reg        run = 1'b0, drain = 1'b0;
     reg [9:0]  t  = 0;
     reg [6:0]  oc = 0;
@@ -61,9 +70,9 @@ module rv96_npu (
         if (start && !busy) begin
             busy <= 1'b1; run <= 1'b1; t <= 0;
             r_wb <= w_base; r_ni <= n_in; r_xa <= x_addr; r_ya <= y_addr;
-            r_no <= n_out;  r_sh <= shift; r_rl <= relu;
+            r_no <= n_out;  r_sh <= shift; r_rl <= relu; r_kp <= keep; r_nd <= no_drain;
         end else if (run) begin
-            if (at_end) begin run <= 1'b0; drain <= 1'b1; oc <= 0; end
+            if (at_end) begin run <= 1'b0; oc <= 0; if (r_nd) busy <= 1'b0; else drain <= 1'b1; end
             else t <= t + 10'd1;
         end else if (drain) begin
             if (oc == r_no + 7'd2) begin drain <= 1'b0; busy <= 1'b0; end
@@ -81,7 +90,7 @@ module rv96_npu (
     wire [8:0]   w_ra = r_wb + t[8:0];
     genvar b;
     generate for (b = 0; b < 24; b = b + 1) begin : wram
-        rv96_wram_blk u (.clk(clk), .we(c_w_we && !busy && c_w_bank == b), .waddr(c_w_addr),
+        rv96_wram_blk u (.clk(clk), .we(c_w_we && c_w_bank == b), .waddr(c_w_addr),   // writes also while busy (copy engine)
                          .wdata(c_w_wdata), .re(run), .raddr(w_ra), .rdata(wq[b*32 +: 32]));
     end endgenerate
 
@@ -98,23 +107,24 @@ module rv96_npu (
 
     // ------------------------------------------------------------ 96 MAC lanes
     // One process over flat vectors (same hardware as 96 instances, much faster in Icarus).
+    // The sums are cleared (synchronous reset, no logic in the adder path) in the first clock of a
+    // tile unless keep is set; bias, then products, are added from t = 2.
     reg [96*16-1:0] p_v   = 0;
     reg [96*24-1:0] acc_v = 0;
+    wire            clr   = run && t == 10'd0 && !r_kp;
     integer j;
     always @(posedge clk)
-        if (k1 != K_NONE || k2 != K_NONE)
-        for (j = 0; j < 96; j = j + 1) begin
+        if (k1 != K_NONE)
+        for (j = 0; j < 96; j = j + 1)
             case (k1)
                 K_W:     p_v[j*16 +: 16] <= x * $signed(wq[j*8 +: 8]);
                 K_HI:    p_v[j*16 +: 16] <= {wq[j*8 +: 8], 8'h00};      // signed high byte * 256
                 default: p_v[j*16 +: 16] <= {8'h00, wq[j*8 +: 8]};      // unsigned low byte
             endcase
-            case (k2)
-                K_LO:      acc_v[j*24 +: 24] <= {{8{p_v[j*16+15]}}, p_v[j*16 +: 16]};
-                K_HI, K_W: acc_v[j*24 +: 24] <= acc_v[j*24 +: 24] + {{8{p_v[j*16+15]}}, p_v[j*16 +: 16]};
-                default:   ;
-            endcase
-        end
+    always @(posedge clk)
+        for (j = 0; j < 96; j = j + 1)
+            if (clr)                acc_v[j*24 +: 24] <= 24'd0;
+            else if (k2 != K_NONE)  acc_v[j*24 +: 24] <= acc_v[j*24 +: 24] + {{8{p_v[j*16+15]}}, p_v[j*16 +: 16]};
 
     // ------------------------------------------------------------ drain: chain + requantizer
     // oc = 0: chain <= all sums; head = sum k at oc = k + 1; y valid at oc = k + 3

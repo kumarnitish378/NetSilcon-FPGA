@@ -13,7 +13,12 @@
  *   'R'                         -> 'r'                                   (language model: blank context)
  *   'G' n <n symbol ids>        -> 'g' <ids...> 0xFF chars clocks[4] chk (push prompt, generate to '\n')
  *   errors                      -> 'e' code   (1 no model, 2 wrong kind, 3 input stopped, 4 bad symbol)
- * The model stream format is described in python/rv96.py.
+ * The model stream format is described in python/rv96.py. Stream version 1 places the weights
+ * in the lanes' own memory (512 rows). Version 2 (kinds 2 MLP, 3 LM) places them in the 8 MB
+ * SDRAM; every tile is then copied into the lanes just before it runs, so layers may have up to
+ * 1024 inputs and outputs and a model up to 8 MB of weights. For version 2 the 'words' fields
+ * of the 'q' and 'l' replies give the SDRAM use in KB.
+ *   'S' n[4]                    -> 's' crc[4] chk   CRC-32 of the first n bytes of the SDRAM
  * ========================================================================== */
 #include <stdint.h>
 
@@ -33,6 +38,13 @@
 #define UART_TX     REG(0x20000004)
 #define UART_ST     REG(0x20000008)
 #define LEDS        REG(0x2000000C)
+#define SD          ((volatile uint32_t *)0x13000000)   /* +0..7 burst buffer words */
+#define SD_WR       REG(0x13000020)
+#define SD_RD       REG(0x13000024)
+#define SD_SRC      REG(0x13000028)
+#define SD_COPY     REG(0x1300002C)
+#define SD_ST       REG(0x13000030)     /* {ready, busy} */
+#define SD_BURSTS   262144u             /* 8 MB / 32 bytes */
 
 #define LANES       96
 #define W_DEPTH     512
@@ -40,7 +52,11 @@
 #define PING        1024
 #define PONG        1536
 #define X_END       1024
-#define VERSION     1
+#define VERSION     2
+#define A_BUF       0                   /* version 2: activations ping-pong 0 / 1024 */
+#define B_BUF       1024
+#define MAX_W2      1024
+#define CHUNK       510                 /* inputs per tile chunk: 2 bias rows + 510 = 512 rows */
 #define TIMEOUT     13500000u           /* 0.5 s at 27 MHz */
 
 /* freestanding: the compiler may still call these */
@@ -56,7 +72,9 @@ void *memcpy(void *d, const void *s, unsigned n) { unsigned char *p = d; const u
 static uint32_t valid, kind, nl, words, mcrc;
 static uint32_t ni[MAX_L], no[MAX_L], ctrl[MAX_L], lbase[MAX_L];
 static uint32_t V, ctx, emb, xs;          /* language model */
-static uint8_t  E[1024];
+static uint8_t  E[2048];
+static uint32_t big;                      /* model in the SDRAM (stream version 2) */
+static uint32_t cid[64];                  /* version 2 LM: context symbol ids */
 static uint32_t erow[64];                 /* erow[c] = c * emb, made by addition */
 
 /* ------------------------------------------------------------------ UART + CRC */
@@ -107,6 +125,48 @@ static uint32_t run_net(uint32_t src) {
     return src;
 }
 
+/* version 2: weights in the SDRAM. For each tile of 96 outputs and each chunk of up to 510
+ * inputs: copy the chunk's rows (2 bias rows + inputs) into weight rows 0.., run it. Chunks
+ * after the first add to the sums (keep), all but the last keep them (no_drain). */
+static void sd_wait(void) { while (SD_ST & 1) ; }
+static uint32_t run_net2(void) {
+    uint32_t src = A_BUF, burst = 0;
+    for (uint32_t l = 0; l < nl; l++) {
+        uint32_t dst = (l & 1) ? A_BUF : B_BUF, rem = no[l], lane0 = 0;
+        while (rem) {
+            uint32_t n = rem > LANES ? LANES : rem, done = 0;
+            while (done < ni[l]) {
+                uint32_t len = ni[l] - done;
+                if (len > CHUNK) len = CHUNK;
+                uint32_t rows = len + 2, last = done + len == ni[l];
+                while (NPU_GO & 1) ;                       /* the lanes still read rows 0.. */
+                SD_SRC = burst; SD_COPY = (rows << 16);
+                burst += rows; burst += rows; burst += rows;   /* 3 bursts per row */
+                NPU_WB = 0; NPU_NI = len; NPU_XA = src + done; NPU_YA = dst + lane0; NPU_NO = n;
+                NPU_CTRL = ctrl[l] | (done ? 0x200u : 0) | (last ? 0 : 0x400u);
+                sd_wait();
+                NPU_GO = 1;
+                done += len;
+            }
+            lane0 += LANES; rem -= n;
+        }
+        src = dst;
+    }
+    while (NPU_GO & 1) ;
+    return src;
+}
+static void lm2_fill(void) {                       /* the context window into A_BUF */
+    uint32_t at = 0;
+    for (uint32_t p = 0; p < ctx; p++) {
+        const uint8_t *e = E + erow[cid[p]];
+        for (uint32_t d = 0; d < emb; d++) ACT[at++] = e[d];
+    }
+}
+static void lm2_push(uint32_t c) {
+    for (uint32_t p = 0; p + 1 < ctx; p++) cid[p] = cid[p + 1];
+    cid[ctx - 1] = c;
+}
+
 /* ------------------------------------------------------------------ language model context */
 static void lm_put(uint32_t at, uint32_t c) {
     const uint8_t *e = E + erow[c];
@@ -141,31 +201,41 @@ static void cmd_load(void) {
     valid = 0; words = 0; crc = 0xFFFFFFFFu;
     LEDS = 0;
     for (int i = 0; i < 5; i++) if ((hdr[i] = rd()) < 0) { crc = ~crc; load_reply(3); return; }
-    uint32_t bad = hdr[0] != 'R' || hdr[1] != 'V' || hdr[2] != VERSION || hdr[3] > 1 ||
-                   hdr[4] < 1 || hdr[4] > MAX_L;
-    kind = (uint32_t)hdr[3]; nl = bad ? 0 : (uint32_t)hdr[4];
+    uint32_t v2 = hdr[2] == 2;
+    uint32_t bad = hdr[0] != 'R' || hdr[1] != 'V' || (hdr[2] != 1 && !v2) ||
+                   (v2 ? (hdr[3] != 2 && hdr[3] != 3) : hdr[3] > 1) || hdr[4] < 1 || hdr[4] > MAX_L;
+    kind = (uint32_t)hdr[3]; nl = bad ? 0 : (uint32_t)hdr[4]; big = v2;
+    uint32_t maxw = v2 ? MAX_W2 : 512, maxi = v2 ? MAX_W2 : W_DEPTH - 2;
     for (uint32_t l = 0; l < nl; l++) {
         int v[6];
         for (int i = 0; i < 6; i++) if ((v[i] = rd()) < 0) { crc = ~crc; load_reply(3); return; }
         ni[l] = (uint32_t)(v[0] | v[1] << 8); no[l] = (uint32_t)(v[2] | v[3] << 8);
         ctrl[l] = (uint32_t)(v[4] | v[5] << 8);
-        if (ni[l] < 1 || ni[l] > W_DEPTH - 2 || no[l] < 1 || no[l] > 512 || v[4] > 23 || v[5] > 1 ||
+        if (ni[l] < 1 || ni[l] > maxi || no[l] < 1 || no[l] > maxw || v[4] > 23 || v[5] > 1 ||
             (l && ni[l] != no[l - 1])) bad = 1;
     }
     /* tile plan: tile t of layer l starts at lbase[l] + t * (ni[l] + 2) */
-    for (uint32_t l = 0; l < nl && !bad; l++) {
+    for (uint32_t l = 0; l < nl && !bad && !v2; l++) {
         lbase[l] = words;
         for (uint32_t r = no[l]; ; r -= LANES) { OPAQUE(r); words += ni[l] + 2; if (r <= LANES) break; }
     }
-    if (words > W_DEPTH || (!kind && nl && ni[0] > X_END)) bad = 1;
-    if (kind && !bad) {
+    if (words > W_DEPTH || (kind == 0 && nl && ni[0] > X_END)) bad = 1;
+    /* version 2: SDRAM rows = per layer, tiles x (inputs + 2 bias rows per chunk) */
+    uint32_t rows2 = 0;
+    for (uint32_t l = 0; l < nl && !bad && v2; l++) {
+        uint32_t per = ni[l] + 2;
+        for (uint32_t d = CHUNK; d < ni[l]; d += CHUNK) per += 2;
+        for (uint32_t r = no[l]; ; r -= LANES) { OPAQUE(r); rows2 += per; if (r <= LANES) break; }
+    }
+    if (v2 && rows2 > SD_BURSTS / 3) bad = 1;
+    if ((kind & 1) && !bad) {
         int v[3];
         for (int i = 0; i < 3; i++) if ((v[i] = rd()) < 0) { crc = ~crc; load_reply(3); return; }
         V = (uint32_t)v[0]; ctx = (uint32_t)v[1]; emb = (uint32_t)v[2];
         uint32_t w = 0, n = 0;
         for (uint32_t p = 0; p < ctx; p++) { OPAQUE(w); w += emb; }
         for (uint32_t c = 0; c < V && c < 64; c++) { OPAQUE(n); erow[c] = n; n += emb; }
-        if (V < 1 || V > 64 || emb < 1 || n > sizeof E || w != ni[0] || w + emb > X_END) bad = 1;
+        if (V < 1 || V > 64 || emb < 1 || ctx > 64 || n > sizeof E || w != ni[0] || (!v2 && w + emb > X_END)) bad = 1;
         for (uint32_t i = 0; i < n && !bad; i++) {
             if ((b = rd()) < 0) { crc = ~crc; load_reply(3); return; }
             E[i] = (uint8_t)b;
@@ -173,8 +243,24 @@ static void cmd_load(void) {
     }
     if (bad) { drain_idle(); words = 0; crc = ~crc; load_reply(2); return; }
 
+    if (v2) {                                        /* the SDRAM image: rows of 96 bytes, in order */
+        uint32_t burst = 0, word = 0, sh = 0, wi = 0;
+        words = 0;
+        for (uint32_t r = 0; r < rows2; r++) {
+            for (uint32_t i = 0; i < LANES; i++) {
+                if ((b = rd()) < 0) { crc = ~crc; load_reply(3); return; }
+                word |= (uint32_t)b << sh;
+                if (sh == 24) {
+                    SD[wi] = word; word = 0; sh = 0;
+                    if (++wi == 8) { sd_wait(); SD_WR = burst++; wi = 0; }
+                } else sh += 8;
+            }
+        }
+        sd_wait();
+        words = (burst + 31) >> 5;                   /* KB */
+    }
     /* weight rows: row r of layer l -> address lbase[l] + r, lanes packed 4 per RAM word */
-    for (uint32_t l = 0; l < nl; l++) {
+    for (uint32_t l = 0; l < nl && !v2; l++) {
         uint32_t step = ni[l] + 2;
         for (uint32_t r = 0; r < step; r++) {
             uint32_t addr = lbase[l] + r;
@@ -200,7 +286,8 @@ static void cmd_load(void) {
     }
     if (got != crc) { load_reply(1); return; }
     mcrc = crc; valid = 1;
-    if (kind) lm_reset();
+    if (kind == 1) lm_reset();
+    if (kind == 3) for (uint32_t p = 0; p < ctx; p++) cid[p] = 0;
     LEDS = 1;
     load_reply(0);
 }
@@ -212,14 +299,14 @@ static int need(uint32_t k) {
 }
 
 static void cmd_infer(void) {
-    if (!need(0)) return;
+    if (!need(big ? 2 : 0)) return;
     for (uint32_t i = 0; i < ni[0]; i++) {
         int b = getb_t(TIMEOUT);
         if (b < 0) { putb('e'); putb(3); return; }
         ACT[i] = (uint32_t)b;
     }
     uint32_t t0 = CLOCKS;
-    uint32_t y = run_net(0);
+    uint32_t y = big ? run_net2() : run_net(0);
     uint32_t dt = CLOCKS - t0;
     uint32_t n = no[nl - 1];
     reply('i');
@@ -236,21 +323,22 @@ static void cmd_generate(void) {
         if (i < 64) ids[i] = (uint32_t)b;
         if ((uint32_t)b >= V) bad = 1;
     }
-    if (!need(1)) return;
+    if (!need(big ? 3 : 1)) return;
     if (bad || n > 64) { putb('e'); putb(4); return; }
     uint32_t total = 0, t0 = CLOCKS, chars = 0;
-    for (int i = 0; i < n; i++) lm_push(ids[i]);
+    for (int i = 0; i < n; i++) { if (big) lm2_push(ids[i]); else lm_push(ids[i]); }
     total += CLOCKS - t0;
     reply('g');
     uint32_t nout = no[nl - 1];
     while (chars < 63) {
         t0 = CLOCKS;
         uint32_t best;
+        if (big) lm2_fill();
         if (nout <= LANES) {                                   /* one tile: the NPU kept the argmax */
-            run_net(xs);
+            if (big) run_net2(); else run_net(xs);
             best = NPU_AMAX & 0x7F;
         } else {                                               /* several tiles: scan the logits */
-            uint32_t y = run_net(xs);
+            uint32_t y = big ? run_net2() : run_net(xs);
             int bv = -129; best = 0;
             for (uint32_t k = 0; k < nout; k++) {              /* argmax, first one on ties */
                 int v = (int)(ACT[y + k] & 0xFF);
@@ -258,12 +346,32 @@ static void cmd_generate(void) {
                 if (v > bv) { bv = v; best = k; }
             }
         }
-        lm_push(best);
+        if (big) lm2_push(best); else lm_push(best);
         total += CLOCKS - t0;
         putb(best); chars++;
         if (best == 0) break;                                  /* symbol 0 = newline */
     }
     putb(0xFF); putb(chars); put32(total); putb(chk);
+}
+
+/* CRC-32 of the first n bytes of the SDRAM, read back burst by burst (upload check) */
+static void cmd_sdcrc(void) {
+    uint32_t n = 0;
+    for (int i = 0; i < 4; i++) {
+        int b = getb_t(TIMEOUT);
+        if (b < 0) { putb('e'); putb(3); return; }
+        n |= (uint32_t)b << (i << 3);
+    }
+    crc = 0xFFFFFFFFu;
+    for (uint32_t burst = 0, done = 0; done < n; burst++) {
+        sd_wait(); SD_RD = burst; sd_wait();
+        for (uint32_t w = 0; w < 8 && done < n; w++) {
+            uint32_t v = SD[w];
+            for (int k = 0; k < 4 && done < n; k++, done++) { crc_byte(v & 0xFF); v >>= 8; }
+        }
+    }
+    crc = ~crc;
+    reply('s'); put32(crc); putb(chk);
 }
 
 int main(void) {
@@ -278,7 +386,11 @@ int main(void) {
             case 'L': cmd_load(); break;
             case 'I': cmd_infer(); break;
             case 'G': cmd_generate(); break;
-            case 'R': if (need(1)) { lm_reset(); putb('r'); } break;
+            case 'R': if (need(big ? 3 : 1)) {
+                          if (big) for (uint32_t p = 0; p < ctx; p++) cid[p] = 0; else lm_reset();
+                          putb('r');
+                      } break;
+            case 'S': cmd_sdcrc(); break;
             default: break;                                    /* unknown byte: ignore, resync */
         }
         LEDS = valid;

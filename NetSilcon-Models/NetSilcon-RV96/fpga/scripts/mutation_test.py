@@ -24,7 +24,7 @@ MUTANTS = [
     ("argmax: last one wins ties", "fpga/rtl/rv96_npu.v",
      "$signed(yq) > $signed(amax_val)", "$signed(yq) >= $signed(amax_val)"),
     ("weight bank decoded from wrong bits", "fpga/rtl/rv96_soc.v",
-     ".c_w_bank(mem_addr[15:11])", ".c_w_bank(mem_addr[14:10])"),
+     "dma_bank : mem_addr[15:11])", "dma_bank : mem_addr[14:10])"),
     ("receive FIFO only 4 bytes", "fpga/rtl/rv96_soc.v",
      "wire       f_push = rx_v && f_n != 7'd64;", "wire       f_push = rx_v && f_n != 7'd4;"),
     ("firmware: CRC not checked", "firmware/main.c",
@@ -33,6 +33,21 @@ MUTANTS = [
      "base += ni[l] + 2; lane0 += LANES; rem -= n;", "base += ni[l] + 2; lane0 += LANES - 1; rem -= n;"),
     ("firmware: LM window slides 1 byte short", "firmware/main.c",
      "    } else xs += emb;", "    } else xs += emb - 1;"),
+    # step 2: weights streamed from the SDRAM
+    ("keep ignored: sums cleared every tile", "fpga/rtl/rv96_npu.v",
+     "wire            clr   = run && t == 10'd0 && !r_kp;", "wire            clr   = run && t == 10'd0;"),
+    ("no_drain ignored", "fpga/rtl/rv96_npu.v",
+     "if (r_nd) busy <= 1'b0; else drain <= 1'b1;", "drain <= 1'b1;"),
+    ("copy engine: words of a burst one bank off", "fpga/rtl/rv96_sdport.v",
+     "w_bank <= {d_part, rcnt} ;", "w_bank <= {d_part, rcnt + 3'd1} ;"),
+    ("copy engine: rows two apart", "fpga/rtl/rv96_sdport.v",
+     "d_row <= d_row + 9'd1;", "d_row <= d_row + 9'd2;"),
+    ("firmware: every chunk reads the first inputs", "firmware/main.c",
+     "NPU_XA = src + done;", "NPU_XA = src;"),
+    ("firmware: 2 bursts per weight row", "firmware/main.c",
+     "burst += rows; burst += rows; burst += rows;", "burst += rows; burst += rows;"),
+    ("firmware: SDRAM upload burst address not advanced", "firmware/main.c",
+     "SD_WR = burst++;", "SD_WR = burst;"),
 ]
 
 
@@ -43,7 +58,8 @@ def run(cmd, cwd):
 
 def main():
     caught = 0
-    for name, path, old, new in MUTANTS:
+    first = int(sys.argv[1]) if len(sys.argv) > 1 else 0      # resume: skip the first N mutants
+    for name, path, old, new in MUTANTS[first:]:
         work = "/tmp/rv96_mut"
         shutil.rmtree(work, ignore_errors=True)
         shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns("results", "docs", "build", "*.elf", "obj"))
@@ -57,13 +73,13 @@ def main():
         open(f, "w").write(src.replace(old, new))
         out = ""
         if path.endswith("rv96_npu.v"):
-            out += run("python3 ../scripts/make_npu_tb.py 120 >/dev/null && iverilog -g2012 -o npu ../rtl/rv96_npu.v tb_npu.v && vvp -n npu",
+            out += run("python3 ../scripts/make_npu_tb.py 200 >/dev/null && iverilog -g2012 -o npu ../rtl/rv96_npu.v tb_npu.v && vvp -n npu",
                        os.path.join(work, "fpga", "tb"))
         out += run("bash fpga/scripts/run_soc_sim.sh 3", work)
         ok = "RESULT: FAIL" in out or "RESULT: PASS" not in out
         caught += ok
         print(f"{'caught      ' if ok else 'NOT CAUGHT  '}{name}", flush=True)
-    print(f"mutation test: {caught} / {len(MUTANTS)} caught")
+    print(f"mutation test: {caught} / {len(MUTANTS) - first} caught (mutants {first + 1}..{len(MUTANTS)})")
 
 
 if __name__ == "__main__":

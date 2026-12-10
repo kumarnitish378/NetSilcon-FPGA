@@ -41,3 +41,24 @@ python: [-20, 14, 14, -12]
 == Notes ==
 - First Gowin run failed: an initial loop of 2048 iterations (act RAM clear) is over the Gowin synthesis limit of 2000; split in two (commit "act RAM init loop split").
 - First two board runs stopped on the PC side: a missing Python folder in the package, then a 2 s serial write timeout shorter than a 29 KB upload (2.5 s). Both fixed in the host tool/package; the board was not changed between runs 21-23.
+
+==============================================================================
+Step 2: weights streamed from the SDRAM (10 Dec 2026)
+Bitstream: Gowin, place_option 1 (default placement did not route)
+  logic 8,859/20,736 (43%), registers 7,277, BSRAM 35/46, DSP 24/24, Fmax 70.505 MHz (27 needed),
+  power estimate 259.5 mW. Reports: docs/gowin_reports/rv96_stream.*
+Log results/logs/20261210_224248_board_stream.log  (rv96_host.py COM7 stream)
+  big model 1024-1024-1024-256: 2,361,600 parameters, 25,750 SDRAM rows = 2.36 MB, stream 2,472,027 B
+  upload: status 0, CRC-32 0205541D (matches), 214.5 s = 11.3 KB/s at 115200 baud
+  SDRAM read-back by the CPU: CRC-32 2DB4FE37 (matches), 10.0 s
+  100 random vectors: 0 mismatches against Python
+  1,126,564 to 1,126,636 clocks = 41.7 ms per inference at 27 MHz, 56.6 M weights/s, 43.8 clocks per weight row
+  LM-0 from the SDRAM (stream version 2): 14/14 answers identical to Python, 35,205 clocks per character
+  RESULT: PASS
+Log results/logs/20261210_224656_board_all.log  (rv96_host.py COM7 all, same bitstream, version 1 models)
+  5 x 64x6 models: all golden vectors, 0 mismatches, 1,636 clocks per inference
+  maze HIL 6/6 solved, identical to Python, 7,199 decisions, 0 mismatches
+  wide96 2000/2000, LM-0 14/14 identical, 2,265 clocks per character
+  RESULT: PASS
+Note: version 1 inference is 14 clocks slower than before (1,636 vs 1,622): the firmware now chooses
+between run_net and run_net2 (a call that was inlined before).

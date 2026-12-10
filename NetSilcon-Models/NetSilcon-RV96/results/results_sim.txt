@@ -68,3 +68,15 @@ mutation test: 14 / 14 caught
 	             MULT9X9:      96/     96   100%
 Max frequency for clock 'soc.clk': 112.20 MHz (PASS at 27.00 MHz)
 (nextpnr timing is an estimate; for NetSilcon-6x4 it reported 92 MHz where Gowin EDA reported 29.1 MHz)
+
+==============================================================================
+Step 2: weights streamed from the SDRAM (10 Dec 2026)
+bash fpga/scripts/run_soc_sim.sh 10   (Verilator, 27 MHz clock, SDRAM model from sdram/tb, read delay 1)
+  54 commands, 54 replies correct: all version 1 tests, plus
+  big model 700-200-130-10 (168 k parameters, 700-input layer in 2 chunks) uploaded to the SDRAM,
+  SDRAM read-back CRC, 3 vectors (124,471 clocks each), LM-0 from the SDRAM (2 questions)
+  SDRAM model: 74,496 writes, 735,744 reads, 0 words lost, 0 timing violations
+  RESULT: PASS
+NPU random tiles (fpga/tb, make_npu_tb.py 300): 300 tiles incl. keep / no_drain chains: PASS
+python3 python/rv96.py: run2 (tile-by-tile emulator) = reference on 700-200-130-10, 1024-1024-1024-256
+  and LM-0 as version 2, 20 vectors each, 0 mismatches

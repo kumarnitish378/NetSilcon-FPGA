@@ -1,0 +1,39 @@
+=== Once upon a time  (greedy, 200 tokens)
+FLOAT: Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw a big, red ball. She wanted to play with it, but it was too high.
+Lily's mom said, "Lily, let's go to the park." Lily was sad and didn't know what to do. She said, "I want to play with your ball, but I can't find it."
+Lily was sad and didn't know what to do. She said, "I'm sorry, Lily. I didn't know what to do."
+Lily didn't want to help her mom, so she
+INT8 : Once upon a time, there was a little girl named Lily. She loved to play with her toys and draw pictures with her mommy. One day, Lily's mommy took her to the park to play with her. Lily was very happy and thought it was a good idea.
+Lily's mommy told her that she could help her mommy clean up the picturess and put the pictures in her hands. Lily was so happy and thanked her mommy for helping her. She told her mommy that she could have some food to see what was inside.
+After a while, Lily's mommy
+
+=== Tom had a dog  (greedy, 200 tokens)
+FLOAT: Tom had a dog named Max. He loved to play with his toys and run around the house. One day, he saw a big box in the ground. He wanted to play with it, but he was too small.
+Tom wanted to play with the box. He wanted to play with the box. He put the box on the box and put it in the box. He put it on his box and put it in the box. He put it on his box and put it in the box.
+Tom was very happy. He went to the box and said, "Thank you, Max!"
+The boy said, "You're welcome,
+INT8 : Tom had a dog called out to the park. He was a big, red ball and a small balloon. He was alert and a little bird named Jack. He was alert and alone. He wanted to see what was inside.
+Tom wanted to see what was inside the ball. He said, "I want to play with my ball!"
+Tom said, "I want to play with your ball. I will help you."
+Tom and Jack looked at the ball and saw the ball. They saw a big ball. The ball was very happy.
+Tom and his ball played with the ball. They played toget
+
+=== The sun was  (greedy, 200 tokens)
+FLOAT: The sun was shining and the sky was very shiny. It was a big, shiny ball. The sky was very shiny and shiny. It was a big, shiny ball. The sky was very shiny and shiny.
+One day, a little boy named Tim came to the sky. He saw the ball and wanted to play with it. He wanted to play with the ball. He picked up the ball and put it in the ball. Tim was very happy. He went to the ball and said, "Thank you, Tim!"
+Tim and the ball played with the ball. They played together all day. They had a lot of fun.
+INT8 : The sun was a little boy named Tom. He loved to play with his toys and eat carrots. One day, he saw a big box in the ground. He wanted to play with it all day long.
+Tom's mom told him that he was alonely too late and he was alone too much. He went to the store and started to cry. He was very happy and thanked his mom.
+Tom was happy to help his mom. He said, "Thank you, Tom! You are a good friend."
+Tom said, "I'm glad you're so good that you can help you find the store
+
+=== Lily and Ben  (greedy, 200 tokens)
+FLOAT: Lily and Ben were playing in the park. They liked to play with their toys and run around the park. They saw a big box with a big box. They wanted to play with the box.
+"Look, Ben, I found a box!" Lily said.
+"Let's go to the park!" Ben said. "Yes, it is."
+"OK," Ben said. "It is a boy. It is a small box. It is a small box."
+Lily and Ben were scared. They did not want to play with the box. They did not want to play with the box. They d
+INT8 : Lily and Ben are friends. They like to play with toys and see what was inside the sink. They want to see what was inside the sink.
+"Let's go to the slide," Lily said. "It's a shiny colors. It is a shiny colorful shiny thing. We can see the shiny things is fast."
+Lily shook the shiny shiny colors. She showed her mom the shiny coin too. She put the shiny coin in the shiny shiny coin.
+

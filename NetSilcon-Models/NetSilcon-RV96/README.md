@@ -65,9 +65,10 @@ tiles of 96 outputs; the layer list, tile bases and ping-pong buffers are the fi
 | Address | What |
 |---|---|
 | `0x0000_0000` | RAM 16 KB (4 byte-wide block RAMs, preloaded with the firmware) |
-| `0x1000_0000` | NPU: `+0` W_BASE, `+4` N_IN, `+8` X_ADDR, `+C` Y_ADDR, `+10` N_OUT, `+14` CTRL (shift, relu), `+18` start / busy, `+1C` clock counter, `+20` argmax |
+| `0x1000_0000` | NPU: `+0` W_BASE, `+4` N_IN, `+8` X_ADDR, `+C` Y_ADDR, `+10` N_OUT, `+14` CTRL (shift, relu, keep, no_drain), `+18` start / busy, `+1C` clock counter, `+20` argmax |
 | `0x1100_0000` | act RAM, one byte per word (2048) |
 | `0x1200_0000` | weight RAM write, word index {bank, address} (24 × 512) |
+| `0x1300_0000` | SDRAM port (`fpga/rtl/rv96_sdport.v`): 8-word burst buffers, burst read/write, and the copy engine (SDRAM rows → weight RAM) |
 | `0x2000_0000` | UART: `+0` receive (64-byte FIFO), `+4` send, `+8` status + overrun counter, `+C` LEDs |
 
 ### UART protocol (115200 8N1, `firmware/main.c`)
@@ -78,6 +79,7 @@ tiles of 96 outputs; the layer list, tile bases and ping-pong buffers are the fi
 | `L` + model stream | `l` status (0 ok, 1 CRC mismatch, 2 bad header, 3 stream stopped), CRC-32, words, chk |
 | `I` + inputs | `i` outputs, clocks, chk |
 | `R` | `r` (language model: blank context) |
+| `S` n[4] | `s` CRC-32 of the first n bytes of the SDRAM, chk (upload check, version 2) |
 | `G` n + n symbol ids | `g` generated ids, `FF`, count, clocks, chk |
 | on error | `e` code (1 no model, 2 wrong kind, 3 input stopped, 4 bad symbol) |
 
@@ -138,8 +140,9 @@ mazes, the 96-lane model, and the 14-question LM-0 chat.
 ## Limits
 
 - The rovers are simulated (hardware in the loop); no real rover yet. Power is not measured.
-- 512 weight words per lane: a model's tiles together need at most 512 rows (`(n_in + 2)` per tile).
-  The rover model uses 414, LM-0 456.
+- Stream version 1: 512 weight words per lane, a model's tiles together need at most 512 rows
+  (`(n_in + 2)` per tile); the rover model uses 414, LM-0 456. Version 2 (weights in the SDRAM) removes this
+  limit: up to 8 MB of weight rows, layers up to 1024 wide.
 - Activations and weights int8, sums 24-bit, one shift per layer: the same maths as 64x6 and LM-0.
 - The CPU only controls. There is no overlap between tiles, so small layers spend more time in the
   firmware than in the lanes.
@@ -147,9 +150,49 @@ mazes, the 96-lane model, and the 14-question LM-0 chat.
 
 ## SDRAM (step 1, `sdram/`)
 
-The Tang Nano 20K's built-in 8 MB SDRAM now works with our own controller. On the board:
+The Tang Nano 20K's built-in 8 MB SDRAM works with our own controller. On the board:
 0 wrong words over 5 full passes of all 8 MB, 53.6 MB/s write and 57.2 MB/s read at 27 MHz,
-5 % of the logic. Not connected to the NPU yet; that is step 2. See `sdram/README.md`.
+5 % of the logic. See `sdram/README.md`.
+
+## Weights from the SDRAM (step 2): millions of parameters
+
+**On the board (10 Dec 2026, `results/logs/20261210_224248_board_stream.log`):** a 1024 → 1024 → 1024 → 256
+network, **2,361,600 parameters** (2.36 MB of weight rows in the SDRAM), answers **100 / 100 random vectors
+identical to Python**, **41.7 ms per inference** at 27 MHz (1,126,564 clocks), i.e. 56.6 M weights per second.
+LM-0 run the same way (from the SDRAM) gives 14 / 14 answers identical to Python. The old mode is unchanged:
+the full version-1 test passes on the same bitstream (`results/logs/20261210_224656_board_all.log`).
+
+How it works:
+
+- **Model stream version 2** (`python/rv96.py`, kinds 2 MLP and 3 LM): the same header, then an SDRAM image.
+  For every layer, every tile of 96 outputs and every **chunk of up to 510 inputs**: 2 bias rows and one row
+  per input, 96 bytes each. The firmware writes it to the SDRAM as it arrives (32-byte bursts) and checks the
+  CRC-32. `S` reads the SDRAM back for a second check.
+- **Copy engine** (`fpga/rtl/rv96_sdport.v`): moves a chunk's rows from the SDRAM into weight rows 0.. of the
+  lanes. One row is 3 bursts; word k of a row goes to weight bank k.
+- **Long layers**: layers may now have up to 1024 inputs and outputs (the act RAM holds two buffers of 1024).
+  A layer with more than 510 inputs runs as several chunks. Two new NPU bits do this without losing precision:
+  `no_drain` ends a tile with the 24-bit sums kept, and `keep` makes the next tile add to them instead of
+  clearing them. The sums are cleared through the flip-flops' reset, so this added no adder logic.
+- The firmware for a model: per chunk, copy the rows, run the tile, repeat (`run_net2()` in `firmware/main.c`).
+
+| | Value |
+|---|---|
+| Largest model tested on the board | 2,361,600 parameters (8 MB holds about 8 M) |
+| Speed | 43.8 clocks per weight row of 96 weights: the SDRAM copy is the limit, not the lanes |
+| Upload over the 115200 baud link | 11.3 KB/s: 214 s for 2.4 MB |
+| Gowin | logic 8,859 / 20,736 (43 %), registers 7,277, BSRAM 35 / 46, DSP 24 / 24, Fmax **70.5 MHz** (needs 27), power estimate 259.5 mW |
+| Simulation | `run_soc_sim.sh`: 54 / 54 replies, including a 168 k parameter model with 2-chunk layers and LM-0 from the SDRAM model; 0 SDRAM timing violations. Mutation test 21 / 21 caught (7 new mutants for step 2) |
+
+Honest notes:
+
+- The first build did not route (Gowin "DesRoute failed", `docs/gowin_reports/rv96_stream_gw_sh_default_route_FAIL.log`).
+  `set_option -place_option 1` routes; it is in `fpga/scripts/gowin_rv96.tcl`.
+- Weight RAM writes are now accepted while a tile runs (the copy engine needs that). The firmware never writes
+  rows the running tile reads; the hardware does not check it.
+- The test model has random weights: it proves the hardware path, not a useful network. LM-1 (a trained
+  1.6 M parameter language model) is next.
+- Faster next: overlapping SDRAM bursts across banks (about 2× by estimate), and a faster serial link for uploads.
 
 ## Layout
 

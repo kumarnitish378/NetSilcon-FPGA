@@ -1,0 +1,35 @@
+train 2884864 chars, test 174237 chars, params ~1618298
+epoch 1 loss 0.3421 test next-char accuracy (float) 91.57%
+epoch 2 loss 0.1989 test next-char accuracy (float) 91.85%
+epoch 3 loss 0.1911 test next-char accuracy (float) 91.86%
+epoch 4 loss 0.1875 test next-char accuracy (float) 91.97%
+epoch 5 loss 0.1850 test next-char accuracy (float) 91.99%
+epoch 6 loss 0.1829 test next-char accuracy (float) 91.95%
+  calib q_act=0.99 w_clip=1.0 q_out=0.99: validation int8 acc 91.41%
+  calib q_act=0.99 w_clip=1.0 q_out=0.999: validation int8 acc 91.26%
+  calib q_act=0.99 w_clip=0.9999 q_out=0.99: validation int8 acc 91.58%
+  calib q_act=0.99 w_clip=0.9999 q_out=0.999: validation int8 acc 91.08%
+  calib q_act=0.99 w_clip=0.999 q_out=0.99: validation int8 acc 91.34%
+  calib q_act=0.99 w_clip=0.999 q_out=0.999: validation int8 acc 91.05%
+  calib q_act=0.995 w_clip=1.0 q_out=0.99: validation int8 acc 91.41%
+  calib q_act=0.995 w_clip=1.0 q_out=0.999: validation int8 acc 91.26%
+  calib q_act=0.995 w_clip=0.9999 q_out=0.99: validation int8 acc 91.58%
+  calib q_act=0.995 w_clip=0.9999 q_out=0.999: validation int8 acc 91.08%
+  calib q_act=0.995 w_clip=0.999 q_out=0.99: validation int8 acc 91.34%
+  calib q_act=0.995 w_clip=0.999 q_out=0.999: validation int8 acc 91.05%
+  calib q_act=0.999 w_clip=1.0 q_out=0.99: validation int8 acc 91.44%
+  calib q_act=0.999 w_clip=1.0 q_out=0.999: validation int8 acc 91.38%
+  calib q_act=0.999 w_clip=0.9999 q_out=0.99: validation int8 acc 91.67%
+  calib q_act=0.999 w_clip=0.9999 q_out=0.999: validation int8 acc 91.08%
+  calib q_act=0.999 w_clip=0.999 q_out=0.99: validation int8 acc 91.55%
+  calib q_act=0.999 w_clip=0.999 q_out=0.999: validation int8 acc 91.17%
+  calib q_act=0.9999 w_clip=1.0 q_out=0.99: validation int8 acc 91.49%
+  calib q_act=0.9999 w_clip=1.0 q_out=0.999: validation int8 acc 91.37%
+  calib q_act=0.9999 w_clip=0.9999 q_out=0.99: validation int8 acc 91.67%
+  calib q_act=0.9999 w_clip=0.9999 q_out=0.999: validation int8 acc 91.08%
+  calib q_act=0.9999 w_clip=0.999 q_out=0.99: validation int8 acc 91.49%
+  calib q_act=0.9999 w_clip=0.999 q_out=0.999: validation int8 acc 91.18%
+chosen calibration (0.999, 0.9999, 0.99) (validation 91.67%)
+QAT start: validation int8 91.67%
+QAT epoch 1 loss 0.1956 validation int8 91.61%
+QAT epoch 2 loss 0.1935 validation int8 91.79%

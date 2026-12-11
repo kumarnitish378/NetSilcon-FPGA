@@ -14,7 +14,7 @@ def cmd_info():
 
 def info_template(valid, kind, nl, words, crc, overruns=0):
     body = [valid, kind, nl, rv96.LANES] + list(struct.pack("<H", words)) + \
-           list(struct.pack("<I", crc)) + list(struct.pack("<H", overruns)) + [1]
+           list(struct.pack("<I", crc)) + list(struct.pack("<H", overruns)) + [2]      # firmware version 2
     return [ord("q")] + body + ["chk"]
 
 
@@ -71,3 +71,25 @@ def tiny_model():
     """4 -> 3 model, used for the damaged-upload test (short stream)."""
     rng = np.random.default_rng(5)
     return rv96.Model([rng.integers(-128, 128, (3, 4))], [rng.integers(-500, 500, 3)], [6], name="tiny")
+
+
+def sd_kb(m):
+    """The 'words' field of the load/info replies for a version-2 model: SDRAM use in KB."""
+    return (m.sd_rows() * 3 + 31) >> 5
+
+
+def used_words(m):
+    return sd_kb(m) if m.big else m.plan()[1]
+
+
+def cmd_sdcrc(n):
+    return b"S" + struct.pack("<I", n)
+
+
+def sdcrc_template(crc):
+    return [ord("s")] + list(struct.pack("<I", crc)) + ["chk"]
+
+
+def sd_image_crc(m):
+    import zlib
+    return zlib.crc32(m.sd_image().tobytes()) & 0xFFFFFFFF

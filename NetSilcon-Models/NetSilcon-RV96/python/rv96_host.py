@@ -2,6 +2,8 @@
 
     python rv96_host.py COM7 info
     python rv96_host.py COM7 all          # the full board test (about 10 minutes)
+    python rv96_host.py COM7 stream       # weights in the SDRAM: a 2.36 M parameter model (about 5 minutes)
+    python rv96_host.py COM7 lm1          # NetSilcon-LM-1 (1.6 M parameters) answers questions on the chip
 
 'all' does: info -> damaged upload (must be refused) -> the five NetSilcon-64x6 models, each
 uploaded and checked on all its golden vectors -> the trained maze model drives the simulated
@@ -31,7 +33,8 @@ class Link:
         return list(out)
 
     def cmd(self, send, n, secs=5.0):
-        self.s.write(send)
+        for k in range(0, len(send), 4096):          # pieces: a 2.4 MB upload takes minutes
+            self.s.write(send[k:k + 4096])
         return self.read(n, secs)
 
     def info(self):
@@ -92,7 +95,8 @@ class ChipDriver:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("port"); ap.add_argument("cmd", choices=["info", "all"])
+    ap.add_argument("port"); ap.add_argument("cmd", choices=["info", "all", "stream", "lm1"])
+    ap.add_argument("--vectors", type=int, default=100, help="random vectors for the big model (stream)")
     ap.add_argument("--mazes", type=int, default=3, help="mazes per maze set in the HIL test")
     ap.add_argument("--nolog", action="store_true", help="no log file (fake_board.py self-test)")
     a = ap.parse_args()
@@ -110,6 +114,12 @@ def main():
     log(f"info: lanes {i['lanes']}, firmware v{i['version']}, model valid {i['valid']}, kind {i['kind']}, "
         f"layers {i['layers']}, weight words {i['words']}, CRC-32 {i['crc']:08X}, receive overruns {i['overruns']}")
     if a.cmd == "info":
+        return
+    if a.cmd == "stream":
+        stream_test(L, log, a.vectors)
+        return
+    if a.cmd == "lm1":
+        lm1_test(L, log, a.vectors)
         return
     fails = 0
 
@@ -195,6 +205,115 @@ def main():
     fails += i["overruns"] != 0
     log(f"info: model valid {i['valid']}, kind {i['kind']}, CRC-32 {i['crc']:08X}, receive overruns {i['overruns']}")
     log(f"RESULT: {'PASS' if fails == 0 else 'FAIL'}")
+
+
+def stream_test(L, log, n_vec):
+    """Version 2: weights in the 8 MB SDRAM, copied into the lanes tile by tile."""
+    fails = 0
+    big = rv96.big_random([1024, 1024, 1024, 256], 4)
+    stream = big.stream()
+    log(f"big model {big.shape}: {big.n_params:,} parameters, {big.sd_rows()} SDRAM rows of 96 bytes "
+        f"= {big.sd_rows() * 96 / 1048576:.2f} MB, stream {len(stream):,} B, shifts {big.S}")
+    st, crc, kb, dt = L.load(stream)
+    ok = st == 0 and crc == big.crc32() and kb == P.sd_kb(big)
+    fails += not ok
+    log(f"upload: status {st}, CRC-32 {crc:08X} (expected {big.crc32():08X}), SDRAM {kb} KB, "
+        f"{dt:.1f} s = {len(stream) / dt / 1024:.1f} KB/s over the 115200 baud link: {'OK' if ok else 'FAIL'}")
+    t0 = time.time()
+    g = L.cmd(P.cmd_sdcrc(big.sd_rows() * 96), 6, secs=120)
+    want = P.sd_image_crc(big)
+    ok = len(g) == 6 and P.check_reply(g, P.sdcrc_template(want))
+    fails += not ok
+    log(f"SDRAM read-back by the CPU: CRC-32 {bytes(g[1:5][::-1]).hex().upper() if len(g) == 6 else '?'} "
+        f"(expected {want:08X}) in {time.time() - t0:.1f} s: {'OK' if ok else 'FAIL'}")
+    rng = np.random.default_rng(2027)
+    X = rng.integers(-128, 128, (n_vec, 1024)); ref = big.forward(X)
+    bad, clocks, t0 = 0, [], time.time()
+    for x, r in zip(X, ref):
+        y, clk = L.infer(x, 256)
+        bad += y != r.tolist(); clocks.append(clk)
+    fails += bad != 0
+    sat = float(np.mean(np.abs(ref) >= 127))
+    log(f"{n_vec} random vectors: {bad} mismatches against Python (outputs at the clamp: {sat:.1%}) | "
+        f"{min(clocks):,} to {max(clocks):,} clocks = {min(clocks) / 27000:.1f} ms per inference at 27 MHz, "
+        f"{big.n_params / (min(clocks) / 27e6) / 1e6:.1f} M weights/s, "
+        f"{min(clocks) / big.sd_rows():.1f} clocks per weight row")
+    i = L.info()
+    log(f"info: firmware v{i['version']}, kind {i['kind']}, layers {i['layers']}, SDRAM {i['words']} KB, "
+        f"CRC-32 {i['crc']:08X}, overruns {i['overruns']}")
+    fails += i["overruns"] != 0 or i["kind"] != 2
+
+    models = {m.name: (m, d) for m, d in rv96.std_models()}
+    lm = rv96.as_big(models["pump"][0])
+    st, crc, kb, dt = L.load(lm.stream())
+    fails += st != 0
+    log(f"LM-0 from the SDRAM: upload status {st}, CRC-32 {crc:08X}, {kb} KB")
+    tests = ["hello.", "is the pump running?", "what is the pressure?", "flow rate?", "how full is the tank?",
+             "motor temp?", "start the pump.", "stop the pump.", "any faults?", "next run?",
+             "what can you do?", "who are you?", "run time today?", "is the pump working?"]
+    ctx = [0] * lm.ctx; same, chars, clk_sum = 0, 0, 0
+    for q in tests:
+        ids = rv96.encode(lm, q + "\n")
+        exp, ctx = lm.generate(ids, ctx)
+        got, clk = L.generate(ids)
+        same += got == exp; chars += len(got); clk_sum += clk
+        log(f"  q: {q:24s} board: {rv96.decode(lm, got).strip():40s} {'MATCH' if got == exp else 'DIFFERENT'}")
+    fails += same != len(tests)
+    log(f"LM-0 from the SDRAM: {same}/{len(tests)} answers identical to Python, "
+        f"{clk_sum / chars:,.0f} clocks per character = {clk_sum / chars / 27:.0f} us")
+    log(f"RESULT: {'PASS' if fails == 0 else 'FAIL'}")
+
+
+def lm1_test(L, log, n_per_kind):
+    """NetSilcon-LM-1 from the SDRAM: the 14 demo questions, then graded questions (blank context per
+    question, as LM-0's grader) answered by the chip; every answer is compared with the Python int8 model."""
+    import re
+    lm, d = rv96.lm1()
+    sys.path.insert(0, os.path.join(rv96.MODELS, "NetSilcon-LM-0", "python", "data"))
+    import json as _json, make_corpus as C
+    fails = 0
+    st, crc, kb, dt = L.load(lm.stream())
+    ok = st == 0 and crc == lm.crc32()
+    fails += not ok
+    log(f"LM-1 {lm.shape}: {lm.n_params:,} weights+biases (+ {lm.E.size} embedding bytes), SDRAM {kb} KB, "
+        f"upload {len(lm.stream()):,} B in {dt:.0f} s, status {st}, CRC-32 {crc:08X}: {'OK' if ok else 'FAIL'}")
+    g = L.cmd(P.cmd_sdcrc(lm.sd_rows() * 96), 6, secs=120)
+    ok = len(g) == 6 and P.check_reply(g, P.sdcrc_template(P.sd_image_crc(lm)))
+    fails += not ok
+    log(f"SDRAM read-back CRC: {'OK' if ok else 'FAIL'}")
+    blank = [0] * lm.ctx
+
+    def ask(q):
+        L.cmd(b"R", 1)                                    # blank context, as the grader
+        ids = rv96.encode(lm, "q: " + q + "\n")
+        exp, _ = lm.generate(ids, blank)
+        t0 = time.time(); got, clk = L.generate(ids); dt = time.time() - t0
+        return got, exp, clk, dt
+
+    demo = ["hello.", "is the pump running?", "what is the pressure?", "flow rate?", "how full is the tank?",
+            "motor temp?", "start the pump.", "stop the pump.", "any faults?", "next run?",
+            "what can you do?", "who are you?", "run time today?", "is the pump working?"]
+    same = chars = clk_sum = 0
+    for q in demo:
+        got, exp, clk, dt = ask(q)
+        same += got == exp; chars += len(got); clk_sum += clk
+        log(f"  q: {q:24s} board: {rv96.decode(lm, got).strip():42s} {'MATCH' if got == exp else 'DIFFERENT'}  {dt:.2f} s")
+    fails += same != len(demo)
+    log(f"demo: {same}/{len(demo)} answers identical to Python, {clk_sum / chars:,.0f} clocks per character "
+        f"= {clk_sum / chars / 27000:.1f} ms at 27 MHz")
+    w = _json.load(open(os.path.join(rv96.MODELS, "NetSilcon-LM-0", "python", "data", "wordings.json")))
+    for kind, cores in (("seen", w["seen"]), ("unseen", w["held_out"])):
+        qs = C.graded_questions(cores, n_per_kind, 50)
+        right = same = 0
+        for topic, q in qs:
+            got, exp, clk, dt = ask(q)
+            same += got == exp
+            right += re.match(C.ANSWER_PATTERNS[topic], rv96.decode(lm, got).rstrip("\n")) is not None
+        fails += same != len(qs)
+        log(f"graded {kind:6s} wordings: {len(qs)} questions, board answers identical to Python {same}/{len(qs)}, "
+            f"correct for the topic {right}/{len(qs)}")
+    log(f"RESULT: {'PASS' if fails == 0 else 'FAIL'}  (PASS = the chip computes exactly the Python model; "
+        f"'correct' measures the model, not the chip)")
 
 
 if __name__ == "__main__":

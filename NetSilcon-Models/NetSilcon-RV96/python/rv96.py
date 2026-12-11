@@ -22,6 +22,15 @@ Model stream (what the host sends after the 'L' command), little endian:
     per layer: bias low bytes (n_out), bias high bytes (n_out), then for every input i the
                column W[:, i] (n_out bytes)     -> "rows", one row = one weight-RAM address
     CRC-32 (zlib) of everything above, u32
+
+Version 2 (weights in the 8 MB SDRAM, kinds 2 MLP and 3 LM; layers up to 1024 wide):
+    'R' 'V' version=2 kind n_layers, the same layer list (and LM header + embedding), then the
+    SDRAM image: for each layer, each tile of 96 outputs, each chunk of up to 510 inputs:
+        bias low row, bias high row (zero rows for chunks after the first), one row per input;
+        every row is 96 bytes (lane j = output lane0 + j, unused lanes 0)
+    CRC-32 of everything above. The firmware copies a chunk's rows into the lanes just before
+    running it; chunks after the first add to the sums (NPU "keep"), all but the last keep the
+    sums without writing them ("no_drain"). Activations ping-pong between bytes 0 and 1024.
 """
 import json, os, struct, zlib
 import numpy as np
@@ -34,6 +43,10 @@ X_REGION = (0, 1024)          # inputs (LM: sliding window)
 PING, PONG = 1024, 1536       # hidden activations, 512 bytes each
 MAX_WIDTH = 512
 MAX_LAYERS = 16
+CHUNK = 510                   # version 2: inputs per tile chunk
+MAX_W2 = 1024                 # version 2: layer width
+A_BUF, B_BUF = 0, 1024        # version 2 activation buffers
+SD_BYTES = 8 << 20
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.normpath(os.path.join(HERE, "..", ".."))       # NetSilcon-Models/
@@ -42,7 +55,7 @@ MODELS = os.path.normpath(os.path.join(HERE, "..", ".."))       # NetSilcon-Mode
 class Model:
     """W[l]: (n_out, n_in) int8, B[l]: (n_out,) int16, S[l]: shift, R[l]: relu flag."""
 
-    def __init__(self, W, B, S, R=None, name="model", E=None, alphabet=None, ctx=None):
+    def __init__(self, W, B, S, R=None, name="model", E=None, alphabet=None, ctx=None, big=False):
         self.W = [np.asarray(w, dtype=np.int64) for w in W]
         self.B = [np.asarray(b, dtype=np.int64) for b in B]
         self.S = [int(s) for s in S]
@@ -51,6 +64,8 @@ class Model:
         self.name = name
         self.E = None if E is None else np.asarray(E, dtype=np.int64)
         self.alphabet, self.ctx = alphabet, ctx
+        self.big = big
+        wmax, imax = (MAX_W2, MAX_W2) if big else (MAX_WIDTH, W_DEPTH - 2)
         assert 1 <= n <= MAX_LAYERS
         for l in range(n):
             no, ni = self.W[l].shape
@@ -58,12 +73,15 @@ class Model:
             assert -128 <= self.W[l].min() and self.W[l].max() <= 127
             assert -32768 <= self.B[l].min() and self.B[l].max() <= 32767
             assert 0 <= self.S[l] <= 23
-            assert 1 <= no <= MAX_WIDTH and 1 <= ni <= W_DEPTH - 2
+            assert 1 <= no <= wmax and 1 <= ni <= imax
             if l: assert ni == self.W[l - 1].shape[0], "layer sizes do not chain"
         if self.E is not None:
             assert self.E.min() >= 0 and self.E.max() <= 127
             assert self.E.shape[1] * ctx == self.W[0].shape[1]
-            assert self.E.shape[1] * ctx + 8 <= X_REGION[1]
+            assert self.E.shape[1] * ctx + (0 if big else 8) <= X_REGION[1]
+            assert self.E.size <= 2048 and self.E.shape[0] <= 64 and ctx <= 64
+        if big:
+            assert self.sd_rows() * 96 <= SD_BYTES, "model larger than the 8 MB SDRAM"
 
     @property
     def shape(self):
@@ -71,7 +89,38 @@ class Model:
 
     @property
     def kind(self):
-        return 0 if self.E is None else 1
+        return (0 if self.E is None else 1) + (2 if self.big else 0)
+
+    @property
+    def n_params(self):
+        return int(sum(w.size + b.size for w, b in zip(self.W, self.B)))
+
+    # ------------------------------------------------------------------ version 2 plan
+    def plan2(self):
+        """[(layer, tile, chunk, first_row, n_inputs, input_offset, lane0, n_out, keep, no_drain)]"""
+        out, row = [], 0
+        for l, w in enumerate(self.W):
+            no, ni = w.shape
+            for t in range((no + LANES - 1) // LANES):
+                for c, d in enumerate(range(0, ni, CHUNK)):
+                    ln = min(CHUNK, ni - d)
+                    out.append((l, t, c, row, ln, d, t * LANES, min(LANES, no - t * LANES), c > 0, d + ln < ni))
+                    row += ln + 2
+        return out, row
+
+    def sd_rows(self):
+        return self.plan2()[1]
+
+    def sd_image(self):
+        tiles, rows = self.plan2()
+        img = np.zeros((rows, LANES), dtype=np.uint8)
+        for (l, t, c, r0, ln, d, lane0, no, keep, nd) in tiles:
+            if c == 0:
+                b = self.B[l][lane0:lane0 + no] & 0xFFFF
+                img[r0, :no] = b & 0xFF
+                img[r0 + 1, :no] = b >> 8
+            img[r0 + 2:r0 + 2 + ln, :no] = (self.W[l][lane0:lane0 + no, d:d + ln].T) & 0xFF
+        return img
 
     # ------------------------------------------------------------------ reference maths
     def forward(self, X):
@@ -118,13 +167,16 @@ class Model:
 
     # ------------------------------------------------------------------ wire stream
     def stream(self):
-        out = bytearray(b"RV" + bytes([1, self.kind, len(self.W)]))
+        out = bytearray(b"RV" + bytes([2 if self.big else 1, self.kind, len(self.W)]))
         for l, w in enumerate(self.W):
             no, ni = w.shape
             out += struct.pack("<HHBB", ni, no, self.S[l], self.R[l])
-        if self.kind:
+        if self.E is not None:
             V, emb = self.E.shape
             out += bytes([V, self.ctx, emb]) + self.E.astype(np.uint8).tobytes()
+        if self.big:
+            out += self.sd_image().tobytes()
+            return bytes(out) + struct.pack("<I", zlib.crc32(bytes(out)) & 0xFFFFFFFF)
         for l, w in enumerate(self.W):
             b = self.B[l] & 0xFFFF
             out += (b & 0xFF).astype(np.uint8).tobytes() + (b >> 8).astype(np.uint8).tobytes()
@@ -154,15 +206,20 @@ class Npu:
         self.w = np.zeros((W_DEPTH, LANES), dtype=np.int64)   # unsigned bytes
         self.act = np.zeros(ACT_BYTES, dtype=np.int64)        # unsigned bytes
 
-    def tile(self, w_base, n_in, x_addr, y_addr, n_out, shift, relu):
+    acc = np.zeros(LANES, dtype=np.int64)        # the 96 sums, kept between tiles (keep / no_drain)
+
+    def tile(self, w_base, n_in, x_addr, y_addr, n_out, shift, relu, keep=False, no_drain=False):
         lo = self.w[w_base % W_DEPTH]
         hi = np.where(self.w[(w_base + 1) % W_DEPTH] > 127, self.w[(w_base + 1) % W_DEPTH] - 256,
                       self.w[(w_base + 1) % W_DEPTH])
-        acc = hi * 256 + lo
+        acc = hi * 256 + lo + (self.acc if keep else 0)
         for i in range(n_in):
             x = sx(int(self.act[(x_addr + i) % ACT_BYTES]), 8)
             wr = self.w[(w_base + 2 + i) % W_DEPTH]
             acc = acc + x * np.where(wr > 127, wr - 256, wr)
+        self.acc = np.array([sx(int(v), ACC_BITS) for v in acc], dtype=np.int64)   # 24-bit registers
+        if no_drain:
+            return
         for k in range(n_out):
             self.act[(y_addr + k) % ACT_BYTES] = requant(sx(int(acc[k]), ACC_BITS), shift, relu) & 0xFF
 
@@ -192,16 +249,39 @@ class Npu:
         return [sx(int(v), 8) for v in self.act[src:src + no]]
 
 
+    # --- version 2, as firmware/main.c run_net2(): weights come from the SDRAM image
+    def run2(self, m, x, img=None):
+        img = m.sd_image() if img is None else img
+        tiles = m.plan2()[0]
+        for i, v in enumerate(x):
+            self.act[A_BUF + i] = int(v) & 0xFF
+        src = A_BUF
+        for l in range(len(m.W)):
+            dst = A_BUF if l & 1 else B_BUF
+            for (tl, t, c, r0, ln, d, lane0, no, keep, nd) in tiles:
+                if tl != l: continue
+                self.w[:ln + 2] = img[r0:r0 + ln + 2]                      # the copy engine
+                self.tile(0, ln, src + d, dst + lane0, no, m.S[l], m.R[l], keep, nd)
+            src = dst
+        no = m.W[-1].shape[0]
+        return [sx(int(v), 8) for v in self.act[src:src + no]]
+
+
 # ---------------------------------------------------------------------- loaders
 def from_ns64(path):
     d = json.load(open(path))
     return Model(d["weights"], d["biases"], d["shifts"], name=d["name"]), d
 
 
-def from_lm(path):
+def from_lm(path, big=False):
     d = json.load(open(path))
     return Model(d["weights"], d["biases"], d["shifts"], name=d["name"], E=d["embedding"],
-                 alphabet=d["alphabet"], ctx=d["ctx"]), d
+                 alphabet=d["alphabet"], ctx=d["ctx"], big=big), d
+
+
+def lm1():
+    """NetSilcon-LM-1 (1.6 M parameters), a version-2 model: weights in the SDRAM."""
+    return from_lm(os.path.join(MODELS, "NetSilcon-LM-1", "models", "lm1", "lm1.json"), big=True)
 
 
 def wide96(seed=96):
@@ -212,6 +292,38 @@ def wide96(seed=96):
     B = [rng.integers(-32768, 32768, sh[l + 1]) for l in range(4)]
     m = Model(W, B, [10, 9, 9, 8], name="wide96")
     return m
+
+
+def auto_shifts(W, B, R, X):
+    """Per layer the smallest shift that keeps 99.9 % of the outputs within 0..127 or -128..127."""
+    S, a = [], np.asarray(X, dtype=np.int64)
+    for l in range(len(W)):
+        acc = a @ W[l].T + B[l]
+        if R[l]: acc = np.maximum(acc, 0)
+        q = int(np.quantile(np.abs(acc), 0.999))
+        s_ = 0
+        while (q + (1 << s_ >> 1)) >> s_ > 120 and s_ < 23: s_ += 1
+        S.append(s_)
+        y = (acc + ((1 << (s_ - 1)) if s_ else 0)) >> s_
+        a = np.clip(y, 0, 127) if R[l] else np.clip(y, -128, 127)
+    return S
+
+
+def big_random(shape, seed=2, name=None, wmax=24):
+    """Random version-2 test model (weights in the SDRAM). Weights within +-wmax keep the
+    24-bit sums in range for 1024 inputs of up to 127."""
+    rng = np.random.default_rng(seed)
+    n = len(shape) - 1
+    W = [rng.integers(-wmax, wmax + 1, (shape[l + 1], shape[l])) for l in range(n)]
+    B = [rng.integers(-2000, 2001, shape[l + 1]) for l in range(n)]
+    R = [1] * (n - 1) + [0]
+    S = auto_shifts(W, B, R, rng.integers(-128, 128, (64, shape[0])))
+    return Model(W, B, S, R, name=name or "big" + "-".join(map(str, shape)), big=True)
+
+
+def as_big(m):
+    """The same model as a version-2 (SDRAM) model."""
+    return Model(m.W, m.B, m.S, m.R, name=m.name + "-sd", E=m.E, alphabet=m.alphabet, ctx=m.ctx, big=True)
 
 
 def std_models():
@@ -256,4 +368,10 @@ if __name__ == "__main__":
         print(f"{m.name:12s} shape {m.shape}  tiles {len(tiles):2d}  weight words {used}/{W_DEPTH}  "
               f"stream {len(m.stream())} B  CRC-32 {m.crc32():08X}  emulator vs reference: "
               f"{len(X)} vectors ({src}), {bad} mismatches")
+        assert bad == 0
+    for m in [big_random([700, 200, 130, 10], 3), big_random([1024, 1024, 1024, 256], 4), as_big(std_models()[0][0])]:
+        npu = Npu(); X = rng.integers(-128, 128, (20, m.shape[0])); ref = m.forward(X)
+        bad = sum(npu.run2(m, x) != list(r) for x, r in zip(X, ref))
+        print(f"{m.name:22s} v2 shape {m.shape}  {m.n_params:,} parameters  SDRAM rows {m.sd_rows()} "
+              f"({m.sd_rows() * 96 / 1024:.0f} KB)  shifts {m.S}  run2 vs reference: 20 vectors, {bad} mismatches")
         assert bad == 0

@@ -1,0 +1,23 @@
+NetSilcon-RV96 host  2026-12-11T07:35:19  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 lm1
+info: lanes 96, firmware v2, model valid 0, kind 0, layers 0, weight words 0, CRC-32 00000000, receive overruns 0
+LM-1 [512, 1024, 1024, 42]: 1,617,962 weights+biases (+ 672 embedding bytes), SDRAM 1691 KB, upload 1,732,158 B in 150 s, status 0, CRC-32 67F27975: OK
+SDRAM read-back CRC: OK
+  q: hello.                   board: a: hello. how can i help?                  MATCH  0.79 s
+  q: is the pump running?     board: a: no, the pump is stopped.                MATCH  0.86 s
+  q: what is the pressure?    board: a: it is 1 bar now.                        MATCH  0.61 s
+  q: flow rate?               board: a: the flow is 10 litres per minute.       MATCH  1.13 s
+  q: how full is the tank?    board: a: tank level: 10 percent.                 MATCH  0.83 s
+  q: motor temp?              board: a: motor temperature: 20 degrees.          MATCH  1.03 s
+  q: start the pump.          board: a: ok, starting the pump.                  MATCH  0.80 s
+  q: stop the pump.           board: a: ok, stopping the pump.                  MATCH  0.80 s
+  q: any faults?              board: a: all is ok.                              MATCH  0.43 s
+  q: next run?                board: a: i run at 5:00 every day.                MATCH  0.86 s
+  q: what can you do?         board: a: ask me about pressure, flow, tank and faults. MATCH  1.49 s
+  q: who are you?             board: a: i am netsilcon, the pump brain.         MATCH  1.06 s
+  q: run time today?          board: a: i ran for 1 hours today.                MATCH  0.86 s
+  q: is the pump working?     board: a: status: running.                        MATCH  0.61 s
+demo: 14/14 answers identical to Python, 814,896 clocks per character = 30.2 ms at 27 MHz
+graded seen   wordings: 52 questions, board answers identical to Python 52/52, correct for the topic 52/52
+graded unseen wordings: 52 questions, board answers identical to Python 52/52, correct for the topic 27/52
+RESULT: PASS  (PASS = the chip computes exactly the Python model; 'correct' measures the model, not the chip)

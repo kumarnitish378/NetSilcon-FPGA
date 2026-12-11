@@ -9,6 +9,8 @@
 //                                +0x20 read: argmax of the last tile {value[15:8], index[6:0]}
 //   0x1100_0000  act RAM, one byte per 32-bit word (2048 words)     (only while idle)
 //   0x1200_0000  weight RAM write, word index {bank[4:0], addr[8:0]}
+//   0x1300_0000  SDRAM port (8 MB): burst buffers and the weight copy engine, see rv96_sdport.v
+//   NPU CTRL bits: shift[4:0], relu[8], keep[9] (add to the previous sums), no_drain[10]
 //   0x2000_0000  UART  +0x0 read: {valid, byte}, reading pops it (64-byte FIFO)  +0x4 write: send byte
 //                      +0x8 read: {overruns[15:0], rx valid, tx busy}   +0xC LEDs
 //
@@ -16,14 +18,22 @@
 // =============================================================================
 module rv96_soc #(
     parameter CLKS_PER_BIT = 234,                 // 27 MHz / 115200
-    parameter FW = "fw"                           // fw_b0.mem .. fw_b3.mem
+    parameter FW = "fw",                          // fw_b0.mem .. fw_b3.mem
+    parameter SD_INIT = 5400,                     // SDRAM power-up wait, clocks (200 us)
+    parameter SD_RD_DLY = 2'd0                    // SDRAM read capture delay: board 0, model 1
 ) (
     input  wire       clk,
     input  wire       resetn,
     input  wire       uart_rx,
     output wire       uart_tx,
     output reg  [5:0] leds = 6'd0,
-    output wire       npu_busy
+    output wire       npu_busy,
+    // SDRAM (inside the GW2AR-18 package)
+    output wire        sd_clk, sd_cke, sd_cs_n, sd_ras_n, sd_cas_n, sd_we_n,
+    output wire [10:0] sd_addr,
+    output wire [1:0]  sd_ba,
+    output wire [3:0]  sd_dqm,
+    inout  wire [31:0] sd_dq
 );
     // ------------------------------------------------------------ CPU
     wire        mem_valid, mem_instr;
@@ -54,6 +64,7 @@ module rv96_soc #(
     wire s_npu = mem_addr[31:24] == 8'h10;
     wire s_act = mem_addr[31:24] == 8'h11;
     wire s_wgt = mem_addr[31:24] == 8'h12;
+    wire s_sdr = mem_addr[31:24] == 8'h13;
     wire s_io  = mem_addr[31:28] == 4'h2;
 
     // ------------------------------------------------------------ RAM: 4 x 4096 x 8
@@ -67,8 +78,9 @@ module rv96_soc #(
     end endgenerate
 
     // ------------------------------------------------------------ NPU
+    wire        dma_we; wire [4:0] dma_bank; wire [8:0] dma_addr; wire [31:0] dma_wdata, sdp_q;  // copy engine
     reg  [8:0]  r_wb = 0; reg [9:0] r_ni = 0; reg [10:0] r_xa = 0, r_ya = 0;
-    reg  [6:0]  r_no = 0; reg [4:0] r_sh = 0; reg r_rl = 0;
+    reg  [6:0]  r_no = 0; reg [4:0] r_sh = 0; reg r_rl = 0, r_kp = 0, r_nd = 0;
     reg  [31:0] clocks = 0;
     always @(posedge clk) clocks <= clocks + 32'd1;
     wire        busy;
@@ -77,11 +89,18 @@ module rv96_soc #(
     wire        npu_start = req && wr && s_npu && mem_addr[5:2] == 4'd6;
     assign npu_busy = busy;
     rv96_npu npu (.clk(clk), .start(npu_start), .w_base(r_wb), .n_in(r_ni), .x_addr(r_xa),
-        .y_addr(r_ya), .n_out(r_no), .shift(r_sh), .relu(r_rl), .busy(busy), .amax_idx(amax_idx), .amax_val(amax_val),
+        .y_addr(r_ya), .n_out(r_no), .shift(r_sh), .relu(r_rl), .keep(r_kp), .no_drain(r_nd), .busy(busy), .amax_idx(amax_idx), .amax_val(amax_val),
         .c_act_we(req && wr && s_act), .c_act_addr(mem_addr[12:2]), .c_act_wdata(mem_wdata[7:0]),
         .act_q(act_q),
-        .c_w_we(req && wr && s_wgt), .c_w_bank(mem_addr[15:11]), .c_w_addr(mem_addr[10:2]),
-        .c_w_wdata(mem_wdata));
+        .c_w_we(dma_we || (req && wr && s_wgt)), .c_w_bank(dma_we ? dma_bank : mem_addr[15:11]),
+        .c_w_addr(dma_we ? dma_addr : mem_addr[10:2]), .c_w_wdata(dma_we ? dma_wdata : mem_wdata));
+
+    // ------------------------------------------------------------ SDRAM port + weight copy engine
+    rv96_sdport #(.INIT_CLOCKS(SD_INIT), .RD_DLY(SD_RD_DLY)) sdp (.clk(clk), .resetn(resetn),
+        .c_we(req && wr && s_sdr), .c_sel(req && s_sdr), .c_addr(mem_addr[5:0]), .c_wdata(mem_wdata),
+        .c_rdata(sdp_q), .w_we(dma_we), .w_bank(dma_bank), .w_addr(dma_addr), .w_wdata(dma_wdata),
+        .sd_clk(sd_clk), .sd_cke(sd_cke), .sd_cs_n(sd_cs_n), .sd_ras_n(sd_ras_n), .sd_cas_n(sd_cas_n),
+        .sd_we_n(sd_we_n), .sd_addr(sd_addr), .sd_ba(sd_ba), .sd_dqm(sd_dqm), .sd_dq(sd_dq));
 
     // ------------------------------------------------------------ UART
     wire       rx_v; wire [7:0] rx_d; wire tx_busy;
@@ -114,7 +133,7 @@ module rv96_soc #(
             sel <= 0;
         end else if (req) begin
             mem_ready <= 1'b1;
-            sel <= s_ram ? 3'd0 : s_act ? 3'd1 : 3'd2;
+            sel <= s_ram ? 3'd0 : s_act ? 3'd1 : s_sdr ? 3'd3 : 3'd2;
             if (s_npu && wr && !mem_addr[5])
                 case (mem_addr[4:2])
                     3'd0: r_wb <= mem_wdata[8:0];
@@ -122,7 +141,7 @@ module rv96_soc #(
                     3'd2: r_xa <= mem_wdata[10:0];
                     3'd3: r_ya <= mem_wdata[10:0];
                     3'd4: r_no <= mem_wdata[6:0];
-                    3'd5: begin r_sh <= mem_wdata[4:0]; r_rl <= mem_wdata[8]; end
+                    3'd5: begin r_sh <= mem_wdata[4:0]; r_rl <= mem_wdata[8]; r_kp <= mem_wdata[9]; r_nd <= mem_wdata[10]; end
                     default: ;
                 endcase
             if (s_io && wr && mem_addr[3:2] == 2'd3) leds <= mem_wdata[5:0];
@@ -138,6 +157,7 @@ module rv96_soc #(
         case (sel)
             3'd0:    mem_rdata = ram_q;
             3'd1:    mem_rdata = {24'd0, act_q};
+            3'd3:    mem_rdata = sdp_q;
             default: mem_rdata = q_reg;
         endcase
 endmodule

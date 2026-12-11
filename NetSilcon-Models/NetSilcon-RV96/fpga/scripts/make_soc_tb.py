@@ -76,6 +76,24 @@ for q in qs:
 add("infer on an LM", P.cmd_infer([0] * 256), P.error_template(2))
 add("info, LM loaded", P.cmd_info(), P.info_template(1, 1, 4, used, lm.crc32(), 0))
 
+# ---- version 2: weights in the SDRAM, copied into the lanes tile by tile
+big = rv96.big_random([700, 200, 130, 10], 3)          # 168 k parameters, 248 KB, 1,000-input chunks
+add("upload big (SDRAM)", P.cmd_load(big.stream()), P.load_template(0, big.crc32(), P.sd_kb(big)))
+add("SDRAM read-back CRC", P.cmd_sdcrc(big.sd_rows() * 96), P.sdcrc_template(P.sd_image_crc(big)))
+rng_b = np.random.default_rng(12)
+for x in rng_b.integers(-128, 128, (max(3, N_VEC // 5), 700)):
+    add("big vector", P.cmd_infer(x), P.infer_template(big.forward(x)[0]))
+add("info, big loaded", P.cmd_info(), P.info_template(1, 2, 3, P.sd_kb(big), big.crc32(), 0))
+lmb = rv96.as_big(lm)                                   # LM-0 from the SDRAM: same answers
+add("upload LM-0 (SDRAM)", P.cmd_load(lmb.stream()), P.load_template(0, lmb.crc32(), P.sd_kb(lmb)))
+ctx = [0] * lm.ctx
+for q in qs[:2]:
+    ids = rv96.encode(lm, q)
+    out, ctx = lm.generate(ids, ctx)
+    add("question (SDRAM): " + q.strip(), P.cmd_generate(ids), P.generate_template(out))
+add("infer on an SDRAM LM", P.cmd_infer([0] * 256), P.error_template(2))
+
+
 tb = os.path.join(HERE, "..", "tb")
 tx = b"".join(s for _, s, _ in segs)
 with open(os.path.join(tb, "soc_tx.mem"), "w") as f:

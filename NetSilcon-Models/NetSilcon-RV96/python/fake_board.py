@@ -76,6 +76,10 @@ class FakeSerial:
             body = out + [0xFF, len(out)] + list(struct.pack("<I", 2300 * len(out)))
             self.rx += b"g" + bytes(body) + bytes([sum(body) & 0xFF])
             return True
+        if c == "R":
+            del b[:1]
+            if self.m is not None and self.m.kind & 1: self.ctx = [0] * self.m.ctx
+            self.rx += b"r"; return True
         if c == "S":
             if len(b) < 5: return False
             n = struct.unpack("<I", bytes(b[1:5]))[0]; del b[:5]

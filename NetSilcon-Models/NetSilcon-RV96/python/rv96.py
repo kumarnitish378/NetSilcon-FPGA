@@ -273,10 +273,15 @@ def from_ns64(path):
     return Model(d["weights"], d["biases"], d["shifts"], name=d["name"]), d
 
 
-def from_lm(path):
+def from_lm(path, big=False):
     d = json.load(open(path))
     return Model(d["weights"], d["biases"], d["shifts"], name=d["name"], E=d["embedding"],
-                 alphabet=d["alphabet"], ctx=d["ctx"]), d
+                 alphabet=d["alphabet"], ctx=d["ctx"], big=big), d
+
+
+def lm1():
+    """NetSilcon-LM-1 (1.6 M parameters), a version-2 model: weights in the SDRAM."""
+    return from_lm(os.path.join(MODELS, "NetSilcon-LM-1", "models", "lm1", "lm1.json"), big=True)
 
 
 def wide96(seed=96):

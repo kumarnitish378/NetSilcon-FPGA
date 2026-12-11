@@ -62,3 +62,12 @@ Log results/logs/20261210_224656_board_all.log  (rv96_host.py COM7 all, same bit
   RESULT: PASS
 Note: version 1 inference is 14 clocks slower than before (1,636 vs 1,622): the firmware now chooses
 between run_net and run_net2 (a call that was inlined before).
+
+==============================================================================
+NetSilcon-LM-1 on the step-2 bitstream (11 Dec 2026)
+Log results/logs/20261211_073519_board_lm1.log  (rv96_host.py COM7 lm1 --vectors 52)
+  LM-1 512-1024-1024-42, 1,617,962 weights+biases + 672 embedding bytes, SDRAM 1,691 KB
+  upload 1,732,158 B in 150 s, CRC-32 67F27975, SDRAM read-back CRC OK
+  14/14 demo answers identical to Python, 814,896 clocks per character = 30.2 ms at 27 MHz
+  graded (blank context): seen 52/52 identical, 52 correct; held-out 52/52 identical, 27 correct
+  RESULT: PASS

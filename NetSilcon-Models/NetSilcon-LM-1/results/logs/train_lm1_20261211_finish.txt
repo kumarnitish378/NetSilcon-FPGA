@@ -1,0 +1,45 @@
+train 2884864 chars, test 174237 chars, params ~1618298
+loaded float parameters /home/claude/netsilcon-fpga/NetSilcon-Models/NetSilcon-LM-1/models/lm1/float_params.npz
+calibration given: (0.999, 0.9999, 0.99), validation int8 91.67%
+chosen calibration (0.999, 0.9999, 0.99) (validation 91.67%)
+loaded QAT parameters: validation int8 91.79%
+int8: shifts [10, 8, 8]  params 1618634  CRC-32 55A19A62
+test next-char accuracy: float 91.95%  int8 91.49%  (int8 vs float agreement 93.51%)
+test next-char accuracy, conversation started from a blank context: int8 91.54%
+next-char accuracy on held-out wordings (pump_unseen.txt): int8 83.51%
+answer grader (int8, blank context, 260 questions each):
+  seen   wordings: 260/260 answers correct (100.0 %)  status 20/20  pressure 20/20  flow 20/20  tank 20/20  temp 20/20  start 20/20  stop 20/20  fault 20/20  schedule 20/20  hello 20/20  help 20/20  name 20/20  time 20/20
+  unseen wordings: 146/260 answers correct (56.2 %)  status 14/20  pressure 4/20  flow 11/20  tank 13/20  temp 19/20  start 16/20  stop 13/20  fault 7/20  schedule 20/20  hello 3/20  help 16/20  name 7/20  time 3/20
+  q: is the pump running?
+  -> a: no, the pump is stopped.
+  q: what is the pressure?
+  -> a: it is 1 bar now.
+  q: flow rate?
+  -> a: the flow is 10 litres per minute.
+  q: how full is the tank?
+  -> a: tank level: 10 percent.
+  q: motor temp?
+  -> a: motor temperature: 20 degrees.
+  q: start the pump.
+  -> a: ok, starting the pump.
+  q: stop the pump.
+  -> a: ok, stopping the pump.
+  q: any faults?
+  -> a: all is ok.
+  q: next run?
+  -> a: i run at 5:00 every day.
+  q: hello.
+  -> a: hello. how can i help?
+  q: what can you do?
+  -> a: ask me about pressure, flow, tank and faults.
+  q: who are you?
+  -> a: i am netsilcon, the pump brain.
+  q: run time today?
+  -> a: i ran for 1 hours today.
+  q: is the pump working?
+  -> a: status: running.
+  q: what is the water pressure?
+  -> a: it is 1 bar now.
+  q: hi pump.
+  -> a: hello. how can i help?
+wrote models/lm1/lm1.json and results/train_report.md

@@ -3,6 +3,7 @@
     python rv96_host.py COM7 info
     python rv96_host.py COM7 all          # the full board test (about 10 minutes)
     python rv96_host.py COM7 stream       # weights in the SDRAM: a 2.36 M parameter model (about 5 minutes)
+    python rv96_host.py COM7 lm1          # NetSilcon-LM-1 (1.6 M parameters) answers questions on the chip
 
 'all' does: info -> damaged upload (must be refused) -> the five NetSilcon-64x6 models, each
 uploaded and checked on all its golden vectors -> the trained maze model drives the simulated
@@ -94,7 +95,7 @@ class ChipDriver:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("port"); ap.add_argument("cmd", choices=["info", "all", "stream"])
+    ap.add_argument("port"); ap.add_argument("cmd", choices=["info", "all", "stream", "lm1"])
     ap.add_argument("--vectors", type=int, default=100, help="random vectors for the big model (stream)")
     ap.add_argument("--mazes", type=int, default=3, help="mazes per maze set in the HIL test")
     ap.add_argument("--nolog", action="store_true", help="no log file (fake_board.py self-test)")
@@ -116,6 +117,9 @@ def main():
         return
     if a.cmd == "stream":
         stream_test(L, log, a.vectors)
+        return
+    if a.cmd == "lm1":
+        lm1_test(L, log, a.vectors)
         return
     fails = 0
 
@@ -258,6 +262,58 @@ def stream_test(L, log, n_vec):
     log(f"LM-0 from the SDRAM: {same}/{len(tests)} answers identical to Python, "
         f"{clk_sum / chars:,.0f} clocks per character = {clk_sum / chars / 27:.0f} us")
     log(f"RESULT: {'PASS' if fails == 0 else 'FAIL'}")
+
+
+def lm1_test(L, log, n_per_kind):
+    """NetSilcon-LM-1 from the SDRAM: the 14 demo questions, then graded questions (blank context per
+    question, as LM-0's grader) answered by the chip; every answer is compared with the Python int8 model."""
+    import re
+    lm, d = rv96.lm1()
+    sys.path.insert(0, os.path.join(rv96.MODELS, "NetSilcon-LM-0", "python", "data"))
+    import json as _json, make_corpus as C
+    fails = 0
+    st, crc, kb, dt = L.load(lm.stream())
+    ok = st == 0 and crc == lm.crc32()
+    fails += not ok
+    log(f"LM-1 {lm.shape}: {lm.n_params:,} weights+biases (+ {lm.E.size} embedding bytes), SDRAM {kb} KB, "
+        f"upload {len(lm.stream()):,} B in {dt:.0f} s, status {st}, CRC-32 {crc:08X}: {'OK' if ok else 'FAIL'}")
+    g = L.cmd(P.cmd_sdcrc(lm.sd_rows() * 96), 6, secs=120)
+    ok = len(g) == 6 and P.check_reply(g, P.sdcrc_template(P.sd_image_crc(lm)))
+    fails += not ok
+    log(f"SDRAM read-back CRC: {'OK' if ok else 'FAIL'}")
+    blank = [0] * lm.ctx
+
+    def ask(q):
+        L.cmd(b"R", 1)                                    # blank context, as the grader
+        ids = rv96.encode(lm, "q: " + q + "\n")
+        exp, _ = lm.generate(ids, blank)
+        t0 = time.time(); got, clk = L.generate(ids); dt = time.time() - t0
+        return got, exp, clk, dt
+
+    demo = ["hello.", "is the pump running?", "what is the pressure?", "flow rate?", "how full is the tank?",
+            "motor temp?", "start the pump.", "stop the pump.", "any faults?", "next run?",
+            "what can you do?", "who are you?", "run time today?", "is the pump working?"]
+    same = chars = clk_sum = 0
+    for q in demo:
+        got, exp, clk, dt = ask(q)
+        same += got == exp; chars += len(got); clk_sum += clk
+        log(f"  q: {q:24s} board: {rv96.decode(lm, got).strip():42s} {'MATCH' if got == exp else 'DIFFERENT'}  {dt:.2f} s")
+    fails += same != len(demo)
+    log(f"demo: {same}/{len(demo)} answers identical to Python, {clk_sum / chars:,.0f} clocks per character "
+        f"= {clk_sum / chars / 27000:.1f} ms at 27 MHz")
+    w = _json.load(open(os.path.join(rv96.MODELS, "NetSilcon-LM-0", "python", "data", "wordings.json")))
+    for kind, cores in (("seen", w["seen"]), ("unseen", w["held_out"])):
+        qs = C.graded_questions(cores, n_per_kind, 50)
+        right = same = 0
+        for topic, q in qs:
+            got, exp, clk, dt = ask(q)
+            same += got == exp
+            right += re.match(C.ANSWER_PATTERNS[topic], rv96.decode(lm, got).rstrip("\n")) is not None
+        fails += same != len(qs)
+        log(f"graded {kind:6s} wordings: {len(qs)} questions, board answers identical to Python {same}/{len(qs)}, "
+            f"correct for the topic {right}/{len(qs)}")
+    log(f"RESULT: {'PASS' if fails == 0 else 'FAIL'}  (PASS = the chip computes exactly the Python model; "
+        f"'correct' measures the model, not the chip)")
 
 
 if __name__ == "__main__":

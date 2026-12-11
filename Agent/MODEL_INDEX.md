@@ -106,3 +106,10 @@ Gowin logic 43 %, Fmax 70.5 MHz (place_option 1). Logs: `NetSilcon-RV96/results/
 `20261210_224656_board_all.log`.
 
 Each model folder's `README.md` has inputs, outputs, training method and full results.
+
+
+## NetSilcon-LM-1 (`NetSilcon-Models/NetSilcon-LM-1/`, 11 Dec 2026)
+1.6 M parameter character LM (512 -> 1024 -> 1024 -> 42, ctx 32, emb 16), LM-0's corpus and grader, runs on
+RV96 with weights in the SDRAM. Grader: seen 260/260, held-out 146/260 (LM-0: 250/260, 138/260).
+Board: 14/14 + 104/104 answers identical to Python, 30.2 ms per character. nslm CRC-32 55A19A62, RV96 stream CRC 67F27975.
+Log: `NetSilcon-RV96/results/logs/20261211_073519_board_lm1.log`.

@@ -80,3 +80,7 @@ bash fpga/scripts/run_soc_sim.sh 10   (Verilator, 27 MHz clock, SDRAM model from
 NPU random tiles (fpga/tb, make_npu_tb.py 300): 300 tiles incl. keep / no_drain chains: PASS
 python3 python/rv96.py: run2 (tile-by-tile emulator) = reference on 700-200-130-10, 1024-1024-1024-256
   and LM-0 as version 2, 20 vectors each, 0 mismatches
+Mutation test (python3 fpga/scripts/mutation_test.py; run in two parts, logs results/logs/*mutation_test*):
+  21 / 21 caught: the 14 earlier mutants plus 7 for step 2 (keep ignored, no_drain ignored, copy engine
+  bank off by one, copy engine rows two apart, every chunk reads the first inputs, 2 bursts per row,
+  SDRAM upload address not advanced)

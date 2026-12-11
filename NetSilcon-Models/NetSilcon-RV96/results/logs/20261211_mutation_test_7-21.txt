@@ -1,0 +1,16 @@
+caught      ReLU ignored
+caught      clamp at 126
+caught      argmax: last one wins ties
+caught      weight bank decoded from wrong bits
+caught      receive FIFO only 4 bytes
+caught      firmware: CRC not checked
+caught      firmware: tiles 95 lanes apart
+caught      firmware: LM window slides 1 byte short
+caught      keep ignored: sums cleared every tile
+caught      no_drain ignored
+caught      copy engine: words of a burst one bank off
+caught      copy engine: rows two apart
+caught      firmware: every chunk reads the first inputs
+caught      firmware: 2 bursts per weight row
+caught      firmware: SDRAM upload burst address not advanced
+mutation test: 15 / 15 caught (mutants 7..21)

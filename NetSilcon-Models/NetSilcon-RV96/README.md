@@ -182,7 +182,7 @@ How it works:
 | Speed | 43.8 clocks per weight row of 96 weights: the SDRAM copy is the limit, not the lanes |
 | Upload over the 115200 baud link | 11.3 KB/s: 214 s for 2.4 MB |
 | Gowin | logic 8,859 / 20,736 (43 %), registers 7,277, BSRAM 35 / 46, DSP 24 / 24, Fmax **70.5 MHz** (needs 27), power estimate 259.5 mW |
-| Simulation | `run_soc_sim.sh`: 54 / 54 replies, including a 168 k parameter model with 2-chunk layers and LM-0 from the SDRAM model; 0 SDRAM timing violations |
+| Simulation | `run_soc_sim.sh`: 54 / 54 replies, including a 168 k parameter model with 2-chunk layers and LM-0 from the SDRAM model; 0 SDRAM timing violations. Mutation test 21 / 21 caught (7 new mutants for step 2) |
 
 Honest notes:
 

@@ -1,0 +1,7 @@
+caught      weight read as unsigned
+caught      bias high byte not * 256
+caught      last weight skipped
+caught      input address off by one
+caught      output address off by one
+caught      no rounding
+(run stopped here to free the CPU for LM-1 training; resumed with mutation_test.py 6)

@@ -99,6 +99,7 @@ def main():
     ap.add_argument("port"); ap.add_argument("cmd", choices=["info", "all", "stream", "lm1", "llama"])
     ap.add_argument("--vectors", type=int, default=100, help="random vectors for the big model (stream)")
     ap.add_argument("--mazes", type=int, default=3, help="mazes per maze set in the HIL test")
+    ap.add_argument("--prompt", action="append", help="llama: your own prompt (repeatable); default the 4 test prompts")
     ap.add_argument("--nolog", action="store_true", help="no log file (fake_board.py self-test)")
     a = ap.parse_args()
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -123,7 +124,7 @@ def main():
         lm1_test(L, log, a.vectors)
         return
     if a.cmd == "llama":
-        llama_test(L, log, a.vectors)
+        llama_test(L, log, a.vectors, a.prompt)
         return
     fails = 0
 
@@ -320,21 +321,27 @@ def lm1_test(L, log, n_per_kind):
         f"'correct' measures the model, not the chip)")
 
 
-def llama_test(L, log, gen):
+def llama_test(L, log, gen, prompts=None):
     """stories260K on the chip: every generated token must equal the Python int8 reference."""
     sys.path.insert(0, os.path.join(rv96.MODELS, "NetSilcon-Llama", "python"))
     import l2c_rv96 as LR
     m, tok = LR.stories260k(os.path.join(rv96.MODELS, "NetSilcon-Llama", "models"))
     fails = 0
-    st = LR.stream(m)
-    s_, crc, kb, dt = L.load(st)
-    ok = s_ == 0 and crc == LR.crc32(m)
-    fails += not ok
-    log(f"stories260K (llama2.c, dim {m.c.dim}, {m.c.n_layers} layers, {m.c.n_heads} heads, vocab {m.c.vocab_size}): "
-        f"stream {len(st):,} B uploaded in {dt:.0f} s, status {s_}, CRC-32 {crc:08X}, SDRAM {kb} KB: {'OK' if ok else 'FAIL'}")
+    i0 = L.info()
+    if i0["valid"] and i0["kind"] == 4 and i0["crc"] == LR.crc32(m):
+        log(f"stories260K already on the board (CRC-32 {i0['crc']:08X}), upload skipped")
+    else:
+        st = LR.stream(m)
+        s_, crc, kb, dt = L.load(st)
+        ok = s_ == 0 and crc == LR.crc32(m)
+        fails += not ok
+        log(f"stories260K (llama2.c, dim {m.c.dim}, {m.c.n_layers} layers, {m.c.n_heads} heads, vocab {m.c.vocab_size}): "
+            f"stream {len(st):,} B uploaded in {dt:.0f} s, status {s_}, CRC-32 {crc:08X}, SDRAM {kb} KB: {'OK' if ok else 'FAIL'}")
     same_all = 0; tot_tok = 0; tot_clk = 0
-    for prompt in ("Once upon a time", "Tom had a dog", "The sun was", "Lily and Ben"):
+    prompts = prompts or ["Once upon a time", "Tom had a dog", "The sun was", "Lily and Ben"]
+    for prompt in prompts:
         ids = tok.encode(prompt)
+        gen = min(gen, 255 - len(ids))
         exp = LR.chip_generate(m, ids, gen)
         t0 = time.time()
         g = L.cmd(P.cmd_tokens(ids, gen), 2 + 2 * len(exp) + 5, secs=60 + gen * 4.0)
@@ -342,6 +349,7 @@ def llama_test(L, log, gen):
         ok = P.check_reply(g, P.tokens_template(exp))
         got = [g[2 + 2 * i] | g[3 + 2 * i] << 8 for i in range(g[1])] if len(g) > 2 and g[0] == ord("t") else []
         clk = int.from_bytes(bytes(g[2 + 2 * len(got):6 + 2 * len(got)]), "little") if got else 0
+        clk += max(0, int((dt * 27e6 - clk) // 2**32)) * 2**32   # the 32-bit counter wraps after 159 s
         same = next((i for i, (x, y) in enumerate(zip(got, exp)) if x != y), min(len(got), len(exp)))
         fails += not ok; same_all += ok; tot_tok += len(ids) + len(got); tot_clk += clk
         text = b"".join(tok.decode(([ids[-1]] + got)[i], t) for i, t in enumerate(got)).decode("utf-8", "replace")
@@ -349,7 +357,7 @@ def llama_test(L, log, gen):
             f"{'MATCH' if ok else 'DIFFERENT'} | {clk:,} clocks = {clk / 27e6:.2f} s, "
             f"{(len(ids) + len(got)) / max(clk / 27e6, 1e-9):.1f} tokens/s ({dt:.1f} s with the serial link)")
         log("   " + (prompt + text).replace("\n", " / "))
-    log(f"{same_all}/4 stories identical to Python, average {tot_tok / max(tot_clk / 27e6, 1e-9):.1f} tokens/s "
+    log(f"{same_all}/{len(prompts)} stories identical to Python, average {tot_tok / max(tot_clk / 27e6, 1e-9):.1f} tokens/s "
         f"(prompt + generated, {tot_clk / max(tot_tok, 1):,.0f} clocks per token)")
     i = L.info()
     fails += i["overruns"] != 0

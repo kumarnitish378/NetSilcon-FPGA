@@ -1,0 +1,18 @@
+===== RV96 llama own prompt 12/12/2026  8:57:53.21 
+ Finished.
+NetSilcon-RV96 host  2026-12-12T08:58:00  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 llama
+info: lanes 96, firmware v2, model valid 0, kind 0, layers 0, weight words 0, CRC-32 00000000, receive overruns 0
+stories260K (llama2.c, dim 64, 5 layers, 8 heads, vocab 512): stream 418,104 B uploaded in 36 s, status 0, CRC-32 4BD620CE, SDRAM 408 KB: OK
+prompt 'Write a story of a lion king that where dominant the jungle but later they hand over to the elephant': 200 tokens, identical to Python for 200/200 MATCH | 1,583,471,808 clocks = 58.65 s, 4.2 tokens/s (376.8 s with the serial link)
+   Write a story of a lion king that where dominant the jungle but later they hand over to the elephant. Anna was very surprised and asked her what was wrong.  / Just then, Whiskers asked if he could help her.  / "Why are you sad, Daddy?"  / The volimon replied, "I'm sorry, Daddy. I'll help you find your owner."  / The owlike was happy and said, "I'm sorry, Daddy. I'm sorry. Do you want to play with me?"  / The owlike was happy and said, "You're welcome
+prompt 'Once upon a time, there was a lion king who ruled the jungle. Later he gave the jungle to the elephant.': 200 tokens, identical to Python for 200/200 MATCH | 1,671,653,545 clocks = 61.91 s, 4.0 tokens/s (380.1 s with the serial link)
+   Once upon a time, there was a lion king who ruled the jungle. Later he gave the jungle to the elephant. He was very excited to see the jungless jungless. / One day, an jungless junglessed apple in the ground. He was so happy and thanked the jungless jungless. He said, "Thank you, jungle, Jane!" / The jungless continued to play with the jungless. Jane was happy to help the junk too. She learned that sometimes it's important to be careful and help others when you are a goo
+2/2 stories identical to Python, average 4.1 tokens/s (prompt + generated, 6,549,548 clocks per token)
+info: firmware v2, kind 4, layers 5, overruns 0
+RESULT: PASS
+===== DONE 12/12/2026  9:11:14.65 
+
+NOTE (added afterwards): the tokens/s figures above are wrong. The 32-bit clock counter wraps after 159 s at 27 MHz; both runs took longer.
+Corrected: 376.8 s for 48+200 tokens and 380.1 s for 49+200 tokens, about 0.66 tokens/s at positions up to 249.
+rv96_host.py now corrects the wrap using the wall-clock time.

@@ -122,6 +122,18 @@ On the Tang Nano 20K (10 Dec 2026): the five 64x6 models on all 4,200 golden vec
 the simulated rover through 6 unseen mazes (7,199 decisions) and LM-0 answering 14 questions, all identical to
 Python, 0 mismatches. Gowin EDA: logic 52 %, BSRAM 35 / 46, all 96 int8 multipliers, Fmax 69.9 MHz.
 
+Since then it reads its weights from the board's 8 MB SDRAM (all on the Tang Nano 20K, every answer identical
+to Python):
+
+| Model | Size | On the board |
+|---|---|---|
+| 1024-1024-1024-256 MLP | 2,361,600 parameters, weights in the SDRAM | 41.7 ms per inference |
+| [NetSilcon-LM-1](NetSilcon-Models/NetSilcon-LM-1/) character language model | 1.6 M parameters | 118 / 118 answers, 30.2 ms per character |
+| [stories260K](NetSilcon-Models/NetSilcon-Llama/) (Karpathy's llama2.c, pretrained, MIT) | 260,032 parameters, Llama transformer | 18.7 tokens/s, attention, RoPE and SiLU gate on the lanes (firmware v3) |
+
+Try the transformer live: `NetSilcon-RV96/python/llama_chat.py COM7` (type a story opening, tokens print as
+the chip produces them; `chat_board.bat` loads the design if needed).
+
 ### Shared by all models
 
 - **Neuron math:** `acc = bias + Σ x·w` (int8 × int8), ReLU on hidden layers,
@@ -181,6 +193,8 @@ NetSilcon-Models/
   NetSilcon-LM-0/          character language model on the FPGA (32-char context -> next char)
   NetSilcon-OpNet/         experiment series: learned equations (operator networks)
   NetSilcon-RV96/          RISC-V controller + 96-lane neural array, network shape from the model
+  NetSilcon-LM-1/          1.6 M parameter character language model for RV96 (weights in the SDRAM)
+  NetSilcon-Llama/         pretrained llama2.c transformer (stories260K) on RV96
 ```
 
 Every model folder is grouped the same way:

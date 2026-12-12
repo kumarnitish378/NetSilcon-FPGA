@@ -71,3 +71,15 @@ Log results/logs/20261211_073519_board_lm1.log  (rv96_host.py COM7 lm1 --vectors
   14/14 demo answers identical to Python, 814,896 clocks per character = 30.2 ms at 27 MHz
   graded (blank context): seen 52/52 identical, 52 correct; held-out 52/52 identical, 27 correct
   RESULT: PASS
+
+==============================================================================
+Pretrained transformer: stories260K (llama2.c, MIT) on RV96 (12 Dec 2026)
+Hardware: CPU RAM 32 KB (was 16 KB), RV32I. An RV32IM build (PicoRV32 ENABLE_MUL/ENABLE_DIV) gave wrong
+results on the board while simulation was exact; see NetSilcon-Llama/README.md. Software multiply/divide.
+Gowin (place_option 1): logic 8,859 (43 %), BSRAM 43/46, DSP 24/24, Fmax 70.877 MHz.
+Log results/logs/20261212_083002_board_llama.log (rv96_host.py COM7 llama --vectors 120)
+  upload 418,104 B in 36 s, CRC-32 4BD620CE
+  4 prompts x 120 generated tokens: 4/4 identical to Python for every token
+  1.2 tokens/s average (22,577,510 clocks per token over positions 0..125)
+  RESULT: PASS
+Log results/logs/20261212_083739_board_stream.log: stream regression on the same bitstream: PASS

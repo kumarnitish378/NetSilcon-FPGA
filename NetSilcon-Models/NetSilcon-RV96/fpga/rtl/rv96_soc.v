@@ -46,9 +46,9 @@ module rv96_soc #(
         .ENABLE_REGS_DUALPORT(1), .LATCHED_MEM_RDATA(0), .TWO_STAGE_SHIFT(1),
         .BARREL_SHIFTER(0), .TWO_CYCLE_COMPARE(0), .TWO_CYCLE_ALU(0),
         .COMPRESSED_ISA(0), .CATCH_MISALIGN(0), .CATCH_ILLINSN(0),
-        .ENABLE_PCPI(0), .ENABLE_MUL(0), .ENABLE_FAST_MUL(0), .ENABLE_DIV(0),
+        .ENABLE_PCPI(0), .ENABLE_MUL(0), .ENABLE_FAST_MUL(0), .ENABLE_DIV(0),   // RV32I: the RV32IM build gave wrong results on the board (12 Dec 2026), multiply / divide in software
         .ENABLE_IRQ(0), .ENABLE_TRACE(0),
-        .PROGADDR_RESET(32'h0), .STACKADDR(32'h4000)
+        .PROGADDR_RESET(32'h0), .STACKADDR(32'h8000)
     ) cpu (
         .clk(clk), .resetn(resetn), .trap(),
         .mem_valid(mem_valid), .mem_instr(mem_instr), .mem_ready(mem_ready),
@@ -67,13 +67,13 @@ module rv96_soc #(
     wire s_sdr = mem_addr[31:24] == 8'h13;
     wire s_io  = mem_addr[31:28] == 4'h2;
 
-    // ------------------------------------------------------------ RAM: 4 x 4096 x 8
+    // ------------------------------------------------------------ RAM: 4 x 8192 x 8 (32 KB)
     wire [31:0] ram_q;
     genvar g;
     generate for (g = 0; g < 4; g = g + 1) begin : ram
         localparam [7:0] D = 48 + g;
         rv96_ram8 #(.INIT({FW, "_b", D, ".mem"})) u (.clk(clk),
-            .we(req && s_ram && mem_wstrb[g]), .addr(mem_addr[13:2]),
+            .we(req && s_ram && mem_wstrb[g]), .addr(mem_addr[14:2]),
             .wdata(mem_wdata[g*8 +: 8]), .rdata(ram_q[g*8 +: 8]));
     end endgenerate
 
@@ -162,15 +162,15 @@ module rv96_soc #(
         endcase
 endmodule
 
-// 4096 x 8 RAM with initial contents (one byte lane of the firmware)
+// 8192 x 8 RAM with initial contents (one byte lane of the firmware)
 module rv96_ram8 #(parameter INIT = "fw_b0.mem") (
     input  wire        clk,
     input  wire        we,
-    input  wire [11:0] addr,
+    input  wire [12:0] addr,
     input  wire [7:0]  wdata,
     output reg  [7:0]  rdata
 );
-    (* syn_ramstyle = "block_ram" *) reg [7:0] m [0:4095] /* synthesis syn_ramstyle = "block_ram" */;
+    (* syn_ramstyle = "block_ram" *) reg [7:0] m [0:8191] /* synthesis syn_ramstyle = "block_ram" */;
     initial $readmemh(INIT, m);
     always @(posedge clk) begin
         if (we) m[addr] <= wdata;

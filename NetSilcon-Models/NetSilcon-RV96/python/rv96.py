@@ -79,7 +79,7 @@ class Model:
             assert self.E.min() >= 0 and self.E.max() <= 127
             assert self.E.shape[1] * ctx == self.W[0].shape[1]
             assert self.E.shape[1] * ctx + (0 if big else 8) <= X_REGION[1]
-            assert self.E.size <= 2048 and self.E.shape[0] <= 64 and ctx <= 64
+            assert self.E.size <= 1024 and self.E.shape[0] <= 64 and ctx <= 64
         if big:
             assert self.sd_rows() * 96 <= SD_BYTES, "model larger than the 8 MB SDRAM"
 

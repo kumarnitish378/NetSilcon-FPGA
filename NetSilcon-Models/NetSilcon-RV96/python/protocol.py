@@ -93,3 +93,14 @@ def sdcrc_template(crc):
 def sd_image_crc(m):
     import zlib
     return zlib.crc32(m.sd_image().tobytes()) & 0xFFFFFFFF
+
+
+# ---- stream version 3, kind 4: llama2.c transformer (firmware/llama.c)
+def cmd_tokens(ids, gen):
+    import struct
+    return b"T" + bytes([len(ids)]) + b"".join(struct.pack("<H", i) for i in ids) + bytes([gen])
+
+
+def tokens_template(new_ids):
+    import struct
+    return [ord("t"), len(new_ids)] + [b for i in new_ids for b in struct.pack("<H", i)] + [None] * 4 + ["chk"]

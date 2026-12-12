@@ -19,6 +19,7 @@
  * 1024 inputs and outputs and a model up to 8 MB of weights. For version 2 the 'words' fields
  * of the 'q' and 'l' replies give the SDRAM use in KB.
  *   'S' n[4]                    -> 's' crc[4] chk   CRC-32 of the first n bytes of the SDRAM
+ * Stream version 3 (kind 4): a llama2.c transformer, see llama.c ('T' generates tokens).
  * ========================================================================== */
 #include <stdint.h>
 
@@ -72,7 +73,7 @@ void *memcpy(void *d, const void *s, unsigned n) { unsigned char *p = d; const u
 static uint32_t valid, kind, nl, words, mcrc;
 static uint32_t ni[MAX_L], no[MAX_L], ctrl[MAX_L], lbase[MAX_L];
 static uint32_t V, ctx, emb, xs;          /* language model */
-static uint8_t  E[2048];
+static uint8_t  E[1024];                  /* LM embedding (LM-1: 42 x 16 = 672 bytes) */
 static uint32_t big;                      /* model in the SDRAM (stream version 2) */
 static uint32_t cid[64];                  /* version 2 LM: context symbol ids */
 static uint32_t erow[64];                 /* erow[c] = c * emb, made by addition */
@@ -196,11 +197,15 @@ static void load_reply(uint32_t st) {
     reply('l'); putb(st); put32(crc); put16(words); putb(chk);
 }
 
+static int need(uint32_t k);
+#include "llama.c"
+
 static void cmd_load(void) {
     int b, hdr[5];
     valid = 0; words = 0; crc = 0xFFFFFFFFu;
     LEDS = 0;
     for (int i = 0; i < 5; i++) if ((hdr[i] = rd()) < 0) { crc = ~crc; load_reply(3); return; }
+    if (hdr[0] == 'R' && hdr[1] == 'V' && hdr[2] == 3 && hdr[3] == 4) { load_llama(hdr[4]); return; }
     uint32_t v2 = hdr[2] == 2;
     uint32_t bad = hdr[0] != 'R' || hdr[1] != 'V' || (hdr[2] != 1 && !v2) ||
                    (v2 ? (hdr[3] != 2 && hdr[3] != 3) : hdr[3] > 1) || hdr[4] < 1 || hdr[4] > MAX_L;
@@ -391,6 +396,8 @@ int main(void) {
                           putb('r');
                       } break;
             case 'S': cmd_sdcrc(); break;
+            case 'T': cmd_tokens(); break;
+            case 'Z': cmd_debug(); break;
             default: break;                                    /* unknown byte: ignore, resync */
         }
         LEDS = valid;

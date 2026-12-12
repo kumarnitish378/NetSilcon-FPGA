@@ -1,0 +1,98 @@
+===== RV96 llama RV32I 12/12/2026  8:21:36.93 
+ Finished.
+----- debug 
+info {'valid': 0, 'kind': 0, 'layers': 0, 'lanes': 96, 'words': 0, 'crc': 0, 'overruns': 0, 'version': 2}
+upload 0 0x4bd620ce 408 36 s
+SDRAM read-back CRC c7e22af1 expected c7e22af1
+  first 65536 B: board 01871315 python 01871315
+  first 4096 B: board 6dd7765d python 6dd7765d
+  first 73728 B: board 837f571c python 837f571c
+  mul     board   -8369910  python   -8369910  ok
+  div     board     142857  python     142857  ok
+  isqrt   board       1000  python       1000  ok
+  x0      board       -521  python       -521  ok
+  x1      board      -2147  python      -2147  ok
+  x2      board       2483  python       2483  ok
+  x3      board      -1113  python      -1113  ok
+  xn0     board        -14  python        -14  ok
+  xn1     board        -60  python        -60  ok
+  xn2     board         69  python         69  ok
+  xn3     board        -31  python        -31  ok
+  qkv0    board         -7  python         -7  ok
+  qkv1    board          0  python          0  ok
+  qkv2    board         14  python         14  ok
+  qkv3    board         -3  python         -3  ok
+  qkv4    board         15  python         15  ok
+  qkv5    board        -15  python        -15  ok
+  qkv6    board         -5  python         -5  ok
+  qkv7    board         27  python         27  ok
+  argmax  board        403  python        403  ok
+  att0    board        -24  python        -24  ok
+  att1    board         64  python         64  ok
+  att2    board        -32  python        -32  ok
+  att3    board          0  python          0  ok
+  v0      board         -3  python         -3  ok
+  v1      board          8  python          8  ok
+  v2      board         -4  python         -4  ok
+  v3      board          0  python          0  ok
+  x_attn0 board       -777  python       -777  ok
+  x_attn1 board      -1507  python      -1507  ok
+  x_attn2 board       1843  python       1843  ok
+  x_attn3 board      -1753  python      -1753  ok
+  x_ffn0  board       1783  python       1783  ok
+  x_ffn1  board      -5859  python      -5859  ok
+  x_ffn2  board       6707  python       6707  ok
+  x_ffn3  board      -7897  python      -7897  ok
+SDRAM write-then-read errors (words): [0, 0]
+  E_qkv   board          3  python          3  ok
+  E_att   board          6  python          6  ok
+  E_wo    board          5  python          5  ok
+  E_w13   board          4  python          4  ok
+  E_gate  board          4  python          4  ok
+  E_w2    board          4  python          4  ok
+  E_cls   board          2  python          2  ok
+  shift0  board          7  python          7  ok
+  shift1  board          8  python          8  ok
+  shift2  board          9  python          9  ok
+  shift3  board          7  python          7  ok
+  shift4  board          7  python          7  ok
+  hidden  board        172  python        172  ok
+  dim     board         64  python         64  ok
+  kv_dim  board         32  python         32  ok
+  h1_0    board         -3  python         -3  ok
+  h1_1    board         -6  python         -6  ok
+  h3_0    board         -5  python         -5  ok
+  h3_1    board         -4  python         -4  ok
+  gshift  board          4  python          4  ok
+  gate0   board          0  python          0  ok
+  gate1   board          1  python          1  ok
+  w2out0  board         10  python         10  ok
+----- llama 
+NetSilcon-RV96 host  2026-12-12T08:23:20  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 llama
+info: lanes 96, firmware v2, model valid 1, kind 4, layers 5, weight words 408, CRC-32 4BD620CE, receive overruns 0
+stories260K (llama2.c, dim 64, 5 layers, 8 heads, vocab 512): stream 418,104 B uploaded in 36 s, status 0, CRC-32 4BD620CE, SDRAM 408 KB: OK
+Traceback (most recent call last):
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rvs\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 361, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rvs\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 126, in main
+    llama_test(L, log, a.vectors)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rvs\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 350, in llama_test
+    f"{(len(ids) + len(got)) / (clk / 27e6):.1f} tokens/s ({dt:.1f} s with the serial link)")
+       ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+ZeroDivisionError: division by zero
+----- stream regression 
+NetSilcon-RV96 host  2026-12-12T08:26:27  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 stream
+Traceback (most recent call last):
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rvs\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 361, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rvs\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 114, in main
+    i = L.info()
+  File "C:\Users\nitis\Downloads\NetSilcon-6x4\boardtest\rvs\NetSilcon-Models\NetSilcon-RV96\python\rv96_host.py", line 44, in info
+    raise IOError(f"bad info reply {bytes(g).hex()}")
+OSError: bad info reply 
+===== DONE 12/12/2026  8:26:32.75 

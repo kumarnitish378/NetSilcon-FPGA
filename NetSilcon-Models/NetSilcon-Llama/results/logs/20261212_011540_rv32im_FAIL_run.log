@@ -1,0 +1,111 @@
+===== RV96 llama 12/12/2026  1:15:40.58 
+----- Gowin build  1:15:40.74 
+----- program 
+ Finished.
+----- llama 
+NetSilcon-RV96 host  2026-12-12T01:16:48  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 llama
+info: lanes 96, firmware v2, model valid 0, kind 0, layers 0, weight words 0, CRC-32 00000000, receive overruns 0
+stories260K (llama2.c, dim 64, 5 layers, 8 heads, vocab 512): stream 418,104 B uploaded in 36 s, status 0, CRC-32 4BD620CE, SDRAM 408 KB: OK
+prompt 'Once upon a time': 120 tokens, identical to Python for 0/120 DIFFERENT | 774,907,299 clocks = 28.70 s, 4.4 tokens/s (28.7 s with the serial link)
+   Once upon a time<unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk>
+prompt 'Tom had a dog': 120 tokens, identical to Python for 0/120 DIFFERENT | 798,447,528 clocks = 29.57 s, 4.3 tokens/s (29.6 s with the serial link)
+   Tom had a dogll<unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk>
+prompt 'The sun was': 120 tokens, identical to Python for 0/120 DIFFERENT | 774,921,094 clocks = 28.70 s, 4.4 tokens/s (28.7 s with the serial link)
+   The sun was<unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk>]<unk>]<unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk>
+prompt 'Lily and Ben': 120 tokens, identical to Python for 0/120 DIFFERENT | 774,913,556 clocks = 28.70 s, 4.4 tokens/s (28.7 s with the serial link)
+   Lily and Ben<unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk><unk>
+0/4 stories identical to Python, average 4.3 tokens/s (prompt + generated, 6,221,493 clocks per token)
+info: firmware v2, kind 4, layers 5, overruns 0
+RESULT: FAIL
+----- stream regression 
+NetSilcon-RV96 host  2026-12-12T01:19:22  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 stream
+info: lanes 96, firmware v2, model valid 1, kind 4, layers 5, weight words 408, CRC-32 4BD620CE, receive overruns 0
+big model [1024, 1024, 1024, 256]: 2,361,600 parameters, 25750 SDRAM rows of 96 bytes = 2.36 MB, stream 2,472,027 B, shifts [10, 9, 8]
+upload: status 0, CRC-32 0205541D (expected 0205541D), SDRAM 2415 KB, 214.5 s = 11.3 KB/s over the 115200 baud link: OK
+SDRAM read-back by the CPU: CRC-32 2DB4FE37 (expected 2DB4FE37) in 10.0 s: OK
+20 random vectors: 0 mismatches against Python (outputs at the clamp: 0.0%) | 1,126,567 to 1,126,639 clocks = 41.7 ms per inference at 27 MHz, 56.6 M weights/s, 43.8 clocks per weight row
+info: firmware v2, kind 2, layers 3, SDRAM 2415 KB, CRC-32 0205541D, overruns 0
+LM-0 from the SDRAM: upload status 0, CRC-32 CC63A5C8, 43 KB
+  q: hello.                   board: a: ok, starting the pump.                MATCH
+  q: is the pump running?     board: a: no, the pump is stopped.              MATCH
+  q: what is the pressure?    board: a: it is 1 bar now.                      MATCH
+  q: flow rate?               board: a: flow: 10 litres per minute.           MATCH
+  q: how full is the tank?    board: a: tank level: 6 percent.                MATCH
+  q: motor temp?              board: a: the motor is at 20 degrees.           MATCH
+  q: start the pump.          board: a: ok, starting the pump.                MATCH
+  q: stop the pump.           board: a: ok, stopping the pump.                MATCH
+  q: any faults?              board: a: all is ok.                            MATCH
+  q: next run?                board: a: i run at 8:00 every day.              MATCH
+  q: what can you do?         board: a: i run at 8:00 every day.              MATCH
+  q: who are you?             board: a: i ran for 1 hours today.              MATCH
+  q: run time today?          board: a: i ran for 1 hours today.              MATCH
+  q: is the pump working?     board: a: status: running.                      MATCH
+LM-0 from the SDRAM: 14/14 answers identical to Python, 35,341 clocks per character = 1309 us
+RESULT: PASS
+----- version 1 regression 
+NetSilcon-RV96 host  2026-12-12T01:23:15  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 all
+info: lanes 96, firmware v2, model valid 1, kind 3, layers 4, weight words 43, CRC-32 CC63A5C8, receive overruns 0
+damaged upload: status 1 (1 = CRC mismatch), inference refused with error 1: OK
+rover        (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 2C634A6D, 414 words | 1000 golden vectors, 0 mismatches | 1637 clocks per inference = 60.6 us at 27 MHz
+maze         (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 E814520F, 414 words | 1000 golden vectors, 0 mismatches | 1637 clocks per inference = 60.6 us at 27 MHz
+pump_health  (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 66B8AAB5, 414 words | 1000 golden vectors, 0 mismatches | 1637 clocks per inference = 60.6 us at 27 MHz
+synthetic    (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 D94A254D, 414 words | 1000 golden vectors, 0 mismatches | 1637 clocks per inference = 60.6 us at 27 MHz
+stress       (64x6 model) upload 23379 B in 2.04 s, status 0, CRC-32 B34B06C4, 414 words | 200 golden vectors, 0 mismatches | 1637 clocks per inference = 60.6 us at 27 MHz
+  maze 4x4 seed 1000: board solved    46.8 s, Python solved    46.8 s
+  maze 4x4 seed 1001: board solved    29.7 s, Python solved    29.7 s
+  maze 4x4 seed 1002: board solved    28.1 s, Python solved    28.1 s
+  maze 6x6 seed 1000: board solved    84.7 s, Python solved    84.7 s
+  maze 6x6 seed 1001: board solved    46.1 s, Python solved    46.1 s
+  maze 6x6 seed 1002: board solved   124.3 s, Python solved   124.3 s
+maze HIL: 6 unseen mazes, solved 6, crashes 0, identical to Python 6/6, 7199 board decisions, 0 mismatches
+wide96 [24, 96, 160, 64, 12]: upload status 0, CRC-32 9697E736, 450 words | 2000 random vectors, 0 mismatches | 1294 clocks = 47.9 us per inference
+LM-0 language model: upload 28104 B in 2.45 s, status 0, CRC-32 CBA3B9DB, 456 words
+  q: hello.
+     board : a: ok, starting the pump.
+     python: a: ok, starting the pump.   MATCH   15 ms
+  q: is the pump running?
+     board : a: no, the pump is stopped.
+     python: a: no, the pump is stopped.   MATCH   15 ms
+  q: what is the pressure?
+     board : a: it is 1 bar now.
+     python: a: it is 1 bar now.   MATCH   16 ms
+  q: flow rate?
+     board : a: flow: 10 litres per minute.
+     python: a: flow: 10 litres per minute.   MATCH   15 ms
+  q: how full is the tank?
+     board : a: tank level: 6 percent.
+     python: a: tank level: 6 percent.   MATCH   15 ms
+  q: motor temp?
+     board : a: the motor is at 20 degrees.
+     python: a: the motor is at 20 degrees.   MATCH   14 ms
+  q: start the pump.
+     board : a: ok, starting the pump.
+     python: a: ok, starting the pump.   MATCH   16 ms
+  q: stop the pump.
+     board : a: ok, stopping the pump.
+     python: a: ok, stopping the pump.   MATCH   16 ms
+  q: any faults?
+     board : a: all is ok.
+     python: a: all is ok.   MATCH   16 ms
+  q: next run?
+     board : a: i run at 8:00 every day.
+     python: a: i run at 8:00 every day.   MATCH   15 ms
+  q: what can you do?
+     board : a: i run at 8:00 every day.
+     python: a: i run at 8:00 every day.   MATCH   15 ms
+  q: who are you?
+     board : a: i ran for 1 hours today.
+     python: a: i ran for 1 hours today.   MATCH   16 ms
+  q: run time today?
+     board : a: i ran for 1 hours today.
+     python: a: i ran for 1 hours today.   MATCH   15 ms
+  q: is the pump working?
+     board : a: status: running.
+     python: a: status: running.   MATCH   16 ms
+LM-0 on the chip: 14/14 answers identical to Python, 360 characters, 2285 clocks per character = 85 us at 27 MHz
+info: model valid 1, kind 1, CRC-32 CBA3B9DB, receive overruns 0
+RESULT: PASS
+===== DONE 12/12/2026  1:27:31.19 

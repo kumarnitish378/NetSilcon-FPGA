@@ -1,5 +1,5 @@
 /* NetSilcon-RV96: everything in the 16 KB RAM at 0 (the bitstream preloads it) */
-MEMORY { RAM (rwx) : ORIGIN = 0x00000000, LENGTH = 16K }
+MEMORY { RAM (rwx) : ORIGIN = 0x00000000, LENGTH = 32K }
 SECTIONS {
     .text : { *(.text.start) *(.text*) } > RAM
     .rodata : { *(.rodata*) *(.srodata*) } > RAM

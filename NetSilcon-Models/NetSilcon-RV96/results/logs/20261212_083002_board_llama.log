@@ -1,0 +1,15 @@
+NetSilcon-RV96 host  2026-12-12T08:30:02  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 llama
+info: lanes 96, firmware v2, model valid 0, kind 0, layers 0, weight words 0, CRC-32 00000000, receive overruns 0
+stories260K (llama2.c, dim 64, 5 layers, 8 heads, vocab 512): stream 418,104 B uploaded in 36 s, status 0, CRC-32 4BD620CE, SDRAM 408 KB: OK
+prompt 'Once upon a time': 120 tokens, identical to Python for 120/120 MATCH | 2,816,011,502 clocks = 104.30 s, 1.2 tokens/s (104.3 s with the serial link)
+   Once upon a time, there was a little girl named Lily. She loved to play with her toys and explook to her mommy. One day, she went to the park to play with her toys. She saw a big box with a big box. She wanted to play with it, but her mommy said it was too small. / Lily's mommy told her that she was always brave and not see all the toy
+prompt 'Tom had a dog': 120 tokens, identical to Python for 120/120 MATCH | 2,896,143,751 clocks = 107.26 s, 1.2 tokens/s (107.3 s with the serial link)
+   Tom had a dog crawled in the sky. He was very surprised and small. He wanted to see what was inside the door. / Tom decided to see a big box. He put the box on the ground and put it in the ground. He put it in the box and put it in the box. / Tom and his mom went to the park
+prompt 'The sun was': 120 tokens, identical to Python for 120/120 MATCH | 2,812,432,640 clocks = 104.16 s, 1.2 tokens/s (104.2 s with the serial link)
+   The sun was a big box. It was a big, small box. It was a big, shiny box. It was a big box. It was a big, shiny box. It was a big boy named Tom. / "Hi, I are a good colorful boy!" he said. / "I'm sorry, Tom. I will help you find you
+prompt 'Lily and Ben': 120 tokens, identical to Python for 120/120 MATCH | 2,809,321,991 clocks = 104.05 s, 1.2 tokens/s (104.1 s with the serial link)
+   Lily and Ben are friends. They like to play with toys, but they always remembered to see what was inside. They see a big smile on the ground. / One day, Lily and Ben are scared. They want to play with the swords. They see a big smile on the swings. They are happy. / "Let's play with the
+4/4 stories identical to Python, average 1.2 tokens/s (prompt + generated, 22,577,510 clocks per token)
+info: firmware v2, kind 4, layers 5, overruns 0
+RESULT: PASS

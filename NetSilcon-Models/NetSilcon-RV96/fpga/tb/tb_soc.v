@@ -54,7 +54,7 @@ module tb_soc;
             want = nrx + seg[s][23:0];
             for (i = 0; i < seg[s][47:24]; i = i + 1) begin send(txm[p]); p = p + 1; end
             tmo = 0;
-            while (nrx < want && tmo < 40000000) begin @(posedge clk); tmo = tmo + 1; end
+            while (nrx < want && tmo < 400000000) begin @(posedge clk); tmo = tmo + 1; end
             if (nrx < want) begin $display("command %0d: reply timeout (%0d of %0d bytes)", s, nrx, want); s = N_SEG; end
             $fwrite(f, "#\n");
             if (dut.overruns != 0 && s < 12) $display("command %0d: %0d receive overruns so far", s, dut.overruns);

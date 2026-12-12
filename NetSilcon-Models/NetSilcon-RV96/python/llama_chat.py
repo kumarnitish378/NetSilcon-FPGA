@@ -4,8 +4,8 @@
     python llama_chat.py COM7 --tokens 200    # longer stories (slower: attention grows with length)
     python llama_chat.py COM7 --check         # also compare every token with the Python int8 model
 
-The board must already run the RV96 llama bitstream. The model (418 KB) is uploaded once,
-then every prompt is answered by the chip. Empty line or Ctrl+C quits.
+The board must already run the RV96 llama bitstream (exit code 3 if it does not answer; chat.bat
+then loads it). The model (418 KB) is uploaded only if the board does not hold it already. Empty line or Ctrl+C quits.
 stories260K continues text in the style of simple children's stories; it does not follow
 instructions, so a story opening ("Once upon a time, a lion...") works best.
 """
@@ -25,7 +25,14 @@ def main():
     a = ap.parse_args()
     m, tok = LR.stories260k(os.path.join(rv96.MODELS, "NetSilcon-Llama", "models"))
     L = Link(a.port, print)
-    i = L.info()
+    try:
+        i = L.info()
+    except IOError:
+        print("the board does not answer (chip design not loaded?)")
+        sys.exit(3)
+    if i["version"] != 3:
+        print(f"the board runs firmware v{i['version']}, this needs v3")
+        sys.exit(3)
     if not (i["valid"] and i["kind"] == 4 and i["crc"] == LR.crc32(m)):
         print("uploading stories260K to the board (about 40 s)...", flush=True)
         s_, crc, kb, dt = L.load(LR.stream(m))

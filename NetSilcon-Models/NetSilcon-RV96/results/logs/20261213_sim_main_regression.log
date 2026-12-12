@@ -1,0 +1,13 @@
+firmware: 17424 bytes code+data, 25840 bytes with .bss, of 32768
+42 commands, 382819 bytes to send, 638 reply bytes
+sent 382819 bytes, received 638, NPU busy 104038 clocks, receive FIFO peak 6 of 64 bytes, overruns 0
+SDRAM model: 74496 writes, 735744 reads, 536879 refreshes, 0 words lost, 0 timing violations
+- tb_soc.v:67: Verilog $finish
+rover vector     6 replies, clocks per inference: min 1630, max 1630
+wide96 vector    6 replies, clocks per inference: min 1293, max 1293
+example vector   6 replies, clocks per inference: min 577, max 577
+question         3 replies, clocks per character: min 2258, max 2479
+big vector       3 replies, clocks per inference: min 124409, max 124409
+question (SDRAM)   2 replies, clocks per inference: min 36745, max 36990
+system: 42 commands, 42 replies correct, 0 wrong
+RESULT: PASS

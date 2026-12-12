@@ -119,3 +119,6 @@ Pretrained llama2.c model (Karpathy, MIT): dim 64, 5 layers, 8 heads, vocab 512,
 Board: 4/4 stories x 120 tokens identical to the Python int8 reference, 1.2 tokens/s. RV96 stream version 3
 (kind 4), CRC-32 4BD620CE. Log: `NetSilcon-RV96/results/logs/20261212_083002_board_llama.log`.
 RV32IM (hardware mul/div) failed on the board; the build is RV32I with software mul/div.
+Firmware v3 (13 Dec 2026): attention, RoPE and SiLU gate on the lanes (reference `python/l2c_lane.py`,
+LaneRopeModel), stream CRC-32 7B8A1447. Board: 4/4 x 120 tokens identical, 18.7 tokens/s; 248 tokens 14.2 tokens/s.
+Log: `NetSilcon-RV96/results/logs/20261213_004115_board_llama_lanes.log`.

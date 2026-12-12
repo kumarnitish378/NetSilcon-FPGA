@@ -83,3 +83,12 @@ Log results/logs/20261212_083002_board_llama.log (rv96_host.py COM7 llama --vect
   1.2 tokens/s average (22,577,510 clocks per token over positions 0..125)
   RESULT: PASS
 Log results/logs/20261212_083739_board_stream.log: stream regression on the same bitstream: PASS
+
+
+==== stories260K, firmware v3: attention, RoPE, SiLU gate on the lanes (13 Dec 2026) ====
+log: results/logs/20261213_004115_board_llama_lanes.log  (bitstream: rv96_soc.v BARREL_SHIFTER 1, rv96_sdport.v one-burst copy)
+stream CRC-32 7B8A1447, 420,196 B uploaded in 37 s
+4 prompts x 120 tokens: 4/4 identical to Python, 18.7 tokens/s (1,446,505 clocks per token, prompt + generated)
+2 own prompts x 200 tokens: 2/2 identical, 14.2 tokens/s (1,898,790 clocks per token)
+stream regression on the same bitstream: 2.36 M model 20/20, LM-0 SDRAM 14/14: PASS
+Gowin: logic 9107/20736 (44%), registers 7273 (46%), BSRAM 43/46, DSP 24/24, Fmax 74.771 MHz at 27 MHz

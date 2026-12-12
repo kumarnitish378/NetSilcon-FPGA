@@ -202,6 +202,17 @@ the chip: matrices on the lanes, RMSNorm / RoPE / attention / softmax / SiLU in 
 were identical to Python, token for token, at 1.2 tokens per second. CPU RAM is now 32 KB; the CPU stays
 RV32I (an RV32IM build failed on the board). Details: `../NetSilcon-Llama/README.md`.
 
+
+### Attention on the lanes (firmware v3, 13 Dec 2026)
+
+Attention, RoPE and the SiLU gate now run on the 96 lanes too (`firmware/llama.c`, reference
+`NetSilcon-Llama/python/l2c_lane.py`). Scores: positions on the lanes, q as the 8 inputs, the transposed
+K cache as weights. Values: two tiles (probability hi / lo bytes) over the V cache, copied with a new
+one-burst-per-row mode of the copy engine (`SD_COPY` bit 26, `rv96_sdport.v`). Softmax on the CPU is
+table look-ups and adds only. PicoRV32 barrel shifter on. Board: 4 / 4 stories identical to Python,
+**18.7 tokens/s** (was 1.2), 248-token runs 14.2 tokens/s; Gowin: logic 44 %, BSRAM 43 / 46, DSP 24 / 24,
+Fmax 74.8 MHz (`docs/gowin_reports/rv96_llama_lanes*`). Log: `results/logs/20261213_004115_board_llama_lanes.log`.
+
 ## Layout
 
 ```

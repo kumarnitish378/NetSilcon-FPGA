@@ -1,0 +1,57 @@
+===== RV96 llama v3 lanes 13/12/2026  0:41:15.45 
+ Finished.
+----- llama 
+NetSilcon-RV96 host  2026-12-13T00:42:20  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 llama
+info: lanes 96, firmware v3, model valid 0, kind 0, layers 0, weight words 0, CRC-32 00000000, receive overruns 0
+stories260K (llama2.c, dim 64, 5 layers, 8 heads, vocab 512): stream 420,196 B uploaded in 37 s, status 0, CRC-32 7B8A1447, SDRAM 408 KB: OK
+prompt 'Once upon a time': 120 tokens, identical to Python for 120/120 MATCH | 180,616,520 clocks = 6.69 s, 18.7 tokens/s (6.7 s with the serial link)
+   Once upon a time, there was a little girl named Lily. She loved to play with her toys and eat carrots. One day, she went to the park with her mommy and daddy. They went to the park to play together every day. / One day, Lily's mommy told her that it was a good idea to make a big smile. Lily was very happy and thoughtful. She
+prompt 'Tom had a dog': 120 tokens, identical to Python for 120/120 MATCH | 184,396,354 clocks = 6.83 s, 18.6 tokens/s (6.9 s with the serial link)
+   Tom had a dogace. He liked to play with his toys and sing. One day, he saw a big ball. He wanted to play with his toys and sing all the animals. / Tom wanted to play with the toys, but he did not know what to do. He did not want to share his toys with his friends. / Tom did not know what to do. He did not k
+prompt 'The sun was': 120 tokens, identical to Python for 120/120 MATCH | 180,491,406 clocks = 6.68 s, 18.7 tokens/s (6.7 s with the serial link)
+   The sun was a big box. It was a big, red boy named Tom. Tom was alway to read another toy car. He was alway to help his friends. / One day, Tom went to the park with his friends. He saw a big box of toys and wanted to play with it. He wanted to play with the toys, but he was also shy. / Tom was
+prompt 'Lily and Ben': 120 tokens, identical to Python for 120/120 MATCH | 180,641,205 clocks = 6.69 s, 18.7 tokens/s (6.7 s with the serial link)
+   Lily and Ben are friends. They like toys toys and their toys. They like to play with them and sing all the things. They have a big smile on their sings. / "Look, Lily, I want to play with your toys?" Ben asks. / "Yes, I can help you. I will play with your toys." Lily says. / "OK, I want
+4/4 stories identical to Python, average 18.7 tokens/s (prompt + generated, 1,446,505 clocks per token)
+info: firmware v3, kind 4, layers 5, overruns 0
+RESULT: PASS
+----- own prompt 
+NetSilcon-RV96 host  2026-12-13T00:43:26  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 llama
+info: lanes 96, firmware v3, model valid 1, kind 4, layers 5, weight words 408, CRC-32 7B8A1447, receive overruns 0
+stories260K already on the board (CRC-32 7B8A1447), upload skipped
+prompt 'Write a story of a lion king that where dominant the jungle but later they hand over to the elephant': 200 tokens, identical to Python for 200/200 MATCH | 470,546,883 clocks = 17.43 s, 14.2 tokens/s (17.5 s with the serial link)
+   Write a story of a lion king that where dominant the jungle but later they hand over to the elephant. Anna was very surprised and didn't know what to do. / "It's an realictor, Daddy. It's a big, shiny voice. It is a good castle. It is a good care of yourself." / "It's a good volcano. It is a good careless." Anna says. / "Yes, I can help you." Daddy says. / "I'm sorry, Daddy," Daddy says. "It's a
+prompt 'Once upon a time, there was a lion king who ruled the jungle. Later he gave the jungle to the elephant.': 200 tokens, identical to Python for 200/200 MATCH | 473,151,818 clocks = 17.52 s, 14.2 tokens/s (17.6 s with the serial link)
+   Once upon a time, there was a lion king who ruled the jungle. Later he gave the jungle to the elephant. He was very happy and thanked the jungle. / One day, a little girl found a big box in the sky. She wanted to help the boy, but she did not want to share the jungle. She took the jungles and showed it to her friends. / The little girl was very happy and thanked her for helping her. She said, "Thank you, little girl. I love you too." The little girl made the jungless and the jungless was a good idea. She went to the jungle and told her mom about the jungless 
+2/2 stories identical to Python, average 14.2 tokens/s (prompt + generated, 1,898,790 clocks per token)
+info: firmware v3, kind 4, layers 5, overruns 0
+RESULT: PASS
+----- stream regression 
+NetSilcon-RV96 host  2026-12-13T00:44:02  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 stream
+info: lanes 96, firmware v3, model valid 1, kind 4, layers 5, weight words 408, CRC-32 7B8A1447, receive overruns 0
+big model [1024, 1024, 1024, 256]: 2,361,600 parameters, 25750 SDRAM rows of 96 bytes = 2.36 MB, stream 2,472,027 B, shifts [10, 9, 8]
+upload: status 0, CRC-32 0205541D (expected 0205541D), SDRAM 2415 KB, 214.5 s = 11.3 KB/s over the 115200 baud link: OK
+SDRAM read-back by the CPU: CRC-32 2DB4FE37 (expected 2DB4FE37) in 9.2 s: OK
+20 random vectors: 0 mismatches against Python (outputs at the clamp: 0.0%) | 1,126,700 to 1,126,700 clocks = 41.7 ms per inference at 27 MHz, 56.6 M weights/s, 43.8 clocks per weight row
+info: firmware v3, kind 2, layers 3, SDRAM 2415 KB, CRC-32 0205541D, overruns 0
+LM-0 from the SDRAM: upload status 0, CRC-32 CC63A5C8, 43 KB
+  q: hello.                   board: a: ok, starting the pump.                MATCH
+  q: is the pump running?     board: a: no, the pump is stopped.              MATCH
+  q: what is the pressure?    board: a: it is 1 bar now.                      MATCH
+  q: flow rate?               board: a: flow: 10 litres per minute.           MATCH
+  q: how full is the tank?    board: a: tank level: 6 percent.                MATCH
+  q: motor temp?              board: a: the motor is at 20 degrees.           MATCH
+  q: start the pump.          board: a: ok, starting the pump.                MATCH
+  q: stop the pump.           board: a: ok, stopping the pump.                MATCH
+  q: any faults?              board: a: all is ok.                            MATCH
+  q: next run?                board: a: i run at 8:00 every day.              MATCH
+  q: what can you do?         board: a: i run at 8:00 every day.              MATCH
+  q: who are you?             board: a: i ran for 1 hours today.              MATCH
+  q: run time today?          board: a: i ran for 1 hours today.              MATCH
+  q: is the pump working?     board: a: status: running.                      MATCH
+LM-0 from the SDRAM: 14/14 answers identical to Python, 34,935 clocks per character = 1294 us
+RESULT: PASS
+===== DONE 13/12/2026  0:47:55.35 

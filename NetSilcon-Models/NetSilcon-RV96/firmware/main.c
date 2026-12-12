@@ -53,7 +53,7 @@
 #define PING        1024
 #define PONG        1536
 #define X_END       1024
-#define VERSION     2
+#define VERSION     3
 #define A_BUF       0                   /* version 2: activations ping-pong 0 / 1024 */
 #define B_BUF       1024
 #define MAX_W2      1024

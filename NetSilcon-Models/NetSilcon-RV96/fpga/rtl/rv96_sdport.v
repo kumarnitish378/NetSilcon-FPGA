@@ -7,7 +7,7 @@
 //   +0x20  write: write the burst buffer to burst address value[17:0]   (32 bytes)
 //   +0x24  write: read burst address value[17:0] into the read buffer
 //   +0x28  write: copy source, burst address value[17:0]
-//   +0x2C  write: copy {rows[25:16], first weight row[8:0]} and start it
+//   +0x2C  write: copy {one[26], rows[25:16], first weight row[8:0]} and start it
 //   +0x30  read:  {ready[1], busy[0]}   busy = a burst or a copy is running
 //   +0x34  read:  clocks the copy engine waited for the SDRAM (statistics)
 //
@@ -15,6 +15,8 @@
 // 24 words = 3 bursts, stored one after the other. Word k of a row goes to weight RAM
 // bank k (lanes 4k..4k+3), address row. Rows follow each other in the SDRAM.
 // The weight RAM may be written while the NPU runs a tile from other rows.
+// one = 1: each row is ONE burst (lanes 0..31, banks 0..7), rows are consecutive bursts;
+// lanes 32..95 keep what they held (attention: the V cache, kv_dim = 32 lanes).
 // =============================================================================
 module rv96_sdport #(
     parameter INIT_CLOCKS = 5400,
@@ -65,6 +67,7 @@ module rv96_sdport #(
     reg  [1:0]  c_part = 2'd0;           // copy: burst 0..2 within the row
     reg  [8:0]  d_row = 9'd0;            // row of the data now arriving
     reg  [1:0]  d_part = 2'd0;
+    reg         one = 1'b0;              // copy: one burst per row
     reg  [31:0] stall = 32'd0;
     wire        busy = mode != M_IDLE;
     integer k;
@@ -79,7 +82,7 @@ module rv96_sdport #(
                 3'd1: begin mode <= M_CPU; we <= 1'b0; baddr <= c_wdata[17:0]; req <= 1'b1; end
                 3'd2: c_src <= c_wdata[17:0];
                 3'd3: if (c_wdata[25:16] != 10'd0) begin
-                          mode <= M_COPY; we <= 1'b0; c_row <= c_wdata[8:0]; c_rows <= c_wdata[25:16];
+                          mode <= M_COPY; we <= 1'b0; c_row <= c_wdata[8:0]; c_rows <= c_wdata[25:16]; one <= c_wdata[26];
                           c_part <= 2'd0; baddr <= c_src; req <= 1'b1;
                           d_row <= c_wdata[8:0]; d_part <= 2'd0;
                       end
@@ -105,11 +108,11 @@ module rv96_sdport #(
             waiting <= 1'b0;
             if (mode == M_CPU) mode <= M_IDLE;
             else begin                                   // copy: next burst or done
-                if (d_part == 2'd2) begin d_part <= 2'd0; d_row <= d_row + 9'd1; end
+                if (d_part == 2'd2 || one) begin d_part <= 2'd0; d_row <= d_row + 9'd1; end
                 else d_part <= d_part + 2'd1;
-                if (c_part == 2'd2 && c_rows == 10'd1) mode <= M_IDLE;
+                if ((c_part == 2'd2 || one) && c_rows == 10'd1) mode <= M_IDLE;
                 else begin
-                    if (c_part == 2'd2) begin c_part <= 2'd0; c_rows <= c_rows - 10'd1; c_row <= c_row + 9'd1; end
+                    if (c_part == 2'd2 || one) begin c_part <= 2'd0; c_rows <= c_rows - 10'd1; c_row <= c_row + 9'd1; end
                     else c_part <= c_part + 2'd1;
                     baddr <= baddr + 18'd1; req <= 1'b1;
                 end

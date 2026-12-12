@@ -14,7 +14,7 @@ def cmd_info():
 
 def info_template(valid, kind, nl, words, crc, overruns=0):
     body = [valid, kind, nl, rv96.LANES] + list(struct.pack("<H", words)) + \
-           list(struct.pack("<I", crc)) + list(struct.pack("<H", overruns)) + [2]      # firmware version 2
+           list(struct.pack("<I", crc)) + list(struct.pack("<H", overruns)) + [3]      # firmware version 3
     return [ord("q")] + body + ["chk"]
 
 

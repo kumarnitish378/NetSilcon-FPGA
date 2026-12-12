@@ -1,0 +1,7 @@
+firmware: 17424 bytes code+data, 25840 bytes with .bss, of 32768
+5 commands, 420221 bytes to send, 266 reply bytes
+sent 420221 bytes, received 266, NPU busy 2249331 clocks, receive FIFO peak 42 of 64 bytes, overruns 0
+SDRAM model: 863768 writes, 12456360 reads, 946194 refreshes, 0 words lost, 0 timing violations
+- tb_soc.v:67: Verilog $finish
+system: 5 commands, 5 replies correct, 0 wrong
+RESULT: PASS

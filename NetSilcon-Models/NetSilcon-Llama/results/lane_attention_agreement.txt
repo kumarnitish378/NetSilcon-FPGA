@@ -1,0 +1,15 @@
+Attention on the lanes: next-token agreement with the float model (stories260K)
+eval_lane.py: 5 prompts, the float model generates 250 tokens each, every integer model then reads
+the same tokens (teacher forcing) and its argmax is compared with the float model's next token.
+
+old int8 (attention in firmware, firmware v2)        0.8436
+lanes, score shift SS 2, normalisation 1/4 step      0.5430   (scores clip at int8)
+lanes, SS 3, 1/4 step                                0.7385
+lanes, SS 4, 1/4 step                                0.8132
+lanes, SS 5, 1/4 step                                0.8323
+lanes, SS 6, 1/4 step                                0.8419
+lanes, SS 7, 1/4 step                                0.8445
+lanes, SS 6, 1/16 step                               0.8488
+lanes, SS 7, 1/16 step                               0.8427
+lanes, SS 8, 1/16 step                               0.8236
+lanes, SS 6, 1/16 step, RoPE on the lanes (int8)     0.8445   <- firmware v3 (l2c_lane.LaneRopeModel)

@@ -1,10 +1,12 @@
 """
 NetSilcon-Llama -> NetSilcon-RV96: the model stream (version 3, kind 4) and the chip's token loop.
-The firmware side is NetSilcon-RV96/firmware/llama.c; the arithmetic is l2c_int8.Int8Model.
+The firmware side is NetSilcon-RV96/firmware/llama.c (v3); the arithmetic is l2c_lane.LaneModel
+(l2c_int8.Int8Model with attention, RoPE and the SiLU gate on the lanes).
 """
 import struct, zlib
 import numpy as np
 import l2c_int8 as Q
+import l2c_lane as LL
 
 LANES = 96
 E_KEYS = ("qkv", "att", "wo", "w13", "gate", "w2", "cls")
@@ -60,8 +62,10 @@ def stream(m):
     out += struct.pack("<BHBBHHBB", c.dim, c.hidden_dim, c.n_heads, c.n_kv_heads, c.vocab_size,
                        m.seq_len, Q.RX, Q.XN)
     out += bytes([m.E[k] & 0xFF for k in E_KEYS]) + bytes(shifts(m))
-    out += struct.pack("<II", m.F, m.dlim)
-    out += m.silu.astype("<i2").tobytes() + Q.EXP_LUT.astype("<i2").tobytes()
+    out += bytes([m.SS, m.SV])
+    assert len(m.off) == 1152 and m.off.max() < 256 and len(m.pq) <= 640
+    out += m.silu.astype("<i2").tobytes() + m.exp16.astype("<u2").tobytes() + m.off.astype("u1").tobytes()
+    out += struct.pack("<H", len(m.pq)) + m.pq.astype("<u2").tobytes()
     out += sd_image(m)
     return bytes(out) + struct.pack("<I", zlib.crc32(bytes(out)) & 0xFFFFFFFF)
 
@@ -97,7 +101,7 @@ def stories260k(models_dir, seq_len=256):
     c, W = l2c.load_model(os.path.join(models_dir, "stories260K.bin"))
     t = l2c.Tokenizer(os.path.join(models_dir, "tok512.bin"), c.vocab_size)
     E = {'qkv': 3, 'att': 6, 'wo': 5, 'w13': 4, 'gate': 4, 'w2': 4, 'cls': 2}
-    return Q.Int8Model(c, W, E, seq_len=seq_len), t
+    return LL.LaneRopeModel(c, W, E, seq_len=seq_len), t
 
 
 if __name__ == "__main__":

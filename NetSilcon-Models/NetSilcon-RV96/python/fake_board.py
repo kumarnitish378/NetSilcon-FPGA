@@ -28,7 +28,7 @@ class FakeSerial:
         c = chr(b[0])
         if c == "Q":
             body = [self.valid, self.m.kind if self.m else 0, len(self.m.W) if self.m else 0, 96] + \
-                   list(struct.pack("<HIH", self.words, self.crc, 0)) + [2]
+                   list(struct.pack("<HIH", self.words, self.crc, 0)) + [3]
             del b[:1]; self.reply(ord("q"), body); return True
         if c == "L":
             # parse the stream with the Python model's own layout: find its length from the header

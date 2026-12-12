@@ -101,6 +101,16 @@ def cmd_tokens(ids, gen):
     return b"T" + bytes([len(ids)]) + b"".join(struct.pack("<H", i) for i in ids) + bytes([gen])
 
 
+def cmd_tokens_stream(ids, gen):
+    """'U': like 'T', but the board sends each new id as soon as it is generated"""
+    return b"U" + cmd_tokens(ids, gen)[1:]
+
+
+def tokens_stream_template(new_ids):
+    import struct
+    return [ord("u")] + [b for i in new_ids for b in struct.pack("<H", i)] + [0xFF, 0xFF, len(new_ids)] + [None] * 4 + ["chk"]
+
+
 def tokens_template(new_ids):
     import struct
     return [ord("t"), len(new_ids)] + [b for i in new_ids for b in struct.pack("<H", i)] + [None] * 4 + ["chk"]

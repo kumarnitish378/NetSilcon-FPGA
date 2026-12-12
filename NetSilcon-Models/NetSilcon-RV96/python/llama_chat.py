@@ -1,4 +1,5 @@
 """Type a prompt, the chip writes the story: stories260K (llama2.c) on NetSilcon-RV96.
+Every token is printed the moment the chip sends it (command 'U', firmware v3).
 
     python llama_chat.py COM7                 # 100 new tokens per prompt
     python llama_chat.py COM7 --tokens 200    # longer stories (slower: attention grows with length)
@@ -52,19 +53,27 @@ def main():
         gen = min(a.tokens, 255 - len(ids))
         if gen < 1:
             print("prompt too long (the chip keeps 256 tokens)"); continue
-        print(f"the chip is writing {gen} tokens...", flush=True)
+        print("\n" + prompt, end="", flush=True)
         t0 = time.time()
-        L.s.write(P.cmd_tokens(ids, gen))
-        g = L.read(2, secs=60 + gen * 6.0)          # 't', count: arrives when the story is done
-        if len(g) == 2 and g[0] == ord("t"):
-            g += L.read(2 * g[1] + 5, secs=10)
+        L.s.write(P.cmd_tokens_stream(ids, gen))
+        head = L.read(1, secs=60 + len(ids) * 2.0)            # 'u' as soon as the board starts
+        if head != [ord("u")]:
+            print(f"\nno answer from the board ({bytes(head + L.read(8, 0.5)).hex()})"); continue
+        got, prev, t_first = [], ids[-1], None
+        while True:
+            b = L.read(2, secs=30)                            # one id, as soon as the chip has it
+            if len(b) < 2:
+                print("\n[the board stopped answering]"); break
+            t = b[0] | b[1] << 8
+            if t == 0xFFFF:
+                break
+            if t_first is None: t_first = time.time() - t0
+            print(tok.decode(prev, t).decode("utf-8", "replace"), end="", flush=True)
+            got.append(t); prev = t
+        tail = L.read(6, secs=5)                              # count, clocks, chk
         dt = time.time() - t0
-        if len(g) < 2 or g[0] != ord("t"):
-            print(f"no answer from the board ({len(g)} bytes)"); continue
-        got = [g[2 + 2 * k] | g[3 + 2 * k] << 8 for k in range(g[1])]
-        text = b"".join(tok.decode(([ids[-1]] + got)[k], t) for k, t in enumerate(got)).decode("utf-8", "replace")
-        print("\n" + prompt + text)
-        print(f"\n[{len(got)} tokens in {dt:.0f} s = {(len(ids) + len(got)) / dt:.2f} tokens/s, prompt included]")
+        rate = (len(got) - 1) / (dt - t_first) if t_first is not None and len(got) > 1 and dt > t_first else 0
+        print(f"\n\n[{len(got)} tokens in {dt:.1f} s, first after {t_first or 0:.1f} s, then {rate:.1f} tokens/s]")
         if a.check:
             exp = LR.chip_generate(m, ids, gen)
             print("[identical to Python]" if got == exp[:len(got)] and len(got) == len(exp) else "[DIFFERENT from Python]")

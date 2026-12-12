@@ -1,0 +1,30 @@
+===== RV96 streamed tokens 13/12/2026  2:12:27.04 
+ Finished.
+----- streamed chat 
+uploading stories260K to the board (about 40 s)...
+model on the chip: CRC-32 7B8A1447, 408 KB in the SDRAM, 37 s
+
+prompt> 
+Once upon a time, a big lion lived in the jungle. The lion was a big, shiny box. He liked to play with his ball and show his friends. One day, the lion went to the park to play with his friends.
+The lion was very excited to play with the lion. He wanted to play with the lion, but he did not want to play with the lion. So, he w
+
+[100 tokens in 6.4 s, first after 0.8 s, then 17.9 tokens/s]
+[identical to Python]
+
+prompt> ----- stories regression 
+NetSilcon-RV96 host  2026-12-13T02:14:10  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 llama
+info: lanes 96, firmware v3, model valid 1, kind 4, layers 5, weight words 408, CRC-32 7B8A1447, receive overruns 0
+stories260K already on the board (CRC-32 7B8A1447), upload skipped
+prompt 'Once upon a time': 120 tokens, identical to Python for 120/120 MATCH | 180,612,012 clocks = 6.69 s, 18.7 tokens/s (6.7 s with the serial link)
+   Once upon a time, there was a little girl named Lily. She loved to play with her toys and eat carrots. One day, she went to the park with her mommy and daddy. They went to the park to play together every day. / One day, Lily's mommy told her that it was a good idea to make a big smile. Lily was very happy and thoughtful. She
+prompt 'Tom had a dog': 120 tokens, identical to Python for 120/120 MATCH | 184,391,666 clocks = 6.83 s, 18.6 tokens/s (6.9 s with the serial link)
+   Tom had a dogace. He liked to play with his toys and sing. One day, he saw a big ball. He wanted to play with his toys and sing all the animals. / Tom wanted to play with the toys, but he did not know what to do. He did not want to share his toys with his friends. / Tom did not know what to do. He did not k
+prompt 'The sun was': 120 tokens, identical to Python for 120/120 MATCH | 180,486,592 clocks = 6.68 s, 18.7 tokens/s (6.7 s with the serial link)
+   The sun was a big box. It was a big, red boy named Tom. Tom was alway to read another toy car. He was alway to help his friends. / One day, Tom went to the park with his friends. He saw a big box of toys and wanted to play with it. He wanted to play with the toys, but he was also shy. / Tom was
+prompt 'Lily and Ben': 120 tokens, identical to Python for 120/120 MATCH | 180,636,463 clocks = 6.69 s, 18.7 tokens/s (6.7 s with the serial link)
+   Lily and Ben are friends. They like toys toys and their toys. They like to play with them and sing all the things. They have a big smile on their sings. / "Look, Lily, I want to play with your toys?" Ben asks. / "Yes, I can help you. I will play with your toys." Lily says. / "OK, I want
+4/4 stories identical to Python, average 18.7 tokens/s (prompt + generated, 1,446,468 clocks per token)
+info: firmware v3, kind 4, layers 5, overruns 0
+RESULT: PASS
+===== DONE 13/12/2026  2:14:38.79 

@@ -37,6 +37,8 @@ if LLAMA:      # only the llama2.c transformer (NetSilcon-Llama, needs models/st
     for prompt, gen in (("Once upon a time", 3), ("", N_VEC)):
         ids = tok_.encode(prompt) if prompt else [1]
         add(f"tokens: {prompt!r} + {gen}", P.cmd_tokens(ids, gen), P.tokens_template(LR.chip_generate(lm_, ids, gen)))
+    ids = tok_.encode("Once upon a time")
+    add("tokens streamed: 'Once upon a time' + 4", P.cmd_tokens_stream(ids, 4), P.tokens_stream_template(LR.chip_generate(lm_, ids, 4)))
     add("infer on a transformer", P.cmd_infer([0] * 4), P.error_template(2))
     if os.environ.get("LLAMA_DEBUG"):   # raw dump of the 'Z' debug command (template forces a printout)
         add("debug Z", b"Z\x01\x00", [0] * (1 + 4 * 61 + 1))

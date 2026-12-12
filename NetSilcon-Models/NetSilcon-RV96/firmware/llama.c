@@ -26,6 +26,8 @@
  * Act RAM during attention: q 0..63, scores 512.., hi 768.., lo 1024.., value tiles 1536 / 1600.
  *
  * 'T' n u8, ids u16[n], gen u8 -> 't' count u8, ids u16[count], clocks u32, chk
+ * 'U' (same request): streams instead -> 'u', then each new id u16 as soon as it is generated,
+ *   then 0xFFFF, count u8, clocks u32, chk (chk over everything after 'u')
  *   from position 0: feed the n prompt ids, then generate up to gen ids greedily
  *   (stop at id 1 = BOS or at seq). Clocks: the whole command after the last byte arrived.
  * ===========================================================================*/
@@ -332,7 +334,7 @@ static void load_llama(int layers) {
 #undef RD
 }
 
-static void cmd_tokens(void) {
+static void cmd_tokens(uint32_t stream) {
     int b; uint32_t n, gen;
     static uint32_t ids[L_SEQ + 1];
     if ((b = getb_t(TIMEOUT)) < 0) { putb('e'); putb(3); return; }
@@ -350,14 +352,17 @@ static void cmd_tokens(void) {
     /* positions 0, 1, ...: feed ids[pos]; once the prompt is in, append the argmax unless it is
        BOS (1); stop after gen new ids or when the last position (seq - 1) has been computed */
     uint32_t t0 = CLOCKS, count = 0;
+    if (stream) reply('u');
     for (uint32_t pos = 0; ; pos++) {
         uint32_t nxt = l_forward(ids[pos], pos);
         if (pos + 1 < n) continue;
         if (gen == 0 || nxt == 1) break;
         ids[n + count++] = nxt;
+        if (stream) put16(nxt);                              /* each new id as soon as it is known */
         if (count == gen || pos + 1 == l_seq) break;
     }
     uint32_t clk = CLOCKS - t0;
+    if (stream) { put16(0xFFFF); putb(count); put32(clk); putb(chk); return; }
     reply('t'); putb(count);
     for (uint32_t i = 0; i < count; i++) put16(ids[n + i]);
     put32(clk);

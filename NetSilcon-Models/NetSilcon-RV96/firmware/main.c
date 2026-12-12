@@ -396,7 +396,8 @@ int main(void) {
                           putb('r');
                       } break;
             case 'S': cmd_sdcrc(); break;
-            case 'T': cmd_tokens(); break;
+            case 'T': cmd_tokens(0); break;
+            case 'U': cmd_tokens(1); break;
             case 'Z': cmd_debug(); break;
             default: break;                                    /* unknown byte: ignore, resync */
         }

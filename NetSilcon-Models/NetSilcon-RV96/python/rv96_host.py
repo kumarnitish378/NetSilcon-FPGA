@@ -4,6 +4,7 @@
     python rv96_host.py COM7 all          # the full board test (about 10 minutes)
     python rv96_host.py COM7 stream       # weights in the SDRAM: a 2.36 M parameter model (about 5 minutes)
     python rv96_host.py COM7 lm1          # NetSilcon-LM-1 (1.6 M parameters) answers questions on the chip
+    python rv96_host.py COM7 llama        # stories260K (llama2.c transformer) writes stories on the chip
 
 'all' does: info -> damaged upload (must be refused) -> the five NetSilcon-64x6 models, each
 uploaded and checked on all its golden vectors -> the trained maze model drives the simulated
@@ -95,7 +96,7 @@ class ChipDriver:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("port"); ap.add_argument("cmd", choices=["info", "all", "stream", "lm1"])
+    ap.add_argument("port"); ap.add_argument("cmd", choices=["info", "all", "stream", "lm1", "llama"])
     ap.add_argument("--vectors", type=int, default=100, help="random vectors for the big model (stream)")
     ap.add_argument("--mazes", type=int, default=3, help="mazes per maze set in the HIL test")
     ap.add_argument("--nolog", action="store_true", help="no log file (fake_board.py self-test)")
@@ -120,6 +121,9 @@ def main():
         return
     if a.cmd == "lm1":
         lm1_test(L, log, a.vectors)
+        return
+    if a.cmd == "llama":
+        llama_test(L, log, a.vectors)
         return
     fails = 0
 
@@ -314,6 +318,43 @@ def lm1_test(L, log, n_per_kind):
             f"correct for the topic {right}/{len(qs)}")
     log(f"RESULT: {'PASS' if fails == 0 else 'FAIL'}  (PASS = the chip computes exactly the Python model; "
         f"'correct' measures the model, not the chip)")
+
+
+def llama_test(L, log, gen):
+    """stories260K on the chip: every generated token must equal the Python int8 reference."""
+    sys.path.insert(0, os.path.join(rv96.MODELS, "NetSilcon-Llama", "python"))
+    import l2c_rv96 as LR
+    m, tok = LR.stories260k(os.path.join(rv96.MODELS, "NetSilcon-Llama", "models"))
+    fails = 0
+    st = LR.stream(m)
+    s_, crc, kb, dt = L.load(st)
+    ok = s_ == 0 and crc == LR.crc32(m)
+    fails += not ok
+    log(f"stories260K (llama2.c, dim {m.c.dim}, {m.c.n_layers} layers, {m.c.n_heads} heads, vocab {m.c.vocab_size}): "
+        f"stream {len(st):,} B uploaded in {dt:.0f} s, status {s_}, CRC-32 {crc:08X}, SDRAM {kb} KB: {'OK' if ok else 'FAIL'}")
+    same_all = 0; tot_tok = 0; tot_clk = 0
+    for prompt in ("Once upon a time", "Tom had a dog", "The sun was", "Lily and Ben"):
+        ids = tok.encode(prompt)
+        exp = LR.chip_generate(m, ids, gen)
+        t0 = time.time()
+        g = L.cmd(P.cmd_tokens(ids, gen), 2 + 2 * len(exp) + 5, secs=60 + gen * 4.0)
+        dt = time.time() - t0
+        ok = P.check_reply(g, P.tokens_template(exp))
+        got = [g[2 + 2 * i] | g[3 + 2 * i] << 8 for i in range(g[1])] if len(g) > 2 and g[0] == ord("t") else []
+        clk = int.from_bytes(bytes(g[2 + 2 * len(got):6 + 2 * len(got)]), "little") if got else 0
+        same = next((i for i, (x, y) in enumerate(zip(got, exp)) if x != y), min(len(got), len(exp)))
+        fails += not ok; same_all += ok; tot_tok += len(ids) + len(got); tot_clk += clk
+        text = b"".join(tok.decode(([ids[-1]] + got)[i], t) for i, t in enumerate(got)).decode("utf-8", "replace")
+        log(f"prompt {prompt!r}: {len(got)} tokens, identical to Python for {same}/{len(exp)} "
+            f"{'MATCH' if ok else 'DIFFERENT'} | {clk:,} clocks = {clk / 27e6:.2f} s, "
+            f"{(len(ids) + len(got)) / max(clk / 27e6, 1e-9):.1f} tokens/s ({dt:.1f} s with the serial link)")
+        log("   " + (prompt + text).replace("\n", " / "))
+    log(f"{same_all}/4 stories identical to Python, average {tot_tok / max(tot_clk / 27e6, 1e-9):.1f} tokens/s "
+        f"(prompt + generated, {tot_clk / max(tot_tok, 1):,.0f} clocks per token)")
+    i = L.info()
+    fails += i["overruns"] != 0
+    log(f"info: firmware v{i['version']}, kind {i['kind']}, layers {i['layers']}, overruns {i['overruns']}")
+    log(f"RESULT: {'PASS' if fails == 0 else 'FAIL'}")
 
 
 if __name__ == "__main__":

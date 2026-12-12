@@ -1,0 +1,88 @@
+===== RV96 llama debug 12/12/2026  1:57:35.59 
+ Finished.
+info {'valid': 0, 'kind': 0, 'layers': 0, 'lanes': 96, 'words': 0, 'crc': 0, 'overruns': 0, 'version': 2}
+upload 0 0x4bd620ce 408 36 s
+SDRAM read-back CRC c7e22af1 expected c7e22af1
+  first 65536 B: board 01871315 python 01871315
+  first 4096 B: board 6dd7765d python 6dd7765d
+  first 73728 B: board 837f571c python 837f571c
+  mul     board   -8369910  python   -8369910  ok
+  div     board     142857  python     142857  ok
+  isqrt   board       1000  python       1000  ok
+  x0      board       -521  python       -521  ok
+  x1      board      -2147  python      -2147  ok
+  x2      board       2483  python       2483  ok
+  x3      board      -1113  python      -1113  ok
+  xn0     board        -14  python        -14  ok
+  xn1     board        -60  python        -60  ok
+  xn2     board         69  python         69  ok
+  xn3     board        -31  python        -31  ok
+  qkv0    board         -7  python         -7  ok
+  qkv1    board          0  python          0  ok
+  qkv2    board         14  python         14  ok
+  qkv3    board         -3  python         -3  ok
+  qkv4    board         15  python         15  ok
+  qkv5    board        -15  python        -15  ok
+  qkv6    board         -5  python         -5  ok
+  qkv7    board         27  python         27  ok
+  argmax  board          0  python        403  DIFFERENT
+  att0    board        -24  python        -24  ok
+  att1    board         64  python         64  ok
+  att2    board        -32  python        -32  ok
+  att3    board          0  python          0  ok
+  v0      board         -3  python         -3  ok
+  v1      board          8  python          8  ok
+  v2      board         -4  python         -4  ok
+  v3      board          0  python          0  ok
+  x_attn0 board       -777  python       -777  ok
+  x_attn1 board      -1507  python      -1507  ok
+  x_attn2 board       1843  python       1843  ok
+  x_attn3 board      -1753  python      -1753  ok
+  x_ffn0  board -536871689  python       1783  DIFFERENT
+  x_ffn1  board      -1507  python      -5859  DIFFERENT
+  x_ffn2  board       1843  python       6707  DIFFERENT
+  x_ffn3  board -536872665  python      -7897  DIFFERENT
+SDRAM write-then-read errors (words): [0, 0]
+  E_qkv   board          3  python          3  ok
+  E_att   board          6  python          6  ok
+  E_wo    board          5  python          5  ok
+  E_w13   board          4  python          4  ok
+  E_gate  board          4  python          4  ok
+  E_w2    board          4  python          4  ok
+  E_cls   board          2  python          2  ok
+  shift0  board          7  python          7  ok
+  shift1  board          8  python          8  ok
+  shift2  board          9  python          9  ok
+  shift3  board          7  python          7  ok
+  shift4  board          7  python          7  ok
+  hidden  board        172  python        172  ok
+  dim     board         64  python         64  ok
+  kv_dim  board         32  python         32  ok
+  h1_0    board          0  python         -3  DIFFERENT
+  h1_1    board          0  python         -6  DIFFERENT
+  h3_0    board          0  python         -5  DIFFERENT
+  h3_1    board          0  python         -4  DIFFERENT
+  gshift  board          4  python          4  ok
+  gate0   board          0  python          0  ok
+  gate1   board          0  python          1  DIFFERENT
+  w2out0  board          0  python         10  DIFFERENT
+  x_pre0   board       -777  python       -777  ok
+  x_pre1   board      -1507  python      -1507  ok
+  x_pre2   board       1843  python       1843  ok
+  x_pre3   board      -1753  python      -1753  ok
+  xn2_0    board          0  python        -17  DIFFERENT
+  xn2_1    board          0  python        -33  DIFFERENT
+  xn2_2    board          0  python         40  DIFFERENT
+  xn2_3    board          0  python        -38  DIFFERENT
+  x_norm0  board       -777  python       -777  ok
+  x_norm1  board      -1507  python      -1507  ok
+  x_norm2  board       1843  python       1843  ok
+  x_norm3  board      -1753  python      -1753  ok
+  x_w13_0  board       -777  python       -777  ok
+  x_w13_1  board      -1507  python      -1507  ok
+  x_w13_2  board       1843  python       1843  ok
+  x_w13_3  board      -1753  python      -1753  ok
+attention out : 64/64 equal
+wo out        : 64/64 equal
+x after attn  : 57/64 equal; differ at [10, 13, 18, 31, 44, 50, 55]: board [-536871858, -536871584, -536870056, -536871370, -536870921, -536870746] python [-946, -672, 856, -458, -9, 166]
+===== DONE 12/12/2026  1:59:15.43 

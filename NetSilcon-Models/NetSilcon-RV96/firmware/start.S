@@ -1,8 +1,8 @@
-# NetSilcon-RV96 firmware entry: stack at the top of the 16 KB RAM, clear .bss, run main
+# NetSilcon-RV96 firmware entry: stack at the top of the 32 KB RAM, clear .bss, run main
     .section .text.start
     .global _start
 _start:
-    li   sp, 0x4000
+    li   sp, 0x8000
     la   t0, __bss_start
     la   t1, __bss_end
 1:  bge  t0, t1, 2f

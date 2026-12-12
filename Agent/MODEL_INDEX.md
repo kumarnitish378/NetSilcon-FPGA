@@ -113,3 +113,9 @@ Each model folder's `README.md` has inputs, outputs, training method and full re
 RV96 with weights in the SDRAM. Grader: seen 260/260, held-out 146/260 (LM-0: 250/260, 138/260).
 Board: 14/14 + 104/104 answers identical to Python, 30.2 ms per character. nslm CRC-32 55A19A62, RV96 stream CRC 67F27975.
 Log: `NetSilcon-RV96/results/logs/20261211_073519_board_lm1.log`.
+
+## NetSilcon-Llama: stories260K on RV96 (`NetSilcon-Models/NetSilcon-Llama/`, 12 Dec 2026)
+Pretrained llama2.c model (Karpathy, MIT): dim 64, 5 layers, 8 heads, vocab 512, 260,032 parameters.
+Board: 4/4 stories x 120 tokens identical to the Python int8 reference, 1.2 tokens/s. RV96 stream version 3
+(kind 4), CRC-32 4BD620CE. Log: `NetSilcon-RV96/results/logs/20261212_083002_board_llama.log`.
+RV32IM (hardware mul/div) failed on the board; the build is RV32I with software mul/div.

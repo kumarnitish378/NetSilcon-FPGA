@@ -1,0 +1,6 @@
+===== RV96 llama debug 12/12/2026  1:45:44.75 
+ Finished.
+run 0: RAM word errors 0 (first at 0x0000: got 0x00000000 expected 0x00000000), byte errors 0, multiply errors 0, divide errors 0 | buffer 0x5410, 2048 words
+run 1: RAM word errors 0 (first at 0x0000: got 0x00000000 expected 0x00000000), byte errors 0, multiply errors 0, divide errors 0 | buffer 0x5410, 2048 words
+run 2: RAM word errors 0 (first at 0x0000: got 0x00000000 expected 0x00000000), byte errors 0, multiply errors 0, divide errors 0 | buffer 0x5410, 2048 words
+===== DONE 12/12/2026  1:47:05.90 

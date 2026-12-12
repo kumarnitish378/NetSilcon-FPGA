@@ -1,0 +1,25 @@
+NetSilcon-RV96 host  2026-12-12T08:37:39  Python 3.14.4  Windows-11-10.0.26300-SP0
+command: COM7 stream
+info: lanes 96, firmware v2, model valid 1, kind 4, layers 5, weight words 408, CRC-32 4BD620CE, receive overruns 0
+big model [1024, 1024, 1024, 256]: 2,361,600 parameters, 25750 SDRAM rows of 96 bytes = 2.36 MB, stream 2,472,027 B, shifts [10, 9, 8]
+upload: status 0, CRC-32 0205541D (expected 0205541D), SDRAM 2415 KB, 214.5 s = 11.3 KB/s over the 115200 baud link: OK
+SDRAM read-back by the CPU: CRC-32 2DB4FE37 (expected 2DB4FE37) in 10.0 s: OK
+20 random vectors: 0 mismatches against Python (outputs at the clamp: 0.0%) | 1,126,567 to 1,126,639 clocks = 41.7 ms per inference at 27 MHz, 56.6 M weights/s, 43.8 clocks per weight row
+info: firmware v2, kind 2, layers 3, SDRAM 2415 KB, CRC-32 0205541D, overruns 0
+LM-0 from the SDRAM: upload status 0, CRC-32 CC63A5C8, 43 KB
+  q: hello.                   board: a: ok, starting the pump.                MATCH
+  q: is the pump running?     board: a: no, the pump is stopped.              MATCH
+  q: what is the pressure?    board: a: it is 1 bar now.                      MATCH
+  q: flow rate?               board: a: flow: 10 litres per minute.           MATCH
+  q: how full is the tank?    board: a: tank level: 6 percent.                MATCH
+  q: motor temp?              board: a: the motor is at 20 degrees.           MATCH
+  q: start the pump.          board: a: ok, starting the pump.                MATCH
+  q: stop the pump.           board: a: ok, stopping the pump.                MATCH
+  q: any faults?              board: a: all is ok.                            MATCH
+  q: next run?                board: a: i run at 8:00 every day.              MATCH
+  q: what can you do?         board: a: i run at 8:00 every day.              MATCH
+  q: who are you?             board: a: i ran for 1 hours today.              MATCH
+  q: run time today?          board: a: i ran for 1 hours today.              MATCH
+  q: is the pump working?     board: a: status: running.                      MATCH
+LM-0 from the SDRAM: 14/14 answers identical to Python, 35,239 clocks per character = 1305 us
+RESULT: PASS

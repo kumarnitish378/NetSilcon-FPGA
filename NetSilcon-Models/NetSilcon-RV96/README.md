@@ -194,6 +194,14 @@ Honest notes:
   1.6 M parameter language model) is next.
 - Faster next: overlapping SDRAM bursts across banks (about 2× by estimate), and a faster serial link for uploads.
 
+## A pretrained open-source transformer (12 Dec 2026)
+
+stories260K, Karpathy's llama2.c Llama model (MIT, 260,032 parameters, trained on TinyStories), runs on
+the chip: matrices on the lanes, RMSNorm / RoPE / attention / softmax / SiLU in the firmware
+(`firmware/llama.c`), weights and key/value cache in the SDRAM. On the board 4 / 4 stories of 120 tokens
+were identical to Python, token for token, at 1.2 tokens per second. CPU RAM is now 32 KB; the CPU stays
+RV32I (an RV32IM build failed on the board). Details: `../NetSilcon-Llama/README.md`.
+
 ## Layout
 
 ```

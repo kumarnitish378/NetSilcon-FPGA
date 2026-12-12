@@ -1,0 +1,13 @@
+===== RV96 llama debug 12/12/2026  1:53:59.28 
+ Finished.
+info {'valid': 0, 'kind': 0, 'layers': 0, 'lanes': 96, 'words': 0, 'crc': 0, 'overruns': 0, 'version': 2}
+upload (0, 1272324302, 408)
+run 0 copy engine only      : RAM word errors 0
+run 0 NPU tiles only        : RAM word errors 0
+run 0 copy + NPU (l_mat)    : RAM word errors 0
+run 0 CPU SDRAM write+read  : RAM word errors 0
+run 1 copy engine only      : RAM word errors 0
+run 1 NPU tiles only        : RAM word errors 0
+run 1 copy + NPU (l_mat)    : RAM word errors 0
+run 1 CPU SDRAM write+read  : RAM word errors 0
+===== DONE 12/12/2026  1:55:37.46 

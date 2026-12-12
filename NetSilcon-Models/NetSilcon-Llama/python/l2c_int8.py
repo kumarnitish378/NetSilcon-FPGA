@@ -35,6 +35,12 @@ def rshift_round(a, s):
     return (a + ((1 << (s - 1)) if s > 0 else 0)) >> s if s >= 0 else a << (-s)
 
 
+def div_round(num, den):
+    """round(num / den), halves away from zero, den > 0 (the firmware's divide)"""
+    num = np.asarray(num, dtype=np.int64)
+    return np.where(num >= 0, (num + den // 2) // den, -((-num + den // 2) // den))
+
+
 def pow2_weight_exp(w):
     """largest e with round(max|w| * 2^e) <= 127"""
     m = float(np.abs(w).max())
@@ -85,6 +91,11 @@ class Int8Model:
         e1 = self.E["w13"]
         self.silu = np.array([int(round((v / 2 ** e1) / (1 + np.exp(-v / 2 ** e1)) * 2 ** e1))
                               for v in range(-128, 128)], dtype=np.int64)
+        e = self.E["qkv"]
+        self.F = int(round(EXP_STEP * 2 ** 16 / (2 ** (2 * e) * np.sqrt(c.head_size))))
+        self.dlim = -(-(256 << 16) // self.F)                    # diff >= dlim -> table index 255
+        assert self.E["att"] >= e and self.seq_len <= 256
+        assert np.abs(self.tok).max() < 1 << 15, "embedding must fit int16"
         self.reset()
 
     def reset(self):
@@ -103,12 +114,13 @@ class Int8Model:
         return np.clip(rshift_round(acc, s), -128, 127)
 
     def norm(self, x):
-        """RMSNorm without gain: xn = clamp(round(x * 2^XN / rms)), integer only"""
-        ms = int((x * x).sum()) // self.c.dim                  # mean square, scale 2^(2 RX)
-        r = max(isqrt(ms), 1)                                  # rms, scale 2^RX
-        num = x * (1 << XN)
-        xn = np.where(num >= 0, (num + r // 2) // r, -((-num + r // 2) // r))
-        return np.clip(xn, -127, 127)
+        """RMSNorm without gain, 32-bit safe: xs = x >> 6, ms = sum(xs^2) / dim, r = isqrt(ms) << 6,
+        xn = clamp(round(x * 2^XN / r))"""
+        xs = x >> 6
+        ms = int((xs * xs).sum()) // self.c.dim
+        assert ms < 1 << 31
+        r = max(isqrt(ms), 1) << 6
+        return np.clip(div_round(x * (1 << XN), r), -127, 127)
 
     def rope(self, v, pos):
         hs = self.c.head_size; out = v.copy()
@@ -122,21 +134,20 @@ class Int8Model:
     def attention(self, l, q, pos):
         c, hs, e = self.c, self.c.head_size, self.E["qkv"]
         # score real = dot / (2^(2e) * sqrt(hs)); table index = score_diff_real * 16
-        F = int(round(EXP_STEP * 2 ** 16 / (2 ** (2 * e) * np.sqrt(hs))))
+        F = self.F
         out = np.zeros(c.dim, dtype=np.int64)
         for h in range(c.n_heads):
             kh = h // c.kv_mul
             qh = q[h * hs:(h + 1) * hs]
             K = self.kc[l, :pos + 1, kh * hs:(kh + 1) * hs]; V = self.vc[l, :pos + 1, kh * hs:(kh + 1) * hs]
             s = K @ qh
-            d = ((s.max() - s) * F) >> 16
+            diff = s.max() - s
+            d = np.where(diff >= self.dlim, 255, (diff * F) >> 16)
             p = EXP_LUT[np.minimum(d, 255)]
             tot = int(p.sum())
-            acc = p @ V                                          # scale 2^(15 + e)
-            ea = self.E["att"] - e                               # output exponent change
-            num = acc * (1 << max(ea, 0)) if ea >= 0 else acc
-            den = tot if ea >= 0 else tot << (-ea)
-            o = np.where(num >= 0, (num + den // 2) // den, -((-num + den // 2) // den))
+            acc = p @ V                                          # scale 2^(15 + e), < 2^31 for <= 256 positions
+            ea = self.E["att"] - e                               # output exponent change (>= 0)
+            o = div_round(acc, tot >> ea)
             out[h * hs:(h + 1) * hs] = np.clip(o, -128, 127)
         return out
 
